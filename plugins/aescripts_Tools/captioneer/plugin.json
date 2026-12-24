@@ -1,0 +1,296 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.aescripts.captioneer",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Captioneer",
+  "pt-BR": "Captioneer"
+ },
+ "description": {
+  "en": "Animated captions from a pasted transcript or SRT: pop/karaoke/typewriter/slide/bounce styles, background bars, markers and SRT export. No speech recognition in AUREA, so transcription itself is not performed. Independent counterpart of the aescripts tool \"Captioneer\" for AUREA, written from scratch. Not affiliated with or endorsed by aescripts.",
+  "pt-BR": "Animated captions from a pasted transcript or SRT: pop/karaoke/typewriter/slide/bounce styles, background bars, markers and SRT export. No speech recognition in AUREA, so transcription itself is not performed. Independent counterpart of the aescripts tool \"Captioneer\" for AUREA, written from scratch. Not affiliated with or endorsed by aescripts."
+ },
+ "category": "aescripts",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Captioneer",
+    "icon": "text",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Build Animated Captions",
+      "onClick": "capBuild",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Animated captions from a pasted transcript or SRT: pop/karaoke/typewriter/slide/bounce styles, background bars, markers and SRT export. No speech recognition in AUREA, so transcrip"
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Transcribe",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "capNote",
+          "type": "label",
+          "text": "Paste a transcript (no speech recognition in AUREA) or SRT; captions are built as animated text layers."
+         },
+         {
+          "id": "capText",
+          "type": "text",
+          "label": "Transcript / SRT",
+          "default": "Welcome to the show. Today we build animated captions that pop word by word.",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "capWpc",
+          "type": "slider",
+          "label": "Words Per Caption",
+          "min": 1,
+          "max": 12,
+          "default": 4,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "capDur",
+          "type": "slider",
+          "label": "Seconds Per Caption",
+          "min": 0.4,
+          "max": 6,
+          "default": 1.6,
+          "step": 0.1,
+          "unit": "s"
+         },
+         {
+          "id": "capStart",
+          "type": "slider",
+          "label": "Start Time (s)",
+          "min": 0,
+          "max": 120,
+          "default": 0,
+          "step": 0.1,
+          "unit": "s"
+         },
+         {
+          "id": "capSentence",
+          "type": "toggle",
+          "label": "Split On Sentences",
+          "default": true
+         },
+         {
+          "id": "capBuildB",
+          "type": "button",
+          "label": "Build Animated Captions",
+          "onClick": "capBuild",
+          "style": "primary"
+         },
+         {
+          "id": "capSrtB",
+          "type": "button",
+          "label": "Build From SRT",
+          "onClick": "capBuildSrt"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Style",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "capStyle",
+          "type": "choice",
+          "label": "Caption Style",
+          "options": [
+           "Pop",
+           "Karaoke Highlight",
+           "Typewriter",
+           "Slide Up",
+           "Bounce",
+           "Minimal"
+          ],
+          "default": 0
+         },
+         {
+          "id": "capSize",
+          "type": "slider",
+          "label": "Font Size",
+          "min": 18,
+          "max": 160,
+          "default": 54,
+          "step": 1,
+          "unit": "px"
+         },
+         {
+          "id": "capCol",
+          "type": "color",
+          "label": "Text Colour",
+          "default": "#FFFFFF"
+         },
+         {
+          "id": "capHi",
+          "type": "color",
+          "label": "Highlight Colour",
+          "default": "#FFCC00"
+         },
+         {
+          "id": "capBg",
+          "type": "color",
+          "label": "Background Bar Colour",
+          "default": "#101828"
+         },
+         {
+          "id": "capBar",
+          "type": "toggle",
+          "label": "Background Bar",
+          "default": true
+         },
+         {
+          "id": "capY",
+          "type": "slider",
+          "label": "Position Y (%)",
+          "min": 5,
+          "max": 98,
+          "default": 84,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "capPop",
+          "type": "slider",
+          "label": "Pop Amount (%)",
+          "min": 0,
+          "max": 120,
+          "default": 35,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "capStyleB",
+          "type": "button",
+          "label": "Restyle Selected Captions",
+          "onClick": "capRestyle"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Export",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "capExportB",
+          "type": "button",
+          "label": "Copy SRT To Clipboard",
+          "onClick": "capExport"
+         },
+         {
+          "id": "capMarkersB",
+          "type": "button",
+          "label": "Add Caption Markers",
+          "onClick": "capMarkers"
+         },
+         {
+          "id": "capClearB",
+          "type": "button",
+          "label": "Clear Captions",
+          "onClick": "capClear"
+         },
+         {
+          "id": "capAuditB",
+          "type": "button",
+          "label": "Audit Captions",
+          "onClick": "capAudit"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "gmPresetSel",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Karaoke Yellow",
+           "Big Pop",
+           "Minimal White",
+           "Bounce Social",
+           "Typewriter Doc",
+           "Slide Up News",
+           "Small Subtitle",
+           "Neon Highlight",
+           "Bold Bar",
+           "Clean No Bar",
+           "Fast Shorts",
+           "Slow Lecture",
+           "Cinema Lower"
+          ],
+          "default": 0
+         },
+         {
+          "id": "gmPresetBtn",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "gmApplyPreset"
+         },
+         {
+          "id": "gmPresetNote",
+          "type": "label",
+          "text": "Presets set this panel's controls; then run the main action. Settings also persist via Save/Load."
+         },
+         {
+          "id": "gmSaveBtn",
+          "type": "button",
+          "label": "Save Settings",
+          "onClick": "gmSaveSettings"
+         },
+         {
+          "id": "gmLoadBtn",
+          "type": "button",
+          "label": "Load Settings",
+          "onClick": "gmLoadSettings"
+         },
+         {
+          "id": "gmInfoBtn",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,481 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.c6fx.keystone",
+ "version": "3.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Keystone",
+  "pt-BR": "Keystone"
+ },
+ "description": {
+  "en": "Keyframe alignment and staggering: offset, sort, link and distribute keys across layers in one click. Independent AUREA counterpart of \"Keystone\", written from scratch. Not affiliated with or endorsed by its author.",
+  "pt-BR": "Keyframe alignment and staggering: offset, sort, link and distribute keys across layers in one click. Equivalente independente de \"Keystone\" para o AUREA, escrito do zero. Sem vinculo com o autor original."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "ksMain",
+    "title": "Keystone",
+    "icon": "clock",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "ksStgB",
+      "type": "button",
+      "label": "Stagger",
+      "onClick": "ksStagger",
+      "style": "primary"
+     },
+     {
+      "id": "ksS1",
+      "type": "section",
+      "collapsed": false,
+      "children": [
+       {
+        "id": "ksProp",
+        "type": "choice",
+        "label": "Keys Of",
+        "options": [
+         "All Animated Properties",
+         "Position",
+         "Scale",
+         "Rotation",
+         "Opacity",
+         "Anchor Point",
+         "Effect Properties"
+        ],
+        "default": 0
+       },
+       {
+        "id": "ksOrder",
+        "type": "choice",
+        "label": "Order",
+        "options": [
+         "Selection Order",
+         "Layer Order",
+         "Reverse Layer Order",
+         "Left To Right",
+         "Top To Bottom",
+         "Distance From First",
+         "Random"
+        ],
+        "default": 0
+       },
+       {
+        "id": "ksR1",
+        "type": "row",
+        "children": [
+         {
+          "id": "ksStep",
+          "type": "ruler",
+          "label": "Offset Per Layer",
+          "default": 2,
+          "unit": "frames",
+          "step": 0
+         },
+         {
+          "id": "ksSeed",
+          "type": "ruler",
+          "label": "Seed",
+          "default": 1,
+          "unit": "",
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "ksCurve",
+        "type": "choice",
+        "label": "Offset Curve",
+        "options": [
+         "Linear",
+         "Ease In",
+         "Ease Out",
+         "Ease In Out"
+        ],
+        "default": 0
+       },
+       {
+        "id": "ksMoveLayer",
+        "type": "toggle",
+        "label": "Move Whole Layers Instead Of Keys",
+        "default": false
+       }
+      ],
+      "label": "Stagger"
+     },
+     {
+      "id": "ksS2",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "ksOp",
+        "type": "choice",
+        "label": "Operation",
+        "options": [
+         "Add",
+         "Multiply",
+         "Set",
+         "Round",
+         "Randomize ±"
+        ],
+        "default": 0
+       },
+       {
+        "id": "ksR2",
+        "type": "row",
+        "children": [
+         {
+          "id": "ksVal",
+          "type": "ruler",
+          "label": "Value",
+          "default": 10,
+          "unit": "",
+          "step": 0
+         },
+         {
+          "id": "ksDec",
+          "type": "ruler",
+          "label": "Decimals (round)",
+          "default": 0,
+          "unit": "",
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "ksDim",
+        "type": "choice",
+        "label": "Dimension",
+        "options": [
+         "All",
+         "X / first",
+         "Y / second",
+         "Z / third"
+        ],
+        "default": 0
+       },
+       {
+        "id": "ksKeyScope",
+        "type": "choice",
+        "label": "Keys",
+        "options": [
+         "All Keys",
+         "Keys At The Playhead"
+        ],
+        "default": 0
+       },
+       {
+        "id": "ksValB",
+        "type": "button",
+        "label": "Apply To Key Values",
+        "onClick": "ksValues",
+        "style": "secondary"
+       }
+      ],
+      "label": "Key Values"
+     },
+     {
+      "id": "ksS3",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "ksSortBy",
+        "type": "choice",
+        "label": "Sort Selected Layers By",
+        "options": [
+         "Name",
+         "X Position",
+         "Y Position",
+         "In Point",
+         "Random",
+         "Reverse"
+        ],
+        "default": 0
+       },
+       {
+        "id": "ksSortB",
+        "type": "button",
+        "label": "Sort",
+        "onClick": "ksSort",
+        "style": "secondary"
+       }
+      ],
+      "label": "Layer Order"
+     },
+     {
+      "id": "ksS4",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "ksLinkProp",
+        "type": "choice",
+        "label": "Property",
+        "options": [
+         "Position",
+         "Scale",
+         "Rotation",
+         "Opacity",
+         "Anchor Point"
+        ],
+        "default": 0
+       },
+       {
+        "id": "ksR3",
+        "type": "row",
+        "children": [
+         {
+          "id": "ksDelay",
+          "type": "ruler",
+          "label": "Delay Per Follower",
+          "default": 0,
+          "unit": "frames",
+          "step": 0
+         },
+         {
+          "id": "ksOffset",
+          "type": "toggle",
+          "label": "Keep Current Offset",
+          "default": true
+         }
+        ]
+       },
+       {
+        "id": "ksR4",
+        "type": "row",
+        "children": [
+         {
+          "id": "ksLinkB",
+          "type": "button",
+          "label": "Link To First Selected",
+          "onClick": "ksLink",
+          "style": "primary"
+         },
+         {
+          "id": "ksUnB",
+          "type": "button",
+          "label": "Unlink",
+          "onClick": "ksUnlink",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "ksBake",
+        "type": "toggle",
+        "label": "Bake To Keys When Unlinking",
+        "default": true
+       },
+       {
+        "id": "ksL1",
+        "type": "label",
+        "text": "Select the leader first. Followers get an expression that reads the leader, delayed and offset."
+       }
+      ],
+      "label": "Link"
+     },
+     {
+      "id": "v3Studio",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "v3Note",
+        "type": "label",
+        "text": "Batch keyframe chores: stagger keys' layers, trim or rename."
+       },
+       {
+        "id": "v3RowPreset",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3PresetName",
+          "type": "text",
+          "label": "Panel Preset Name",
+          "default": "My Preset",
+          "placeholder": "Preset name",
+          "multiline": false,
+          "maxLength": 200
+         },
+         {
+          "id": "v3Scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected layers",
+           "All layers"
+          ],
+          "default": 0
+         }
+        ]
+       },
+       {
+        "id": "v3RowPresetBtns",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3SaveBtn",
+          "type": "button",
+          "label": "Save Panel Preset",
+          "onClick": "v3SavePreset",
+          "style": "secondary"
+         },
+         {
+          "id": "v3LoadBtn",
+          "type": "button",
+          "label": "Load Panel Preset",
+          "onClick": "v3LoadPreset",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "v3RowPanelBtns",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3ResetBtn",
+          "type": "button",
+          "label": "Reset Panel",
+          "onClick": "v3ResetPanel",
+          "style": "secondary"
+         },
+         {
+          "id": "v3CopyBtn",
+          "type": "button",
+          "label": "Copy Settings (JSON)",
+          "onClick": "v3CopySettings",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "v3Mode",
+        "type": "choice",
+        "label": "Trim Edge",
+        "options": [
+         "Head",
+         "Tail",
+         "Both"
+        ],
+        "default": 0
+       },
+       {
+        "id": "v3RowAmt",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3Amount",
+          "type": "ruler",
+          "label": "Trim Amount",
+          "default": 0.5,
+          "unit": "s",
+          "step": 0
+         },
+         {
+          "id": "v3Duration",
+          "type": "ruler",
+          "label": "Duration",
+          "default": 0.8,
+          "unit": "s",
+          "step": 0
+         }
+        ]
+       },
+       {
+        "id": "v3RowStagger",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3Stagger",
+          "type": "ruler",
+          "label": "Stagger",
+          "default": 2,
+          "unit": "frames",
+          "step": 0
+         },
+         {
+          "id": "v3Seed",
+          "type": "ruler",
+          "label": "Random Seed",
+          "default": 1,
+          "unit": "",
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "v3Keyframes",
+        "type": "toggle",
+        "label": "Keyframe The Change",
+        "default": true
+       },
+       {
+        "id": "v3Prefix",
+        "type": "text",
+        "label": "Rename Prefix",
+        "default": "",
+        "placeholder": "Optional prefix",
+        "multiline": false,
+        "maxLength": 200
+       },
+       {
+        "id": "v3BtnA",
+        "type": "button",
+        "label": "Stagger Layers In Time",
+        "onClick": "v3ActionA",
+        "style": "primary"
+       },
+       {
+        "id": "v3BtnB",
+        "type": "button",
+        "label": "Trim Layers",
+        "onClick": "v3ActionB",
+        "style": "secondary"
+       },
+       {
+        "id": "v3SummaryBtn",
+        "type": "button",
+        "label": "Add Summary Layer",
+        "onClick": "v3Summary",
+        "style": "secondary"
+       },
+       {
+        "id": "v3Status",
+        "type": "label",
+        "text": "Ready."
+       }
+      ],
+      "label": "Keystone Studio"
+     }
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "id": "ksOpen",
+    "title": "Keystone",
+    "placement": "editor.menu",
+    "panel": "ksMain"
+   },
+   {
+    "id": "ksBarA",
+    "title": "Keystone",
+    "placement": "layer.toolbar",
+    "icon": "clock",
+    "panel": "ksMain"
+   }
+  ]
+ },
+ "category": "Scripts & Extensions",
+ "permissions": {
+  "clipboard": true
+ }
+}

@@ -1,0 +1,313 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra.rift",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Rift",
+  "pt-BR": "Rift"
+ },
+ "description": {
+  "en": "Retime layers and keys in bulk: shift, stagger, sequence, randomize, align to playhead, reverse order, scale timing around playhead and marker shifting. Independent counterpart of the After Effects tool \"Rift\" for AUREA, written from scratch. Not affiliated with or endorsed by Michael Delaney.",
+  "pt-BR": "Retime layers and keys in bulk: shift, stagger, sequence, randomize, align to playhead, reverse order, scale timing around playhead and marker shifting. Independent counterpart of the After Effects tool \"Rift\" for AUREA, written from scratch. Not affiliated with or endorsed by Michael Delaney."
+ },
+ "category": "aescripts",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Rift",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Stagger Layers",
+      "onClick": "rfStagger",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Select layers, set options, tap Stagger Layers."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "taOriginal",
+        "type": "section",
+        "label": "Original Controls",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "taProperty",
+          "type": "choice",
+          "label": "Property",
+          "options": [
+           "In & Out Points",
+           "Source Start",
+           "Markers",
+           "Keyframes"
+          ],
+          "default": 0
+         },
+         {
+          "id": "taAffect",
+          "type": "choice",
+          "label": "Affect",
+          "options": [
+           "All",
+           "Before Playhead",
+           "After Playhead",
+           "In Range"
+          ],
+          "default": 0
+         },
+         {
+          "id": "taMethod",
+          "type": "choice",
+          "label": "Method",
+          "options": [
+           "Shift",
+           "Sequence",
+           "Stagger",
+           "Randomize"
+          ],
+          "default": 2
+         },
+         {
+          "id": "taShift",
+          "type": "slider",
+          "label": "Shift",
+          "min": -300,
+          "max": 300,
+          "default": 6,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "taSequenceDuration",
+          "type": "slider",
+          "label": "Sequence Duration",
+          "min": 1,
+          "max": 600,
+          "default": 30,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "taEase",
+          "type": "choice",
+          "label": "Ease",
+          "options": [
+           "Linear",
+           "Ease In",
+           "Ease Out",
+           "Ease Both"
+          ],
+          "default": 0
+         },
+         {
+          "id": "taExpo",
+          "type": "slider",
+          "label": "Expo",
+          "min": 0,
+          "max": 5,
+          "default": 1,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "taStaggerOffset",
+          "type": "slider",
+          "label": "Stagger Offset",
+          "min": -300,
+          "max": 300,
+          "default": 6,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "taRandomRange",
+          "type": "slider",
+          "label": "Random Range",
+          "min": 0,
+          "max": 300,
+          "default": 12,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "taRelative",
+          "type": "toggle",
+          "label": "Relative",
+          "default": true
+         },
+         {
+          "id": "taApplyBtn",
+          "type": "button",
+          "label": "Apply (Original Controls)",
+          "onClick": "taApply",
+          "style": "primary"
+         }
+        ]
+       },
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Layers",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "rfFrames",
+          "type": "slider",
+          "label": "Stagger / Shift",
+          "min": -300,
+          "max": 300,
+          "default": 6,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "rfReverse",
+          "type": "toggle",
+          "label": "Reverse Order",
+          "default": false
+         },
+         {
+          "id": "rfSeed",
+          "type": "slider",
+          "label": "Random Seed (0=off)",
+          "min": 0,
+          "max": 9999,
+          "default": 7,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "rfRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "rfStaggerB",
+            "type": "button",
+            "label": "Stagger",
+            "onClick": "rfStagger"
+           },
+           {
+            "id": "rfShiftB",
+            "type": "button",
+            "label": "Shift All",
+            "onClick": "rfShift"
+           }
+          ]
+         },
+         {
+          "id": "rfRow2",
+          "type": "row",
+          "children": [
+           {
+            "id": "rfSeqB",
+            "type": "button",
+            "label": "Sequence",
+            "onClick": "rfSequence"
+           },
+           {
+            "id": "rfRandB",
+            "type": "button",
+            "label": "Randomize",
+            "onClick": "rfRandom"
+           }
+          ]
+         },
+         {
+          "id": "rfRow3",
+          "type": "row",
+          "children": [
+           {
+            "id": "rfAlignB",
+            "type": "button",
+            "label": "Align to Playhead",
+            "onClick": "rfAlign"
+           },
+           {
+            "id": "rfTrimB",
+            "type": "button",
+            "label": "Trim to Playhead",
+            "onClick": "rfTrim"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Keys / Markers",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "rfScale",
+          "type": "slider",
+          "label": "Time Scale",
+          "min": 10,
+          "max": 400,
+          "default": 150,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "rfRow4",
+          "type": "row",
+          "children": [
+           {
+            "id": "rfScaleB",
+            "type": "button",
+            "label": "Scale Key Times",
+            "onClick": "rfScaleKeys"
+           },
+           {
+            "id": "rfRevKeysB",
+            "type": "button",
+            "label": "Reverse Keys",
+            "onClick": "rfReverseKeys"
+           }
+          ]
+         },
+         {
+          "id": "rfRow5",
+          "type": "row",
+          "children": [
+           {
+            "id": "rfMarkB",
+            "type": "button",
+            "label": "Shift Markers",
+            "onClick": "rfMarkers"
+           },
+           {
+            "id": "rfInfoB",
+            "type": "button",
+            "label": "Comp Info",
+            "onClick": "emInfo"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

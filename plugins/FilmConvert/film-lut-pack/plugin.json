@@ -1,0 +1,372 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.filmlutpack.film-lut-pack",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Film LUT Pack",
+  "pt-BR": "Film LUT Pack"
+ },
+ "description": {
+  "en": "Searchable panel of 42 generic film looks (color negative, cinema, slide, black & white, stylized, vintage) applied through Nitrate, DehancerPro, BCC+ Looks, Filmbox Looks, Hazy, Halation or Cinematch with intensity, grain, halation, vignette, fade and glow controls. Original approximations written from scratch: no manufacturer LUT data, not affiliated with or endorsed by any film manufacturer.",
+  "pt-BR": "Painel pesquisavel com 42 looks de filme genericos (negativo colorido, cinema, slide, preto e branco, estilizado, vintage) aplicados via Nitrate, DehancerPro, BCC+ Looks, Filmbox Looks, Hazy, Halation ou Cinematch, com intensidade, grao, halacao, vinheta, fade e brilho. Aproximacoes originais escritas do zero: sem dados de LUT de fabricantes, sem vinculo com nenhum fabricante de filme."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "category": "FilmConvert",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "flMain",
+    "title": "Film LUT Pack",
+    "icon": "sparkles",
+    "placement": [
+     "editor.panel"
+    ],
+    "onOpen": "flInit",
+    "controls": [
+     {
+      "id": "flTitle",
+      "type": "label",
+      "text": "Film LUT Pack - 42 generic film looks (original approximations, not manufacturer LUTs)"
+     },
+     {
+      "id": "flSearch",
+      "type": "text",
+      "label": "Search",
+      "default": "",
+      "placeholder": "type to filter (auto)",
+      "maxLength": 80,
+      "onChange": "flRefresh"
+     },
+     {
+      "id": "flRowFilter",
+      "type": "row",
+      "children": [
+       {
+        "id": "flCat",
+        "type": "choice",
+        "label": "Category",
+        "options": [
+         "All Categories",
+         "Color Negative",
+         "Cinema",
+         "Slide",
+         "Black & White",
+         "Stylized",
+         "Vintage"
+        ],
+        "default": 0,
+        "onChange": "flRefresh"
+       },
+       {
+        "id": "flTarget",
+        "type": "choice",
+        "label": "Apply Through",
+        "options": [
+         "Nitrate",
+         "DehancerPro",
+         "BCC+ Looks",
+         "Filmbox Looks",
+         "Hazy",
+         "Halation",
+         "Cinematch"
+        ],
+        "default": 0
+       }
+      ]
+     },
+     {
+      "id": "flRowBtns",
+      "type": "row",
+      "children": [
+       {
+        "id": "flRefreshBtn",
+        "type": "button",
+        "label": "Refresh List",
+        "onClick": "flRefresh",
+        "style": "secondary"
+       },
+       {
+        "id": "flClearBtn",
+        "type": "button",
+        "label": "Clear Search",
+        "onClick": "flClearSearch",
+        "style": "secondary"
+       },
+       {
+        "id": "flRandomBtn",
+        "type": "button",
+        "label": "Random Look",
+        "onClick": "flRandom",
+        "style": "secondary"
+       }
+      ]
+     },
+     {
+      "id": "flList",
+      "type": "list",
+      "label": "Film Looks",
+      "items": [],
+      "onSelect": "flPick"
+     },
+     {
+      "id": "flCurrent",
+      "type": "label",
+      "text": "Look: -"
+     },
+     {
+      "id": "flInfo",
+      "type": "label",
+      "text": "Select a look, choose the effect to apply through, then Apply Look."
+     },
+     {
+      "id": "flRowApply",
+      "type": "row",
+      "children": [
+       {
+        "id": "flApplyBtn",
+        "type": "button",
+        "label": "Apply Look",
+        "onClick": "flApply",
+        "style": "primary"
+       },
+       {
+        "id": "flApplyRandomBtn",
+        "type": "button",
+        "label": "Apply Random",
+        "onClick": "flApplyRandom",
+        "style": "secondary"
+       },
+       {
+        "id": "flFavBtn",
+        "type": "button",
+        "label": "Toggle Favorite",
+        "onClick": "flFav",
+        "style": "secondary"
+       }
+      ]
+     },
+     {
+      "id": "flTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "flTabLook",
+        "type": "section",
+        "label": "Look",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "flIntensity",
+          "type": "ruler",
+          "label": "Look Intensity",
+          "default": 100,
+          "unit": "%",
+          "step": 5,
+          "min": 0,
+          "max": 200
+         },
+         {
+          "id": "flRowTrim",
+          "type": "row",
+          "children": [
+           {
+            "id": "flExpTrim",
+            "type": "ruler",
+            "label": "Exposure Trim",
+            "default": 0,
+            "unit": "stops",
+            "step": 0.05,
+            "min": -2,
+            "max": 2
+           },
+           {
+            "id": "flTempTrim",
+            "type": "ruler",
+            "label": "Temperature Trim",
+            "default": 0,
+            "unit": "",
+            "step": 1,
+            "min": -50,
+            "max": 50
+           }
+          ]
+         },
+         {
+          "id": "flSatScale",
+          "type": "ruler",
+          "label": "Saturation Scale",
+          "default": 100,
+          "unit": "%",
+          "step": 5,
+          "min": 0,
+          "max": 200
+         }
+        ]
+       },
+       {
+        "id": "flTabTexture",
+        "type": "section",
+        "label": "Texture",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "flRowTex1",
+          "type": "row",
+          "children": [
+           {
+            "id": "flGrainScale",
+            "type": "ruler",
+            "label": "Grain Scale",
+            "default": 100,
+            "unit": "%",
+            "step": 5,
+            "min": 0,
+            "max": 300
+           },
+           {
+            "id": "flHalScale",
+            "type": "ruler",
+            "label": "Halation Scale",
+            "default": 100,
+            "unit": "%",
+            "step": 5,
+            "min": 0,
+            "max": 300
+           }
+          ]
+         },
+         {
+          "id": "flRowTex2",
+          "type": "row",
+          "children": [
+           {
+            "id": "flVigScale",
+            "type": "ruler",
+            "label": "Vignette Scale",
+            "default": 100,
+            "unit": "%",
+            "step": 5,
+            "min": 0,
+            "max": 300
+           },
+           {
+            "id": "flFadeScale",
+            "type": "ruler",
+            "label": "Fade Scale",
+            "default": 100,
+            "unit": "%",
+            "step": 5,
+            "min": 0,
+            "max": 300
+           }
+          ]
+         },
+         {
+          "id": "flGlowScale",
+          "type": "ruler",
+          "label": "Glow Scale",
+          "default": 100,
+          "unit": "%",
+          "step": 5,
+          "min": 0,
+          "max": 300
+         }
+        ]
+       },
+       {
+        "id": "flTabApply",
+        "type": "section",
+        "label": "Apply",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "flReuse",
+          "type": "toggle",
+          "label": "Reuse Existing Effect On Layer",
+          "default": true
+         },
+         {
+          "id": "flAllSelected",
+          "type": "toggle",
+          "label": "Apply To All Selected Layers",
+          "default": true
+         },
+         {
+          "id": "flMarker",
+          "type": "toggle",
+          "label": "Add Comp Marker",
+          "default": false
+         }
+        ]
+       },
+       {
+        "id": "flTabTools",
+        "type": "section",
+        "label": "Tools",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "flFavOnly",
+          "type": "toggle",
+          "label": "Favorites Only",
+          "default": false,
+          "onChange": "flRefresh"
+         },
+         {
+          "id": "flRowTools",
+          "type": "row",
+          "children": [
+           {
+            "id": "flCopyBtn",
+            "type": "button",
+            "label": "Copy Recipe",
+            "onClick": "flCopyRecipe",
+            "style": "secondary"
+           },
+           {
+            "id": "flSaveBtn",
+            "type": "button",
+            "label": "Save Settings",
+            "onClick": "flSaveSettings",
+            "style": "secondary"
+           },
+           {
+            "id": "flLoadBtn",
+            "type": "button",
+            "label": "Load Settings",
+            "onClick": "flLoadSettings",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "flResetBtn",
+          "type": "button",
+          "label": "Reset Panel",
+          "onClick": "flReset",
+          "style": "secondary"
+         },
+         {
+          "id": "flRecent",
+          "type": "label",
+          "text": "Recent: -"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready."
+     }
+    ]
+   }
+  ]
+ }
+}

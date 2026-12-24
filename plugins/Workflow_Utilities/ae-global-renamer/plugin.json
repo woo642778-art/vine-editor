@@ -1,0 +1,346 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.wsfx.ae-global-renamer",
+ "version": "3.0.5",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "AE Global Renamer",
+  "pt-BR": "AE Global Renamer"
+ },
+ "description": {
+  "en": "Batch renaming of layers (selected or all, filtered by type) or comp markers: a name pattern with {name} {n} {index} {type} {text} {time}, find and replace with or without case, numbering with start, step and digits, prefix, suffix, cut characters, case. Independent counterpart of the After Effects tool \"AE Global Renamer\" for AUREA, written from scratch as an AUREA panel (own scripts and interface; no code, presets, icons or assets of the original). Not affiliated with or endorsed by its author.",
+  "pt-BR": "Batch renaming of layers (selected or all, filtered by type) or comp markers: a name pattern with {name} {n} {index} {type} {text} {time}, find and replace with or without case, numbering with start, step and digits, prefix, suffix, cut characters, case conversion; live preview. Equivalente independente da ferramenta \"AE Global Renamer\" do After Effects para o AUREA, escrito do zero como painel do AUREA (scripts e interface proprios). Sem vinculo com o autor original."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "rnMain",
+    "title": "AE Global Renamer",
+    "icon": "text",
+    "placement": [
+     "editor.panel"
+    ],
+    "onOpen": "rnPreview",
+    "controls": [
+     {
+      "id": "rnTarget",
+      "type": "choice",
+      "label": "Rename",
+      "options": [
+       "Layers",
+       "Comp Markers"
+      ],
+      "default": 0,
+      "onChange": "rnAny"
+     },
+     {
+      "id": "rnScope",
+      "type": "choice",
+      "label": "Layers",
+      "options": [
+       "Selected Layers",
+       "All Layers In Comp"
+      ],
+      "default": 0,
+      "onChange": "rnAny"
+     },
+     {
+      "id": "rnType",
+      "type": "choice",
+      "label": "Only Type",
+      "options": [
+       "Any",
+       "Text",
+       "Shape",
+       "Video And Image",
+       "Null",
+       "Camera And Light",
+       "Audio",
+       "Other"
+      ],
+      "default": 0,
+      "onChange": "rnAny"
+     },
+     {
+      "id": "rnTemplate",
+      "type": "text",
+      "label": "Name Pattern",
+      "default": "{name}",
+      "placeholder": "{name} {n} {index} {type} {text} {time}",
+      "onChange": "rnAny"
+     },
+     {
+      "id": "rnSecFind",
+      "type": "section",
+      "collapsed": false,
+      "children": [
+       {
+        "id": "rnR1",
+        "type": "row",
+        "children": [
+         {
+          "id": "rnFind",
+          "type": "text",
+          "label": "Find",
+          "default": "",
+          "placeholder": "",
+          "onChange": "rnAny"
+         },
+         {
+          "id": "rnReplace",
+          "type": "text",
+          "label": "Replace With",
+          "default": "",
+          "placeholder": "",
+          "onChange": "rnAny"
+         }
+        ]
+       },
+       {
+        "id": "rnCase",
+        "type": "toggle",
+        "label": "Match Case",
+        "default": false
+       }
+      ],
+      "label": "Find And Replace"
+     },
+     {
+      "id": "rnSecNum",
+      "type": "section",
+      "collapsed": false,
+      "children": [
+       {
+        "id": "rnR2",
+        "type": "row",
+        "children": [
+         {
+          "id": "rnStart",
+          "type": "ruler",
+          "label": "Start",
+          "default": 1,
+          "unit": "",
+          "step": 1
+         },
+         {
+          "id": "rnStep",
+          "type": "ruler",
+          "label": "Step",
+          "default": 1,
+          "unit": "",
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "rnPad",
+        "type": "slider",
+        "label": "Digits",
+        "min": 1,
+        "max": 6,
+        "default": 2,
+        "step": 1,
+        "unit": ""
+       },
+       {
+        "id": "rnReverse",
+        "type": "toggle",
+        "label": "Number From The Bottom",
+        "default": false
+       }
+      ],
+      "label": "Numbering"
+     },
+     {
+      "id": "rnSecEdit",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "rnR3",
+        "type": "row",
+        "children": [
+         {
+          "id": "rnPrefix",
+          "type": "text",
+          "label": "Prefix",
+          "default": "",
+          "placeholder": "",
+          "onChange": "rnAny"
+         },
+         {
+          "id": "rnSuffix",
+          "type": "text",
+          "label": "Suffix",
+          "default": "",
+          "placeholder": "",
+          "onChange": "rnAny"
+         }
+        ]
+       },
+       {
+        "id": "rnR4",
+        "type": "row",
+        "children": [
+         {
+          "id": "rnCutStart",
+          "type": "slider",
+          "label": "Remove First Characters",
+          "min": 0,
+          "max": 40,
+          "default": 0,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "rnCutEnd",
+          "type": "slider",
+          "label": "Remove Last Characters",
+          "min": 0,
+          "max": 40,
+          "default": 0,
+          "step": 1,
+          "unit": ""
+         }
+        ]
+       },
+       {
+        "id": "rnCaseMode",
+        "type": "choice",
+        "label": "Case",
+        "options": [
+         "Keep",
+         "UPPER CASE",
+         "lower case",
+         "Title Case",
+         "Sentence case",
+         "Spaces To Underscores"
+        ],
+        "default": 0,
+        "onChange": "rnAny"
+       },
+       {
+        "id": "rnTrim",
+        "type": "toggle",
+        "label": "Trim Spaces",
+        "default": true
+       }
+      ],
+      "label": "Edit"
+     },
+     {
+      "id": "rnInfo",
+      "type": "label",
+      "text": "Rename preview"
+     },
+     {
+      "id": "rnR5",
+      "type": "row",
+      "children": [
+       {
+        "id": "rnPrev",
+        "type": "button",
+        "label": "Preview",
+        "onClick": "rnPreview",
+        "style": "secondary"
+       },
+       {
+        "id": "rnGo",
+        "type": "button",
+        "label": "Rename",
+        "onClick": "rnApply",
+        "style": "primary"
+       }
+      ]
+     },
+     {
+      "id": "rnList",
+      "type": "list",
+      "label": "Preview",
+      "items": [],
+      "onSelect": "rnAny"
+     },
+     {
+      "id": "v3Sec",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "v3Help",
+        "type": "label",
+        "text": "Select layers by name/type before renaming; strip duplicate suffixes."
+       },
+       {
+        "id": "v3RnFind",
+        "type": "text",
+        "label": "Name Contains",
+        "default": "",
+        "placeholder": "Name Contains"
+       },
+       {
+        "id": "v3RnType",
+        "type": "choice",
+        "label": "Select Type",
+        "options": [
+         "Text",
+         "Null",
+         "Shape / Solid",
+         "Video / Image",
+         "Camera / Light"
+        ],
+        "default": 0
+       },
+       {
+        "id": "v3Btn0",
+        "type": "button",
+        "label": "Select By Name",
+        "onClick": "v3RnSelName",
+        "style": "primary"
+       },
+       {
+        "id": "v3Btn1",
+        "type": "button",
+        "label": "Select By Type",
+        "onClick": "v3RnSelType",
+        "style": "secondary"
+       },
+       {
+        "id": "v3Btn2",
+        "type": "button",
+        "label": "Strip Copy Suffixes",
+        "onClick": "v3RnStrip",
+        "style": "secondary"
+       },
+       {
+        "id": "v3Btn3",
+        "type": "button",
+        "label": "Number Selected (01, 02...)",
+        "onClick": "v3RnNumber",
+        "style": "secondary"
+       }
+      ],
+      "label": "Select & Tidy Names"
+     }
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "id": "rnOpen",
+    "title": "AE Global Renamer",
+    "placement": "editor.menu",
+    "panel": "rnMain"
+   },
+   {
+    "id": "rnBarA",
+    "title": "AE Global Renamer",
+    "placement": "layer.toolbar",
+    "icon": "text",
+    "panel": "rnMain"
+   }
+  ]
+ },
+ "category": "Scripts & Extensions"
+}

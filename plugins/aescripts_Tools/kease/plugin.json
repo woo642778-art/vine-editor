@@ -1,0 +1,293 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.davide-boscolo.kease",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Kease",
+  "pt-BR": "Kease"
+ },
+ "description": {
+  "en": "Multi-keyframe easing graph editor stand-in: cubic/back/elastic/bounce/expo/custom-bezier curves baked between existing keyframes, temporal-ease application, curve library and expression export. Independent counterpart of the Davide Boscolo tool \"Kease\" for AUREA, written from scratch. Not affiliated with or endorsed by Davide Boscolo.",
+  "pt-BR": "Multi-keyframe easing graph editor stand-in: cubic/back/elastic/bounce/expo/custom-bezier curves baked between existing keyframes, temporal-ease application, curve library and expression export. Independent counterpart of the Davide Boscolo tool \"Kease\" for AUREA, written from scratch. Not affiliated with or endorsed by Davide Boscolo."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Kease",
+    "icon": "chart",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Preview Curve Values",
+      "onClick": "kePreview",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Multi-keyframe easing graph editor stand-in: cubic/back/elastic/bounce/expo/custom-bezier curves baked between existing keyframes, temporal-ease application, curve library and expr"
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Curve",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "keNote",
+          "type": "label",
+          "text": "Multi-keyframe easing: bake eased motion between existing keys, or apply temporal ease influence."
+         },
+         {
+          "id": "keCurve",
+          "type": "choice",
+          "label": "Easing Curve",
+          "options": [
+           "Ease Out Cubic",
+           "Ease In Out",
+           "Ease Out Back",
+           "Ease Out Elastic",
+           "Ease Out Bounce",
+           "Ease In Quad",
+           "Ease Out Expo",
+           "Custom Bezier"
+          ],
+          "default": 0
+         },
+         {
+          "id": "keX1",
+          "type": "slider",
+          "label": "Bezier X1 (%)",
+          "min": 0,
+          "max": 100,
+          "default": 25,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "keY1",
+          "type": "slider",
+          "label": "Bezier Y1 (%)",
+          "min": -60,
+          "max": 160,
+          "default": 10,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "keX2",
+          "type": "slider",
+          "label": "Bezier X2 (%)",
+          "min": 0,
+          "max": 100,
+          "default": 25,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "keY2",
+          "type": "slider",
+          "label": "Bezier Y2 (%)",
+          "min": -60,
+          "max": 160,
+          "default": 100,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "keStrength",
+          "type": "slider",
+          "label": "Strength (%)",
+          "min": 0,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "kePreviewB",
+          "type": "button",
+          "label": "Preview Curve Values",
+          "onClick": "kePreview",
+          "style": "primary"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Apply",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "keProp",
+          "type": "choice",
+          "label": "Property",
+          "options": [
+           "Position",
+           "Scale",
+           "Rotation",
+           "Opacity",
+           "All Transform"
+          ],
+          "default": 0
+         },
+         {
+          "id": "keSteps",
+          "type": "slider",
+          "label": "Bake Steps Per Segment",
+          "min": 2,
+          "max": 40,
+          "default": 12,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "keSelectedOnly",
+          "type": "toggle",
+          "label": "Selected Layers Only",
+          "default": true
+         },
+         {
+          "id": "keBakeB",
+          "type": "button",
+          "label": "Bake Easing Into Keys",
+          "onClick": "keBake"
+         },
+         {
+          "id": "keEaseB",
+          "type": "button",
+          "label": "Apply Temporal Ease",
+          "onClick": "keEase"
+         },
+         {
+          "id": "keReverseB",
+          "type": "button",
+          "label": "Reverse Curve + Bake",
+          "onClick": "keReverse"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Library",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "keName",
+          "type": "text",
+          "label": "Curve Name",
+          "default": "My Curve",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 8000
+         },
+         {
+          "id": "keSaveB",
+          "type": "button",
+          "label": "Save Curve",
+          "onClick": "keSave"
+         },
+         {
+          "id": "keListB",
+          "type": "button",
+          "label": "List Saved Curves",
+          "onClick": "keList"
+         },
+         {
+          "id": "keCopyB",
+          "type": "button",
+          "label": "Copy Curve As Expression",
+          "onClick": "keCopy"
+         },
+         {
+          "id": "keAuditB",
+          "type": "button",
+          "label": "Audit Keyframes",
+          "onClick": "keAudit"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "gmPresetSel",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Ease Out Cubic",
+           "Smooth In Out",
+           "Back Pop",
+           "Elastic",
+           "Bounce",
+           "Expo Snap",
+           "Custom Bezier",
+           "Gentle",
+           "Strong Back",
+           "Slow Elastic",
+           "Position Bake",
+           "Scale Bake",
+           "All Transform"
+          ],
+          "default": 0
+         },
+         {
+          "id": "gmPresetBtn",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "gmApplyPreset"
+         },
+         {
+          "id": "gmPresetNote",
+          "type": "label",
+          "text": "Presets set this panel's controls; then run the main action. Settings also persist via Save/Load."
+         },
+         {
+          "id": "gmSaveBtn",
+          "type": "button",
+          "label": "Save Settings",
+          "onClick": "gmSaveSettings"
+         },
+         {
+          "id": "gmLoadBtn",
+          "type": "button",
+          "label": "Load Settings",
+          "onClick": "gmLoadSettings"
+         },
+         {
+          "id": "gmInfoBtn",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

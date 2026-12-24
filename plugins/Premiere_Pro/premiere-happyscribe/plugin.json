@@ -1,0 +1,402 @@
+{
+ "aureaPlugin": 3,
+ "id": "community.premiere-resolve-plugins.premiere-happyscribe",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Premiere Happyscribe",
+  "pt-BR": "Premiere Happyscribe"
+ },
+ "description": {
+  "en": "Transcription and subtitles service workflow: upload plan, languages, speaker labels, translation and subtitle delivery files. AUREA has no network, cloud AI or file encoder, so this panel builds settings, queues, manifests and cue markers as an honest approximation, not the original service. Independent counterpart of the Happyscribe tool Happyscribe for AUREA. Not affiliated with or endorsed by Happyscribe.",
+  "pt-BR": "Transcription and subtitles service workflow: upload plan, languages, speaker labels, translation and subtitle delivery files. AUREA has no network, cloud AI or file encoder, so this panel builds settings, queues, manifests and cue markers as an honest approximation, not the original service. Independent counterpart of the Happyscribe tool Happyscribe for AUREA. Not affiliated with or endorsed by Happyscribe."
+ },
+ "category": "Premiere Pro",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": {
+     "en": "Premiere Happyscribe",
+     "pt-BR": "Premiere Happyscribe"
+    },
+    "icon": "waveform",
+    "placement": [
+     "editor.panel",
+     "home.tab"
+    ],
+    "onOpen": "onOpen",
+    "controls": [
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Premiere Happyscribe"
+     },
+     {
+      "id": "language",
+      "type": "choice",
+      "label": "Language",
+      "options": [
+       "English",
+       "Spanish",
+       "Portuguese",
+       "German",
+       "French",
+       "Japanese",
+       "Korean",
+       "Auto Detect"
+      ],
+      "default": 0
+     },
+     {
+      "id": "speakerLabels",
+      "type": "toggle",
+      "label": "Speaker Labels",
+      "default": true
+     },
+     {
+      "id": "maxChars",
+      "type": "slider",
+      "label": "Max Characters Per Line",
+      "min": 20,
+      "max": 60,
+      "step": 0,
+      "default": 42
+     },
+     {
+      "id": "maxLines",
+      "type": "slider",
+      "label": "Max Lines",
+      "min": 1,
+      "max": 4,
+      "step": 0,
+      "default": 2
+     },
+     {
+      "id": "minDuration",
+      "type": "slider",
+      "label": "Min Cue Duration (s)",
+      "min": 0.5,
+      "max": 5,
+      "step": 0,
+      "default": 1.2
+     },
+     {
+      "id": "maxDuration",
+      "type": "slider",
+      "label": "Max Cue Duration (s)",
+      "min": 2,
+      "max": 12,
+      "step": 0,
+      "default": 6
+     },
+     {
+      "id": "timingOffset",
+      "type": "slider",
+      "label": "Timing Offset (ms)",
+      "min": -2000,
+      "max": 2000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "readingSpeed",
+      "type": "slider",
+      "label": "Reading Speed (cps)",
+      "min": 10,
+      "max": 40,
+      "step": 0,
+      "default": 20
+     },
+     {
+      "id": "captionStyle",
+      "type": "choice",
+      "label": "Caption Style",
+      "options": [
+       "Broadcast",
+       "Social Bold",
+       "Minimal",
+       "Karaoke",
+       "Boxed"
+      ],
+      "default": 1
+     },
+     {
+      "id": "exportFormat",
+      "type": "choice",
+      "label": "Export Format",
+      "options": [
+       "SRT",
+       "WebVTT",
+       "Premiere Captions",
+       "JSON Cue Sheet",
+       "Text Transcript"
+      ],
+      "default": 0
+     },
+     {
+      "id": "translateTo",
+      "type": "choice",
+      "label": "Translate To",
+      "options": [
+       "None",
+       "English",
+       "Spanish",
+       "Portuguese",
+       "German",
+       "French"
+      ],
+      "default": 0
+     },
+     {
+      "id": "punctuation",
+      "type": "toggle",
+      "label": "Auto Punctuation",
+      "default": true
+     },
+     {
+      "id": "profanityFilter",
+      "type": "toggle",
+      "label": "Profanity Filter",
+      "default": false
+     },
+     {
+      "id": "confidenceMin",
+      "type": "slider",
+      "label": "Confidence Minimum (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 70
+     },
+     {
+      "id": "wordTiming",
+      "type": "toggle",
+      "label": "Word-Level Timing",
+      "default": true
+     },
+     {
+      "id": "markerEvery",
+      "type": "slider",
+      "label": "Cue Marker Every (s)",
+      "min": 1,
+      "max": 120,
+      "step": 0,
+      "default": 8
+     },
+     {
+      "id": "feat1",
+      "type": "toggle",
+      "label": "Transcription queue",
+      "default": true
+     },
+     {
+      "id": "feat2",
+      "type": "slider",
+      "label": "Languages (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 61
+     },
+     {
+      "id": "feat3",
+      "type": "choice",
+      "label": "Speaker labels",
+      "options": [
+       "Off",
+       "Low",
+       "Medium",
+       "High",
+       "Auto"
+      ],
+      "default": 3
+     },
+     {
+      "id": "feat4",
+      "type": "toggle",
+      "label": "Translation",
+      "default": true
+     },
+     {
+      "id": "feat5",
+      "type": "slider",
+      "label": "Subtitle files (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 70
+     },
+     {
+      "id": "feat6",
+      "type": "choice",
+      "label": "Accuracy tiers",
+      "options": [
+       "Off",
+       "Low",
+       "Medium",
+       "High",
+       "Auto"
+      ],
+      "default": 3
+     },
+     {
+      "id": "feat7",
+      "type": "toggle",
+      "label": "Turnaround",
+      "default": true
+     },
+     {
+      "id": "feat8",
+      "type": "slider",
+      "label": "Delivery formats (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 79
+     },
+     {
+      "id": "projectName",
+      "type": "text",
+      "label": "Project Name",
+      "default": "My Premiere Project",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "sequenceName",
+      "type": "text",
+      "label": "Sequence Name",
+      "default": "Main Sequence",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "targetDuration",
+      "type": "slider",
+      "label": "Target Duration (s)",
+      "min": 5,
+      "max": 7200,
+      "step": 0,
+      "default": 300
+     },
+     {
+      "id": "qualityLevel",
+      "type": "choice",
+      "label": "Quality Level",
+      "options": [
+       "Draft",
+       "Standard",
+       "High",
+       "Master"
+      ],
+      "default": 2
+     },
+     {
+      "id": "namingPattern",
+      "type": "text",
+      "label": "Naming Pattern",
+      "default": "project_sequence_v01",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "markerColour",
+      "type": "choice",
+      "label": "Marker Colour",
+      "options": [
+       "Green",
+       "Red",
+       "Orange",
+       "Blue",
+       "Purple"
+      ],
+      "default": 0
+     },
+     {
+      "id": "applyScope2",
+      "type": "choice",
+      "label": "Scope",
+      "options": [
+       "Selected Layers",
+       "All Layers",
+       "Sequence Plan Only"
+      ],
+      "default": 1
+     },
+     {
+      "id": "operatorNotes",
+      "type": "text",
+      "label": "Operator Notes",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "primaryAction",
+      "type": "button",
+      "label": "Build Cue Sheet + Markers",
+      "onClick": "primaryAction"
+     },
+     {
+      "id": "queueAction",
+      "type": "button",
+      "label": "Queue Caption Jobs",
+      "onClick": "queueAction"
+     },
+     {
+      "id": "validateAction",
+      "type": "button",
+      "label": "Validate Settings",
+      "onClick": "validateAction"
+     },
+     {
+      "id": "presetA",
+      "type": "button",
+      "label": "Preset A: Full",
+      "onClick": "presetA"
+     },
+     {
+      "id": "presetB",
+      "type": "button",
+      "label": "Preset B: Light",
+      "onClick": "presetB"
+     },
+     {
+      "id": "listLayers",
+      "type": "button",
+      "label": "List Layers",
+      "onClick": "listLayers"
+     },
+     {
+      "id": "showReport",
+      "type": "button",
+      "label": "Show Report",
+      "onClick": "showReport"
+     },
+     {
+      "id": "resetPanel",
+      "type": "button",
+      "label": "Reset",
+      "onClick": "resetPanel"
+     },
+     {
+      "id": "report",
+      "type": "list",
+      "label": "Report",
+      "items": []
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Premiere Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ],
+  "actions": []
+ }
+}

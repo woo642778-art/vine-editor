@@ -1,0 +1,453 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.templates.logo-reveal-templates",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Logo Reveal Templates",
+  "pt-BR": "Logo Reveal Templates"
+ },
+ "description": {
+  "en": "Logo reveal templates: 32 intros with ring/particle/shape build-ups, company name and tagline. Replace the placeholder mark layer with your logo. Independent implementation; placeholder mark is a procedural shape.",
+  "pt-BR": "Logo reveal templates: 32 intros with ring/particle/shape build-ups, company name and tagline. Replace the placeholder mark layer with your logo. Independent implementation; placeholder mark is a procedural shape."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "category": "Templates",
+ "ui": {
+  "panels": [
+   {
+    "id": "tplMain",
+    "title": "Logo Reveal Templates",
+    "icon": "sparkles",
+    "placement": [
+     "editor.panel"
+    ],
+    "onOpen": "tplInit",
+    "controls": [
+     {
+      "id": "tplTitleLabel",
+      "type": "label",
+      "text": "Logo Reveal Templates - MOGRT-style, independent implementation"
+     },
+     {
+      "id": "tplSearch",
+      "type": "text",
+      "label": "Search",
+      "default": "",
+      "placeholder": "type to filter (auto)",
+      "maxLength": 200,
+      "onChange": "tplRefresh"
+     },
+     {
+      "id": "tplRowBtns",
+      "type": "row",
+      "children": [
+       {
+        "id": "tplRefreshBtn",
+        "type": "button",
+        "label": "Refresh List",
+        "onClick": "tplRefresh",
+        "style": "secondary"
+       },
+       {
+        "id": "tplClearBtn",
+        "type": "button",
+        "label": "Clear Search",
+        "onClick": "tplClearSearch",
+        "style": "secondary"
+       },
+       {
+        "id": "tplRandomBtn",
+        "type": "button",
+        "label": "Random Template",
+        "onClick": "tplRandom",
+        "style": "secondary"
+       }
+      ]
+     },
+     {
+      "id": "tplList",
+      "type": "list",
+      "label": "Templates",
+      "items": [],
+      "onSelect": "tplPick"
+     },
+     {
+      "id": "tplCurrent",
+      "type": "label",
+      "text": "Template: -"
+     },
+     {
+      "id": "tplInfo",
+      "type": "label",
+      "text": "Select a template, edit fields, then Generate."
+     },
+     {
+      "id": "tplRowGen",
+      "type": "row",
+      "children": [
+       {
+        "id": "tplGenBtn",
+        "type": "button",
+        "label": "Generate Template",
+        "onClick": "tplGenerate",
+        "style": "primary"
+       },
+       {
+        "id": "tplClearGenBtn",
+        "type": "button",
+        "label": "Clear Generated",
+        "onClick": "tplClearGenerated",
+        "style": "secondary"
+       }
+      ]
+     },
+     {
+      "id": "tplTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tplTabContent",
+        "type": "section",
+        "label": "Content",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "tplTitle",
+          "type": "text",
+          "label": "Company Name",
+          "default": "AURORA",
+          "placeholder": "",
+          "maxLength": 200
+         },
+         {
+          "id": "tplSubtitle",
+          "type": "text",
+          "label": "Tagline",
+          "default": "Design in motion",
+          "placeholder": "",
+          "maxLength": 200
+         },
+         {
+          "id": "tplExtra",
+          "type": "text",
+          "label": "Est. / Badge",
+          "default": "EST. 2026",
+          "placeholder": "",
+          "maxLength": 200
+         },
+         {
+          "id": "tplCount",
+          "type": "ruler",
+          "label": "Items / Slides / Particles",
+          "default": 6,
+          "unit": "",
+          "min": 1,
+          "max": 24,
+          "step": 1
+         },
+         {
+          "id": "tplFontSize",
+          "type": "ruler",
+          "label": "Font Size Scale",
+          "default": 100,
+          "unit": "%",
+          "min": 40,
+          "max": 220,
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "tplTabStyle",
+        "type": "section",
+        "label": "Style",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "tplUsePal",
+          "type": "toggle",
+          "label": "Use Template Palette",
+          "default": true
+         },
+         {
+          "id": "tplRowCol1",
+          "type": "row",
+          "children": [
+           {
+            "id": "tplPrimary",
+            "type": "color",
+            "label": "Primary",
+            "default": "#101820"
+           },
+           {
+            "id": "tplAccent",
+            "type": "color",
+            "label": "Accent",
+            "default": "#FFD23B"
+           }
+          ]
+         },
+         {
+          "id": "tplRowCol2",
+          "type": "row",
+          "children": [
+           {
+            "id": "tplBg",
+            "type": "color",
+            "label": "Background",
+            "default": "#0B0E14"
+           },
+           {
+            "id": "tplTextColor",
+            "type": "color",
+            "label": "Text",
+            "default": "#FFFFFF"
+           }
+          ]
+         },
+         {
+          "id": "tplShowBg",
+          "type": "toggle",
+          "label": "Show Background",
+          "default": true
+         },
+         {
+          "id": "tplShowMotif",
+          "type": "toggle",
+          "label": "Show Motif Shapes",
+          "default": true
+         },
+         {
+          "id": "tplParticles",
+          "type": "toggle",
+          "label": "Floating Particles",
+          "default": false
+         },
+         {
+          "id": "tplShadow",
+          "type": "toggle",
+          "label": "Text Drop Shadow (if API allows)",
+          "default": false
+         },
+         {
+          "id": "tplOpacity",
+          "type": "ruler",
+          "label": "Layer Opacity",
+          "default": 100,
+          "unit": "%",
+          "min": 10,
+          "max": 100,
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "tplTabTiming",
+        "type": "section",
+        "label": "Timing",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "tplStart",
+          "type": "choice",
+          "label": "Start At",
+          "options": [
+           "Playhead",
+           "Comp Start",
+           "Comp End - Duration"
+          ],
+          "default": 0
+         },
+         {
+          "id": "tplRowDur",
+          "type": "row",
+          "children": [
+           {
+            "id": "tplDur",
+            "type": "ruler",
+            "label": "Animate In",
+            "default": 1,
+            "unit": "s",
+            "min": 0.15,
+            "max": 5,
+            "step": 0.05
+           },
+           {
+            "id": "tplHold",
+            "type": "ruler",
+            "label": "Hold",
+            "default": 2.5,
+            "unit": "s",
+            "min": 0,
+            "max": 15,
+            "step": 0.1
+           }
+          ]
+         },
+         {
+          "id": "tplRowOut",
+          "type": "row",
+          "children": [
+           {
+            "id": "tplOutDur",
+            "type": "ruler",
+            "label": "Animate Out",
+            "default": 0.6,
+            "unit": "s",
+            "min": 0,
+            "max": 5,
+            "step": 0.05
+           },
+           {
+            "id": "tplEase",
+            "type": "choice",
+            "label": "Easing",
+            "options": [
+             "Smooth (bezier)",
+             "Linear"
+            ],
+            "default": 0
+           }
+          ]
+         },
+         {
+          "id": "tplRowScale",
+          "type": "row",
+          "children": [
+           {
+            "id": "tplScale",
+            "type": "ruler",
+            "label": "Overall Scale",
+            "default": 100,
+            "unit": "%",
+            "min": 40,
+            "max": 200,
+            "step": 1
+           },
+           {
+            "id": "tplSeed",
+            "type": "ruler",
+            "label": "Random Seed",
+            "default": 7,
+            "unit": "",
+            "min": 0,
+            "max": 999,
+            "step": 1
+           }
+          ]
+         },
+         {
+          "id": "tplRowOff",
+          "type": "row",
+          "children": [
+           {
+            "id": "tplOffX",
+            "type": "ruler",
+            "label": "Offset X",
+            "default": 0,
+            "unit": "px",
+            "min": -960,
+            "max": 960,
+            "step": 5
+           },
+           {
+            "id": "tplOffY",
+            "type": "ruler",
+            "label": "Offset Y",
+            "default": 0,
+            "unit": "px",
+            "min": -540,
+            "max": 540,
+            "step": 5
+           }
+          ]
+         },
+         {
+          "id": "tplMarkers",
+          "type": "toggle",
+          "label": "Add Comp Marker",
+          "default": true
+         }
+        ]
+       },
+       {
+        "id": "tplTabTools",
+        "type": "section",
+        "label": "Tools",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "tplRowTools",
+          "type": "row",
+          "children": [
+           {
+            "id": "tplCopyBtn",
+            "type": "button",
+            "label": "Copy Catalog",
+            "onClick": "tplCopyCatalog",
+            "style": "secondary"
+           },
+           {
+            "id": "tplCueBtn",
+            "type": "button",
+            "label": "Copy Cue Sheet",
+            "onClick": "tplCueSheet",
+            "style": "secondary"
+           },
+           {
+            "id": "tplInfoBtn",
+            "type": "button",
+            "label": "Template Details",
+            "onClick": "tplDetails",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "tplRowTools2",
+          "type": "row",
+          "children": [
+           {
+            "id": "tplSaveBtn",
+            "type": "button",
+            "label": "Save Settings",
+            "onClick": "tplSave",
+            "style": "secondary"
+           },
+           {
+            "id": "tplLoadBtn",
+            "type": "button",
+            "label": "Load Settings",
+            "onClick": "tplLoad",
+            "style": "secondary"
+           },
+           {
+            "id": "tplResetBtn",
+            "type": "button",
+            "label": "Reset Panel",
+            "onClick": "tplReset",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "tplLimit",
+          "type": "label",
+          "text": "Limits: procedural shapes/text only; replace placeholders with your media. Fonts depend on device."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready."
+     }
+    ]
+   }
+  ]
+ }
+}

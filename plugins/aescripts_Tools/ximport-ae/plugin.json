@@ -1,0 +1,282 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.ximport-ae",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Ximport AE",
+  "pt-BR": "Ximport AE"
+ },
+ "description": {
+  "en": "FCPX-style timeline import stand-in: clip list becomes timed placeholder layers with markers, plus EDL/JSON export. FCPXML parsing and media relink are not available in AUREA. Independent counterpart of the Automatic Duck tool \"Ximport AE\" for AUREA, written from scratch. Not affiliated with or endorsed by Automatic Duck.",
+  "pt-BR": "FCPX-style timeline import stand-in: clip list becomes timed placeholder layers with markers, plus EDL/JSON export. FCPXML parsing and media relink are not available in AUREA. Equivalente independente da ferramenta \"Ximport AE\" da Automatic Duck para o AUREA, escrito do zero. Sem vinculo com Automatic Duck."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Ximport AE",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Import Timeline",
+      "onClick": "xiImport",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. FCPX-style timeline import stand-in: clip list becomes timed placeholder layers with markers, plus EDL/JSON export. FCPXML parsing and media relink are not available in AURE"
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Timeline",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "xiData",
+          "type": "text",
+          "label": "Clips (name,start,duration per line)",
+          "default": "Interview_A,0,4.5\nBroll_City,4.5,3.0\nTitle_Card,7.5,2.5\nInterview_B,10,5",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 4000
+         },
+         {
+          "id": "xiFps",
+          "type": "slider",
+          "label": "Timeline FPS",
+          "min": 25,
+          "max": 26,
+          "default": 26,
+          "step": 1,
+          "unit": "fps"
+         },
+         {
+          "id": "xiMarkers",
+          "type": "toggle",
+          "label": "Clip Markers",
+          "default": true
+         },
+         {
+          "id": "xiImportB1",
+          "type": "button",
+          "label": "Import Timeline",
+          "onClick": "xiImport"
+         },
+         {
+          "id": "xiDeleteB2",
+          "type": "button",
+          "label": "Delete Import",
+          "onClick": "xiDelete"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Convert",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "xiKind",
+          "type": "choice",
+          "label": "Clip Kind",
+          "options": [
+           "Placeholder Solid",
+           "Text Label",
+           "Null + Label"
+          ],
+          "default": 0
+         },
+         {
+          "id": "xiColor",
+          "type": "color",
+          "label": "Clip Colour",
+          "default": "#4A90E2"
+         },
+         {
+          "id": "xiGap",
+          "type": "slider",
+          "label": "Gap Between Clips (frames)",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "xiImportB3",
+          "type": "button",
+          "label": "Rebuild As Selected Kind",
+          "onClick": "xiImport"
+         },
+         {
+          "id": "xiReportB4",
+          "type": "button",
+          "label": "Sequence Report",
+          "onClick": "xiReport"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Export",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "xiEdlB5",
+          "type": "button",
+          "label": "Export EDL (copy)",
+          "onClick": "xiEdl"
+         },
+         {
+          "id": "xiJsonB6",
+          "type": "button",
+          "label": "Export JSON (copy)",
+          "onClick": "xiJson"
+         },
+         {
+          "id": "xiDurationB7",
+          "type": "button",
+          "label": "Total Duration",
+          "onClick": "xiDuration"
+         }
+        ]
+       },
+       {
+        "id": "tabWorkflow",
+        "type": "section",
+        "label": "Workflow",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "wfStagger",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 4,
+          "max": 5,
+          "default": 5,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "wfGap",
+          "type": "slider",
+          "label": "Sequence Gap (frames)",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "emStaggerSelectedB8",
+          "type": "button",
+          "label": "Stagger Selected",
+          "onClick": "emStaggerSelected"
+         },
+         {
+          "id": "emSequenceSelectedB9",
+          "type": "button",
+          "label": "Sequence Selected",
+          "onClick": "emSequenceSelected"
+         },
+         {
+          "id": "emSelectAllLayersB10",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "emSelectAllLayers"
+         },
+         {
+          "id": "emHideSelectedB11",
+          "type": "button",
+          "label": "Hide Selected",
+          "onClick": "emHideSelected"
+         },
+         {
+          "id": "emShowAllLayersB12",
+          "type": "button",
+          "label": "Show All Layers",
+          "onClick": "emShowAllLayers"
+         },
+         {
+          "id": "emCopyLayerNamesB13",
+          "type": "button",
+          "label": "Copy Layer Names",
+          "onClick": "emCopyLayerNames"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets (14)",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo Look",
+           "Subtle",
+           "Bold",
+           "Extreme",
+           "Soft / Dreamy",
+           "Neon Night",
+           "Warm Film",
+           "Cool / Clean",
+           "Mono Print",
+           "Vintage",
+           "Clean Minimal",
+           "Dramatic",
+           "Playful Pop"
+          ],
+          "default": 0
+         },
+         {
+          "id": "emApplyPresetB14",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "emApplyPreset"
+         },
+         {
+          "id": "emDescribePresetB15",
+          "type": "button",
+          "label": "Describe / Copy Preset",
+          "onClick": "emDescribePreset"
+         },
+         {
+          "id": "emInfoB16",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,373 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.tambourine",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Tambourine",
+  "pt-BR": "Tambourine"
+ },
+ "description": {
+  "en": "AI music & SFX prompt studio: describe a bed or one-shot, shape genre/mood/instruments, save prompts to a library and place placeholders. No generation model or credits in AUREA: prompts are copied for external generation, placeholders mark placement. Independent counterpart of \"Tambourine\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "AI music & SFX prompt studio: describe a bed or one-shot, shape genre/mood/instruments, save prompts to a library and place placeholders. No generation model or credits in AUREA: prompts are copied for external generation, placeholders mark placement. Independent counterpart of \"Tambourine\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Tambourine",
+    "icon": "music",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Build Generation Prompt",
+      "onClick": "f11_promptBuild",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. AI music & SFX prompt studio: describe a bed or one-shot, shape genre/mood/instruments, save prompts to a library and place placeholders. No generation model or credits in AUREA: prompts are copied for external generation, placeholders mark placement."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Describe",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Track Title",
+          "default": "Funky Bed",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Generation Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Output",
+          "options": [
+           "Music Bed",
+           "Sound Effect",
+           "Loop",
+           "Sting"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Copyright-Free Brief",
+          "default": true
+         },
+         {
+          "id": "dataText",
+          "type": "text",
+          "label": "Describe Music / SFX",
+          "default": "A funky track with warm bass and tight drums",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "styleText",
+          "type": "text",
+          "label": "Genre / Mood / Instruments",
+          "default": "funk, upbeat, electric bass, Rhodes",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "modeChoice",
+          "type": "choice",
+          "label": "Generate",
+          "options": [
+           "Music Bed",
+           "Sound Effect",
+           "Loop",
+           "Sting",
+           "Ambience"
+          ],
+          "default": 0
+         },
+         {
+          "id": "duration",
+          "type": "slider",
+          "label": "Length (s)",
+          "min": 1,
+          "max": 180,
+          "default": 30,
+          "step": 1,
+          "unit": "s"
+         },
+         {
+          "id": "bpm",
+          "type": "slider",
+          "label": "Tempo (BPM)",
+          "min": 40,
+          "max": 220,
+          "default": 112,
+          "step": 1,
+          "unit": "BPM"
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Build Generation Prompt",
+          "onClick": "f1_promptBuild"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Place Placeholder + Prompt",
+          "onClick": "f2_promptPlaceholder"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Library",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Copy Library",
+          "onClick": "f3_libraryList"
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f4_audit"
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Copy Settings",
+          "onClick": "f5_report"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Place",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "textSize",
+          "type": "slider",
+          "label": "Caption Size (px)",
+          "min": 14,
+          "max": 120,
+          "default": 30,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Add Caption Lines",
+          "onClick": "f6_createTextLines"
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Place Beat Markers",
+          "onClick": "f7_markersBpm"
+         },
+         {
+          "id": "offsetMs",
+          "type": "slider",
+          "label": "Offset (ms)",
+          "min": -2000,
+          "max": 4000,
+          "default": 0,
+          "step": 10,
+          "unit": "ms"
+         },
+         {
+          "id": "every",
+          "type": "slider",
+          "label": "Marker Every (beats)",
+          "min": 1,
+          "max": 16,
+          "default": 4,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "beatsPerBar",
+          "type": "slider",
+          "label": "Beats Per Bar",
+          "min": 1,
+          "max": 12,
+          "default": 4,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "colorPick",
+          "type": "color",
+          "label": "Marker Colour",
+          "default": "#FFCC00"
+         },
+         {
+          "id": "labelTpl",
+          "type": "text",
+          "label": "Marker Label ({n})",
+          "default": "Bar {n}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "Tambourine Funky Bed",
+           "Tambourine Cinematic Hit",
+           "Tambourine Whoosh Pack",
+           "Tambourine UI Clicks",
+           "Tambourine Lo-Fi Loop",
+           "Tambourine Corporate Rise",
+           "Tambourine Trailer Boom",
+           "Tambourine Chill Vlog",
+           "Tambourine Game SFX",
+           "Tambourine Podcast Intro",
+           "Tambourine Tension Drone",
+           "Tambourine Happy Ukulele",
+           "Tambourine Dark Pulse",
+           "Tambourine Nature Ambience"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f8_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f9_report"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f10_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

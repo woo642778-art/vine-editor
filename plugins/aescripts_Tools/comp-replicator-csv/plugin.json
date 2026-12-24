@@ -1,0 +1,380 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.comp-replicator-csv",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Comp Replicator CSV",
+  "pt-BR": "Comp Replicator CSV"
+ },
+ "description": {
+  "en": "Replicates a template comp's text layers per CSV/TSV row as renamed version sets with markers and a render queue list. Versions are layer sets in one comp, not separate comps; batch rendering uses AUREA export. Independent counterpart of \"Comp Replicator CSV\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Replicates a template comp's text layers per CSV/TSV row as renamed version sets with markers and a render queue list. Versions are layer sets in one comp, not separate comps; batch rendering uses AUREA export. Independent counterpart of \"Comp Replicator CSV\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Comp Replicator CSV",
+    "icon": "list",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Preview Row On Template",
+      "onClick": "f12_dataPreview",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Replicates a template comp's text layers per CSV/TSV row as renamed version sets with markers and a render queue list. Versions are layer sets in one comp, not separate comps; batch rendering uses AUREA export."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Data",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Template Name",
+          "default": "Title Card",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Replication (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Data Source",
+          "options": [
+           "CSV Paste",
+           "TSV Paste",
+           "Lines"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Markers Per Version",
+          "default": true
+         },
+         {
+          "id": "dataText",
+          "type": "text",
+          "label": "Paste CSV / TSV / Lines",
+          "default": "Title\tSubtitle\nHello World\tEpisode 1\nSecond Title\tEpisode 2",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "rowNum",
+          "type": "slider",
+          "label": "Preview Row",
+          "min": 1,
+          "max": 200,
+          "default": 1,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "count",
+          "type": "slider",
+          "label": "Max Versions",
+          "min": 1,
+          "max": 200,
+          "default": 20,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "nameTpl",
+          "type": "text",
+          "label": "Version Name ({n})",
+          "default": "Version_{n}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "duration",
+          "type": "slider",
+          "label": "Seconds Per Version",
+          "min": 1,
+          "max": 60,
+          "default": 5,
+          "step": 0.5,
+          "unit": "s"
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Preview Row On Template",
+          "onClick": "f1_dataPreview"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Replicate Versions",
+          "onClick": "f2_dataReplicate"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Build",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "textSize",
+          "type": "slider",
+          "label": "Text Size (px)",
+          "min": 14,
+          "max": 160,
+          "default": 54,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "colorPick",
+          "type": "color",
+          "label": "Text Colour",
+          "default": "#FFFFFF"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Create Text / Slides",
+          "onClick": "f3_slides"
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Create Captions",
+          "onClick": "f4_captions"
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Chart From Numbers",
+          "onClick": "f5_chartShapes"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Review",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Markers From Times",
+          "onClick": "f6_reviewMarkers"
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Copy Render Queue",
+          "onClick": "f7_queueList"
+         },
+         {
+          "id": "formatChoice",
+          "type": "choice",
+          "label": "Render Format",
+          "options": [
+           "MP4 H.264",
+           "ProRes 422",
+           "ProRes 4444 + Alpha",
+           "PNG Sequence",
+           "WebM VP9 + Alpha",
+           "GIF"
+          ],
+          "default": 0
+         },
+         {
+          "id": "widthPx",
+          "type": "slider",
+          "label": "Width (px)",
+          "min": 16,
+          "max": 7680,
+          "default": 1920,
+          "step": 2,
+          "unit": "px"
+         },
+         {
+          "id": "heightPx",
+          "type": "slider",
+          "label": "Height (px)",
+          "min": 16,
+          "max": 4320,
+          "default": 1080,
+          "step": 2,
+          "unit": "px"
+         },
+         {
+          "id": "fps",
+          "type": "slider",
+          "label": "Frame Rate",
+          "min": 1,
+          "max": 120,
+          "default": 30,
+          "step": 1,
+          "unit": "fps"
+         },
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f8_audit"
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "Comp Replicator CSV Social Versions",
+           "Comp Replicator CSV Localised Set",
+           "Comp Replicator CSV Price Variants",
+           "Comp Replicator CSV Name Badges",
+           "Comp Replicator CSV Episode Titles",
+           "Comp Replicator CSV Sale Banners",
+           "Comp Replicator CSV Review Round",
+           "Comp Replicator CSV Caption Pass",
+           "Comp Replicator CSV Deck Slides",
+           "Comp Replicator CSV Quote Cards",
+           "Comp Replicator CSV Countdown Set",
+           "Comp Replicator CSV Menu Board",
+           "Comp Replicator CSV Award Names",
+           "Comp Replicator CSV Chapter Cards"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f9_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f10_report"
+         },
+         {
+          "id": "btn11",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f11_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

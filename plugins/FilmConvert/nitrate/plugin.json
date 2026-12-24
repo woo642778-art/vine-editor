@@ -1,0 +1,3287 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.filmconvert.nitrate",
+ "version": "3.1.10",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Nitrate",
+  "pt-BR": "Nitrate"
+ },
+ "description": {
+  "en": "Film emulation with 19 stock looks, primary exposure and white balance, Film Color and Cineon-to-Print blending, gauge-sized density grain with a response curve, halation, film response curve, colour wheels and levels. Independent counterpart of the FilmConvert tool \"Nitrate\" for AUREA, written from scratch (own maths, presets and look; no original code, presets or assets). Not affiliated with or endorsed by FilmConvert.",
+  "pt-BR": "Film emulation with 19 stock looks, primary exposure and white balance, Film Color and Cineon-to-Print blending, gauge-sized density grain with a response curve, halation, film response curve, colour wheels and levels. Equivalente independente da ferramenta \"Nitrate\" da FilmConvert para o AUREA, escrito do zero (matematica, presets e visual proprios). Sem vinculo com a FilmConvert. Includes a generic film-stock preset pack (original approximations, not manufacturer LUTs)."
+ },
+ "category": "FilmConvert",
+ "kind": "shader",
+ "params": [
+  {
+   "id": "sourceProfile",
+   "type": "enum",
+   "label": "Camera Profile",
+   "options": [
+    "Default",
+    "Log",
+    "Linear"
+   ],
+   "default": 0
+  },
+  {
+   "id": "tutCameraMake",
+   "type": "enum",
+   "label": "Camera Make",
+   "default": 0,
+   "options": [
+    "Default",
+    "ARRI",
+    "Canon",
+    "Panasonic",
+    "Sony",
+    "RED",
+    "Blackmagic Design",
+    "Fujifilm",
+    "Nikon",
+    "GoPro"
+   ]
+  },
+  {
+   "id": "exposure",
+   "type": "float",
+   "label": "Exposure",
+   "default": 0,
+   "min": -2.5,
+   "max": 2.5
+  },
+  {
+   "id": "temp",
+   "type": "float",
+   "label": "Temp",
+   "default": 0,
+   "min": -60,
+   "max": 60
+  },
+  {
+   "id": "tint",
+   "type": "float",
+   "label": "Tint",
+   "default": 0,
+   "min": -60,
+   "max": 60
+  },
+  {
+   "id": "primarySaturation",
+   "type": "float",
+   "label": "Saturation",
+   "default": 100,
+   "min": 0,
+   "max": 180
+  },
+  {
+   "id": "filmStock",
+   "type": "enum",
+   "label": "Film Stock",
+   "options": [
+    "KD 5207 Vis3",
+    "KD 5213 Vis3",
+    "FJ 8543 VD",
+    "FJ 8553 ET",
+    "FJ H400 Pro",
+    "FJ H160s Pro",
+    "FJ SuperX 400",
+    "KD P400 Ptra",
+    "Plrd 600",
+    "FJ Neo",
+    "IL D400",
+    "IL D3200",
+    "IL FN P4",
+    "KD TMx 100",
+    "KD TrX 400",
+    "FJ Ast 100",
+    "FJ Prov 100",
+    "FJ Velvia 100",
+    "None (Grain Only)"
+   ],
+   "default": 0
+  },
+  {
+   "id": "filmColor",
+   "type": "float",
+   "label": "Film Color",
+   "default": 100,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "cineonToPrint",
+   "type": "float",
+   "label": "Cineon to Print Film",
+   "default": 100,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "filmLuma",
+   "type": "float",
+   "label": "Film Luma",
+   "default": 100,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "filmChroma",
+   "type": "float",
+   "label": "Film Chroma",
+   "default": 100,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "filmSize",
+   "type": "enum",
+   "label": "Film Size",
+   "options": [
+    "Super 8mm",
+    "16mm",
+    "35mm",
+    "65mm"
+   ],
+   "default": 2
+  },
+  {
+   "id": "grainStrength",
+   "type": "float",
+   "label": "Grain",
+   "default": 42,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "grainSize",
+   "type": "float",
+   "label": "Grain Size (%)",
+   "default": 100,
+   "min": 40,
+   "max": 220
+  },
+  {
+   "id": "grainSaturation",
+   "type": "float",
+   "label": "Grain Saturation",
+   "default": 65,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "imageSoftness",
+   "type": "float",
+   "label": "Image Softness",
+   "default": 14,
+   "min": 0,
+   "max": 80
+  },
+  {
+   "id": "grainBlacks",
+   "type": "float",
+   "label": "Grain Curve: Blacks (%)",
+   "default": 35,
+   "min": 0,
+   "max": 150
+  },
+  {
+   "id": "grainShadows",
+   "type": "float",
+   "label": "Grain Curve: Shadows (%)",
+   "default": 75,
+   "min": 0,
+   "max": 150
+  },
+  {
+   "id": "grainMidtones",
+   "type": "float",
+   "label": "Grain Curve: Midtones (%)",
+   "default": 100,
+   "min": 0,
+   "max": 150
+  },
+  {
+   "id": "grainHighlights",
+   "type": "float",
+   "label": "Grain Curve: Highlights (%)",
+   "default": 65,
+   "min": 0,
+   "max": 150
+  },
+  {
+   "id": "grainWhites",
+   "type": "float",
+   "label": "Grain Curve: Whites (%)",
+   "default": 30,
+   "min": 0,
+   "max": 150
+  },
+  {
+   "id": "grainAnimated",
+   "type": "bool",
+   "label": "Animated Grain",
+   "default": true
+  },
+  {
+   "id": "halationEnable",
+   "type": "bool",
+   "label": "Halation",
+   "default": true
+  },
+  {
+   "id": "viewHalation",
+   "type": "bool",
+   "label": "View Halation Alone",
+   "default": false
+  },
+  {
+   "id": "halSensitivity",
+   "type": "float",
+   "label": "Sensitivity",
+   "default": 34,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "halStrength",
+   "type": "float",
+   "label": "Strength",
+   "default": 26,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "halHue",
+   "type": "float",
+   "label": "Hue",
+   "default": 0,
+   "min": -60,
+   "max": 60
+  },
+  {
+   "id": "halSoften",
+   "type": "float",
+   "label": "Soften",
+   "default": 42,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "halHighlights",
+   "type": "float",
+   "label": "Halation Highlights (%)",
+   "default": 60.0,
+   "min": 0.0,
+   "max": 100.0
+  },
+  {
+   "id": "halGreen",
+   "type": "float",
+   "label": "Halation Green Channel (%)",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 100.0
+  },
+  {
+   "id": "halBrightness",
+   "type": "float",
+   "label": "Halation Brightness (%)",
+   "default": 65.0,
+   "min": 0.0,
+   "max": 100.0
+  },
+  {
+   "id": "halSaturation",
+   "type": "float",
+   "label": "Halation Saturation (%)",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 150.0
+  },
+  {
+   "id": "halSpread",
+   "type": "float",
+   "label": "Halation Spread (%)",
+   "default": 52.0,
+   "min": 0.0,
+   "max": 100.0
+  },
+  {
+   "id": "halBoost",
+   "type": "float",
+   "label": "Boost",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0
+  },
+  {
+   "id": "halQuality",
+   "type": "enum",
+   "label": "Quality Control",
+   "options": [
+    "Performance",
+    "Balanced",
+    "Quality",
+    "Ultra"
+   ],
+   "default": 1
+  },
+  {
+   "id": "filmResponse",
+   "type": "curve",
+   "label": "Film Response Curve"
+  },
+  {
+   "id": "curveAmount",
+   "type": "float",
+   "label": "Response Curve Amount (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "redCurve",
+   "type": "curve",
+   "label": "Film Response Curve: Red"
+  },
+  {
+   "id": "redCurveAmount",
+   "type": "float",
+   "label": "Red Curve Amount (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0
+  },
+  {
+   "id": "greenCurve",
+   "type": "curve",
+   "label": "Film Response Curve: Green"
+  },
+  {
+   "id": "greenCurveAmount",
+   "type": "float",
+   "label": "Green Curve Amount (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0
+  },
+  {
+   "id": "blueCurve",
+   "type": "curve",
+   "label": "Film Response Curve: Blue"
+  },
+  {
+   "id": "blueCurveAmount",
+   "type": "float",
+   "label": "Blue Curve Amount (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0
+  },
+  {
+   "id": "toe",
+   "type": "float",
+   "label": "Toe (%)",
+   "default": 48,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "shoulder",
+   "type": "float",
+   "label": "Shoulder (%)",
+   "default": 62,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "printContrast",
+   "type": "float",
+   "label": "Print Contrast (%)",
+   "default": 45,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "crossover",
+   "type": "float",
+   "label": "Dye Crossover (%)",
+   "default": 35,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "skinProtect",
+   "type": "float",
+   "label": "Skin Protect (%)",
+   "default": 35,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "shadowWheel",
+   "type": "color",
+   "label": "Shadows Wheel",
+   "default": "#24304A"
+  },
+  {
+   "id": "shadowWheelAmount",
+   "type": "float",
+   "label": "Shadows Wheel (%)",
+   "default": 0,
+   "min": 0,
+   "max": 80
+  },
+  {
+   "id": "shadowBrightness",
+   "type": "float",
+   "label": "Shadows Brightness (%)",
+   "default": 0,
+   "min": -40,
+   "max": 40
+  },
+  {
+   "id": "midtoneWheel",
+   "type": "color",
+   "label": "Midtones Wheel",
+   "default": "#4A3A28"
+  },
+  {
+   "id": "midtoneWheelAmount",
+   "type": "float",
+   "label": "Midtones Wheel (%)",
+   "default": 0,
+   "min": 0,
+   "max": 80
+  },
+  {
+   "id": "midtoneBrightness",
+   "type": "float",
+   "label": "Midtones Brightness (%)",
+   "default": 0,
+   "min": -40,
+   "max": 40
+  },
+  {
+   "id": "highlightWheel",
+   "type": "color",
+   "label": "Highlights Wheel",
+   "default": "#F2D8B0"
+  },
+  {
+   "id": "highlightWheelAmount",
+   "type": "float",
+   "label": "Highlights Wheel (%)",
+   "default": 0,
+   "min": 0,
+   "max": 80
+  },
+  {
+   "id": "highlightBrightness",
+   "type": "float",
+   "label": "Highlights Brightness (%)",
+   "default": 0,
+   "min": -40,
+   "max": 40
+  },
+  {
+   "id": "levelsBlack",
+   "type": "float",
+   "label": "Blacks",
+   "default": 0,
+   "min": 0,
+   "max": 40
+  },
+  {
+   "id": "levelsWhite",
+   "type": "float",
+   "label": "Whites",
+   "default": 100,
+   "min": 60,
+   "max": 100
+  },
+  {
+   "id": "levelsMid",
+   "type": "float",
+   "label": "Mid Point",
+   "default": 1.0,
+   "min": 0.5,
+   "max": 1.8
+  },
+  {
+   "id": "fade",
+   "type": "float",
+   "label": "Fade (%)",
+   "default": 0,
+   "min": 0,
+   "max": 70
+  },
+  {
+   "id": "vignette",
+   "type": "float",
+   "label": "Vignette (%)",
+   "default": 10,
+   "min": 0,
+   "max": 60
+  },
+  {
+   "id": "tutShowExt",
+   "type": "bool",
+   "label": "Extensions: Show Section",
+   "default": false
+  },
+  {
+   "id": "seed",
+   "type": "int",
+   "label": "Random Seed",
+   "default": 3,
+   "min": 0,
+   "max": 999,
+   "visible_if": {
+    "param": "tutShowExt",
+    "equals": true
+   }
+  },
+  {
+   "id": "blendMode",
+   "type": "enum",
+   "label": "Blend Mode",
+   "options": [
+    "Normal",
+    "Add",
+    "Multiply",
+    "Screen",
+    "Overlay",
+    "Soft Light",
+    "Hard Light",
+    "Darken",
+    "Lighten",
+    "Difference",
+    "Exclusion",
+    "Subtract"
+   ],
+   "default": 0,
+   "visible_if": {
+    "param": "tutShowExt",
+    "equals": true
+   }
+  },
+  {
+   "id": "amount",
+   "type": "float",
+   "label": "Amount (%)",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "tutShowExt",
+    "equals": true
+   }
+  },
+  {
+   "id": "blendOriginal",
+   "type": "float",
+   "label": "Blend With Original (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "tutShowExt",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3ShowMask",
+   "type": "bool",
+   "label": "Masking: Show Section",
+   "default": false
+  },
+  {
+   "id": "v3Matte",
+   "type": "layerImage",
+   "label": "Masking: Matte Layer",
+   "visible_if": {
+    "param": "v3ShowMask",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3MatteUse",
+   "type": "enum",
+   "label": "Masking: Matte Use",
+   "options": [
+    "Luminance",
+    "Alpha",
+    "Red",
+    "Green",
+    "Blue"
+   ],
+   "default": 0,
+   "visible_if": {
+    "param": "v3ShowMask",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3MatteInvert",
+   "type": "bool",
+   "label": "Masking: Invert Matte",
+   "default": false,
+   "visible_if": {
+    "param": "v3ShowMask",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3MatteOpacity",
+   "type": "float",
+   "label": "Masking: Matte Opacity",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "visible_if": {
+    "param": "v3ShowMask",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3MatteFeather",
+   "type": "float",
+   "label": "Masking: Matte Feather (px)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowMask",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3MatteChoke",
+   "type": "float",
+   "label": "Masking: Matte Choke (px)",
+   "default": 0.0,
+   "min": -50.0,
+   "max": 50.0,
+   "visible_if": {
+    "param": "v3ShowMask",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Background",
+   "type": "layerImage",
+   "label": "Background Layer",
+   "visible_if": {
+    "param": "v3ShowMask",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3BgBrightness",
+   "type": "float",
+   "label": "Background Brightness",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "visible_if": {
+    "param": "v3ShowMask",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3BgOpacity",
+   "type": "float",
+   "label": "Background Opacity (%)",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowMask",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3BgBlend",
+   "type": "enum",
+   "label": "Background Blend",
+   "options": [
+    "Under Result",
+    "Over Result",
+    "Screen",
+    "Add"
+   ],
+   "default": 0,
+   "visible_if": {
+    "param": "v3ShowMask",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3ShowColor",
+   "type": "bool",
+   "label": "Color: Show Section",
+   "default": false
+  },
+  {
+   "id": "v3BlackPoint",
+   "type": "float",
+   "label": "Color: Black Point",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3WhitePoint",
+   "type": "float",
+   "label": "Color: White Point",
+   "default": 1.0,
+   "min": 0.5,
+   "max": 2.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3LiftR",
+   "type": "float",
+   "label": "Color: Lift Red",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3LiftG",
+   "type": "float",
+   "label": "Color: Lift Green",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3LiftB",
+   "type": "float",
+   "label": "Color: Lift Blue",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GainR",
+   "type": "float",
+   "label": "Color: Gain Red",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GainG",
+   "type": "float",
+   "label": "Color: Gain Green",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GainB",
+   "type": "float",
+   "label": "Color: Gain Blue",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GammaR",
+   "type": "float",
+   "label": "Color: Gamma Red",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 4.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GammaG",
+   "type": "float",
+   "label": "Color: Gamma Green",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 4.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GammaB",
+   "type": "float",
+   "label": "Color: Gamma Blue",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 4.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Vibrance",
+   "type": "float",
+   "label": "Color: Vibrance (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 200.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3ShadowTintAmt",
+   "type": "float",
+   "label": "Color: Shadow Tint Amount (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HighTintAmt",
+   "type": "float",
+   "label": "Color: Highlight Tint Amount (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3MidContrast",
+   "type": "float",
+   "label": "Color: Midtone Contrast",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3SoftClip",
+   "type": "float",
+   "label": "Color: Soft Clip Knee",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Dehaze",
+   "type": "float",
+   "label": "Color: Dehaze (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Fade",
+   "type": "float",
+   "label": "Color: Fade (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowColor",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3ShowHsl",
+   "type": "bool",
+   "label": "HSL Qualifier: Show Section",
+   "default": false
+  },
+  {
+   "id": "v3HslRedHue",
+   "type": "float",
+   "label": "HSL Reds: Hue Shift (deg)",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslRedSat",
+   "type": "float",
+   "label": "HSL Reds: Saturation (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 200.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslRedLum",
+   "type": "float",
+   "label": "HSL Reds: Luminance (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslYellowHue",
+   "type": "float",
+   "label": "HSL Yellows: Hue Shift (deg)",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslYellowSat",
+   "type": "float",
+   "label": "HSL Yellows: Saturation (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 200.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslYellowLum",
+   "type": "float",
+   "label": "HSL Yellows: Luminance (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslGreenHue",
+   "type": "float",
+   "label": "HSL Greens: Hue Shift (deg)",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslGreenSat",
+   "type": "float",
+   "label": "HSL Greens: Saturation (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 200.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslGreenLum",
+   "type": "float",
+   "label": "HSL Greens: Luminance (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslCyanHue",
+   "type": "float",
+   "label": "HSL Cyans: Hue Shift (deg)",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslCyanSat",
+   "type": "float",
+   "label": "HSL Cyans: Saturation (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 200.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslCyanLum",
+   "type": "float",
+   "label": "HSL Cyans: Luminance (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslBlueHue",
+   "type": "float",
+   "label": "HSL Blues: Hue Shift (deg)",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslBlueSat",
+   "type": "float",
+   "label": "HSL Blues: Saturation (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 200.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslBlueLum",
+   "type": "float",
+   "label": "HSL Blues: Luminance (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslMagentaHue",
+   "type": "float",
+   "label": "HSL Magentas: Hue Shift (deg)",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslMagentaSat",
+   "type": "float",
+   "label": "HSL Magentas: Saturation (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 200.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3HslMagentaLum",
+   "type": "float",
+   "label": "HSL Magentas: Luminance (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowHsl",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3ShowDetail",
+   "type": "bool",
+   "label": "Detail: Show Section",
+   "default": false
+  },
+  {
+   "id": "v3Sharpen",
+   "type": "float",
+   "label": "Detail: Sharpen Amount (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 300.0,
+   "visible_if": {
+    "param": "v3ShowDetail",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3SharpenRadius",
+   "type": "float",
+   "label": "Detail: Sharpen Radius (px)",
+   "default": 1.0,
+   "min": 0.25,
+   "max": 16.0,
+   "visible_if": {
+    "param": "v3ShowDetail",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Clarity",
+   "type": "float",
+   "label": "Detail: Clarity (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 200.0,
+   "visible_if": {
+    "param": "v3ShowDetail",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Texture",
+   "type": "float",
+   "label": "Detail: Texture Amount (%)",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 200.0,
+   "visible_if": {
+    "param": "v3ShowDetail",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GlowAmt",
+   "type": "float",
+   "label": "Glow: Amount (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 300.0,
+   "visible_if": {
+    "param": "v3ShowDetail",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GlowThr",
+   "type": "float",
+   "label": "Glow: Threshold",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 2.0,
+   "visible_if": {
+    "param": "v3ShowDetail",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GlowRadius",
+   "type": "float",
+   "label": "Glow: Radius (px)",
+   "default": 24.0,
+   "min": 1.0,
+   "max": 256.0,
+   "visible_if": {
+    "param": "v3ShowDetail",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GlowTint",
+   "type": "color",
+   "label": "Glow: Tint",
+   "default": "#FFFFFF",
+   "visible_if": {
+    "param": "v3ShowDetail",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Halation",
+   "type": "float",
+   "label": "Glow: Halation (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 200.0,
+   "visible_if": {
+    "param": "v3ShowDetail",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3ChromaFringe",
+   "type": "float",
+   "label": "Detail: Chromatic Fringe (px)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 32.0,
+   "visible_if": {
+    "param": "v3ShowDetail",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3ShowAnim",
+   "type": "bool",
+   "label": "Texture & Animation: Show Section",
+   "default": false
+  },
+  {
+   "id": "v3GrainAmt",
+   "type": "float",
+   "label": "Texture: Grain Amount (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowAnim",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GrainSize",
+   "type": "float",
+   "label": "Texture: Grain Size (px)",
+   "default": 1.0,
+   "min": 0.25,
+   "max": 8.0,
+   "visible_if": {
+    "param": "v3ShowAnim",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3GrainColor",
+   "type": "float",
+   "label": "Texture: Grain Colour (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowAnim",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Seed",
+   "type": "int",
+   "label": "Texture: Seed",
+   "default": 1,
+   "min": 0,
+   "max": 999,
+   "visible_if": {
+    "param": "v3ShowAnim",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3VigAmt",
+   "type": "float",
+   "label": "Texture: Vignette (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowAnim",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3VigRadius",
+   "type": "float",
+   "label": "Texture: Vignette Radius",
+   "default": 0.75,
+   "min": 0.1,
+   "max": 2.0,
+   "visible_if": {
+    "param": "v3ShowAnim",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3VigSoft",
+   "type": "float",
+   "label": "Texture: Vignette Softness",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "visible_if": {
+    "param": "v3ShowAnim",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3ShowAlpha",
+   "type": "bool",
+   "label": "Transform & Alpha: Show Section",
+   "default": false
+  },
+  {
+   "id": "v3Scale",
+   "type": "float",
+   "label": "Transform: Scale (%)",
+   "default": 100.0,
+   "min": 10.0,
+   "max": 400.0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Rotation",
+   "type": "float",
+   "label": "Transform: Rotation (deg)",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3OffsetX",
+   "type": "float",
+   "label": "Transform: Offset X (px)",
+   "default": 0.0,
+   "min": -512.0,
+   "max": 512.0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3OffsetY",
+   "type": "float",
+   "label": "Transform: Offset Y (px)",
+   "default": 0.0,
+   "min": -512.0,
+   "max": 512.0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Mirror",
+   "type": "enum",
+   "label": "Transform: Mirror",
+   "options": [
+    "None",
+    "Horizontal",
+    "Vertical",
+    "Both",
+    "Kaleidoscope"
+   ],
+   "default": 0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3AlphaGain",
+   "type": "float",
+   "label": "Alpha: Gain",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3AlphaGamma",
+   "type": "float",
+   "label": "Alpha: Gamma",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 4.0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3AlphaChoke",
+   "type": "float",
+   "label": "Alpha: Choke (px)",
+   "default": 0.0,
+   "min": -32.0,
+   "max": 32.0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3PremultFix",
+   "type": "float",
+   "label": "Alpha: Premultiply Fix (%)",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3BlendMode",
+   "type": "enum",
+   "label": "Blend: Mode",
+   "options": [
+    "Normal",
+    "Add",
+    "Multiply",
+    "Screen",
+    "Overlay",
+    "Soft Light",
+    "Hard Light",
+    "Darken",
+    "Lighten",
+    "Difference"
+   ],
+   "default": 0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Mix",
+   "type": "float",
+   "label": "Blend: Mix With Source (%)",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  },
+  {
+   "id": "v3Opacity",
+   "type": "float",
+   "label": "Blend: Opacity (%)",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "visible_if": {
+    "param": "v3ShowAlpha",
+    "equals": true
+   }
+  }
+ ],
+ "presets": [
+  {
+   "id": "default",
+   "name": "Default",
+   "set": {
+    "sourceProfile": 0,
+    "tutCameraMake": 0,
+    "exposure": 0,
+    "temp": 0,
+    "tint": 0,
+    "primarySaturation": 100,
+    "filmStock": 0,
+    "filmColor": 100,
+    "cineonToPrint": 100,
+    "filmLuma": 100,
+    "filmChroma": 100,
+    "filmSize": 2,
+    "grainStrength": 42,
+    "grainSize": 100,
+    "grainSaturation": 65,
+    "imageSoftness": 14,
+    "grainBlacks": 35,
+    "grainShadows": 75,
+    "grainMidtones": 100,
+    "grainHighlights": 65,
+    "grainWhites": 30,
+    "grainAnimated": true,
+    "halationEnable": true,
+    "viewHalation": false,
+    "halSensitivity": 34,
+    "halStrength": 26,
+    "halHue": 0,
+    "halSoften": 42,
+    "halHighlights": 60.0,
+    "halGreen": 45.0,
+    "halBrightness": 65.0,
+    "halSaturation": 100.0,
+    "halSpread": 52.0,
+    "halBoost": 0.0,
+    "halQuality": 1,
+    "curveAmount": 0,
+    "redCurveAmount": 0.0,
+    "greenCurveAmount": 0.0,
+    "blueCurveAmount": 0.0,
+    "toe": 48,
+    "shoulder": 62,
+    "printContrast": 45,
+    "crossover": 35,
+    "skinProtect": 35,
+    "shadowWheel": "#24304A",
+    "shadowWheelAmount": 0,
+    "shadowBrightness": 0,
+    "midtoneWheel": "#4A3A28",
+    "midtoneWheelAmount": 0,
+    "midtoneBrightness": 0,
+    "highlightWheel": "#F2D8B0",
+    "highlightWheelAmount": 0,
+    "highlightBrightness": 0,
+    "levelsBlack": 0,
+    "levelsWhite": 100,
+    "levelsMid": 1.0,
+    "fade": 0,
+    "vignette": 10,
+    "tutShowExt": false,
+    "seed": 3,
+    "blendMode": 0,
+    "amount": 100,
+    "blendOriginal": 0,
+    "v3ShowMask": false,
+    "v3MatteUse": 0,
+    "v3MatteInvert": false,
+    "v3MatteOpacity": 1.0,
+    "v3MatteFeather": 0.0,
+    "v3MatteChoke": 0.0,
+    "v3BgBrightness": 1.0,
+    "v3BgOpacity": 100.0,
+    "v3BgBlend": 0,
+    "v3ShowColor": false,
+    "v3BlackPoint": 0.0,
+    "v3WhitePoint": 1.0,
+    "v3LiftR": 0.0,
+    "v3LiftG": 0.0,
+    "v3LiftB": 0.0,
+    "v3GainR": 1.0,
+    "v3GainG": 1.0,
+    "v3GainB": 1.0,
+    "v3GammaR": 1.0,
+    "v3GammaG": 1.0,
+    "v3GammaB": 1.0,
+    "v3Vibrance": 0.0,
+    "v3ShadowTintAmt": 0.0,
+    "v3HighTintAmt": 0.0,
+    "v3MidContrast": 1.0,
+    "v3SoftClip": 0.0,
+    "v3Dehaze": 0.0,
+    "v3Fade": 0.0,
+    "v3ShowHsl": false,
+    "v3HslRedHue": 0.0,
+    "v3HslRedSat": 0.0,
+    "v3HslRedLum": 0.0,
+    "v3HslYellowHue": 0.0,
+    "v3HslYellowSat": 0.0,
+    "v3HslYellowLum": 0.0,
+    "v3HslGreenHue": 0.0,
+    "v3HslGreenSat": 0.0,
+    "v3HslGreenLum": 0.0,
+    "v3HslCyanHue": 0.0,
+    "v3HslCyanSat": 0.0,
+    "v3HslCyanLum": 0.0,
+    "v3HslBlueHue": 0.0,
+    "v3HslBlueSat": 0.0,
+    "v3HslBlueLum": 0.0,
+    "v3HslMagentaHue": 0.0,
+    "v3HslMagentaSat": 0.0,
+    "v3HslMagentaLum": 0.0,
+    "v3ShowDetail": false,
+    "v3Sharpen": 0.0,
+    "v3SharpenRadius": 1.0,
+    "v3Clarity": 0.0,
+    "v3Texture": 0.0,
+    "v3GlowAmt": 0.0,
+    "v3GlowThr": 0.7,
+    "v3GlowRadius": 24.0,
+    "v3GlowTint": "#FFFFFF",
+    "v3Halation": 0.0,
+    "v3ChromaFringe": 0.0,
+    "v3ShowAnim": false,
+    "v3GrainAmt": 0.0,
+    "v3GrainSize": 1.0,
+    "v3GrainColor": 0.0,
+    "v3Seed": 1,
+    "v3VigAmt": 0.0,
+    "v3VigRadius": 0.75,
+    "v3VigSoft": 0.5,
+    "v3ShowAlpha": false,
+    "v3Scale": 100.0,
+    "v3Rotation": 0.0,
+    "v3OffsetX": 0.0,
+    "v3OffsetY": 0.0,
+    "v3Mirror": 0,
+    "v3AlphaGain": 1.0,
+    "v3AlphaGamma": 1.0,
+    "v3AlphaChoke": 0.0,
+    "v3PremultFix": 0.0,
+    "v3BlendMode": 0,
+    "v3Mix": 100.0,
+    "v3Opacity": 100.0
+   }
+  },
+  {
+   "id": "kd-5207-daylight",
+   "name": "KD 5207 Daylight",
+   "set": {
+    "filmStock": 0,
+    "exposure": 0.15,
+    "temp": -6,
+    "primarySaturation": 104,
+    "grainStrength": 40,
+    "grainSize": 88,
+    "imageSoftness": 18,
+    "halStrength": 42,
+    "printContrast": 54,
+    "crossover": 48,
+    "vignette": 10,
+    "v3ShowColor": true,
+    "v3Vibrance": 35,
+    "v3ShadowTintAmt": 18,
+    "v3HighTintAmt": 14
+   }
+  },
+  {
+   "id": "kd-5213-tungsten",
+   "name": "KD 5213 Tungsten",
+   "set": {
+    "filmStock": 1,
+    "exposure": -0.1,
+    "temp": 22,
+    "tint": -8,
+    "primarySaturation": 100,
+    "grainStrength": 46,
+    "halStrength": 68,
+    "halSensitivity": 66,
+    "printContrast": 56,
+    "crossover": 52,
+    "skinProtect": 48,
+    "v3ShowDetail": true,
+    "v3GlowAmt": 45,
+    "v3GlowThr": 0.55,
+    "v3GlowRadius": 36,
+    "v3Sharpen": 35
+   }
+  },
+  {
+   "id": "fj-vivid-punch",
+   "name": "FJ Vivid Punch",
+   "set": {
+    "filmStock": 2,
+    "exposure": 0.1,
+    "temp": -10,
+    "primarySaturation": 130,
+    "printContrast": 74,
+    "grainStrength": 42,
+    "imageSoftness": 14,
+    "halStrength": 48,
+    "crossover": 72,
+    "levelsBlack": 3,
+    "v3ShowHsl": true,
+    "v3HslRedSat": 30,
+    "v3HslBlueHue": -18,
+    "v3HslGreenSat": -25,
+    "v3HslYellowLum": 12
+   }
+  },
+  {
+   "id": "fj-eterna-soft",
+   "name": "FJ Eterna Soft",
+   "set": {
+    "filmStock": 3,
+    "exposure": 0.2,
+    "temp": 10,
+    "primarySaturation": 92,
+    "printContrast": 40,
+    "imageSoftness": 42,
+    "grainStrength": 36,
+    "halStrength": 40,
+    "fade": 10,
+    "skinProtect": 58,
+    "v3ShowAnim": true,
+    "v3GrainAmt": 22,
+    "v3GrainSize": 1.6,
+    "v3GrainColor": 35,
+    "v3VigAmt": 28
+   }
+  },
+  {
+   "id": "portra-portrait",
+   "name": "Portra Portrait",
+   "set": {
+    "filmStock": 7,
+    "exposure": 0.35,
+    "temp": 12,
+    "primarySaturation": 102,
+    "skinProtect": 80,
+    "imageSoftness": 38,
+    "grainStrength": 38,
+    "printContrast": 46,
+    "halStrength": 44,
+    "fade": 6,
+    "v3ShowColor": true,
+    "v3Fade": 30,
+    "v3LiftR": 0.04,
+    "v3LiftB": 0.07,
+    "v3MidContrast": 0.82
+   }
+  },
+  {
+   "id": "pro-400h-wedding",
+   "name": "Pro 400H Wedding",
+   "set": {
+    "filmStock": 4,
+    "exposure": 0.55,
+    "temp": 6,
+    "primarySaturation": 94,
+    "fade": 18,
+    "grainStrength": 34,
+    "printContrast": 38,
+    "imageSoftness": 40,
+    "skinProtect": 72,
+    "vignette": 8,
+    "v3ShowDetail": true,
+    "v3Clarity": 55,
+    "v3Texture": 30,
+    "v3ChromaFringe": 2.5
+   }
+  },
+  {
+   "id": "velvia-landscape",
+   "name": "Velvia Landscape",
+   "set": {
+    "filmStock": 17,
+    "exposure": -0.15,
+    "temp": -8,
+    "primarySaturation": 138,
+    "printContrast": 78,
+    "grainStrength": 26,
+    "grainSize": 80,
+    "imageSoftness": 10,
+    "crossover": 78,
+    "levelsBlack": 4
+   }
+  },
+  {
+   "id": "astia-skin-slide",
+   "name": "Astia Skin Slide",
+   "set": {
+    "filmStock": 15,
+    "exposure": 0.2,
+    "temp": 8,
+    "primarySaturation": 104,
+    "skinProtect": 85,
+    "printContrast": 48,
+    "grainStrength": 30,
+    "imageSoftness": 32,
+    "halStrength": 46,
+    "fade": 4
+   }
+  },
+  {
+   "id": "polaroid-600",
+   "name": "Polaroid 600",
+   "set": {
+    "filmStock": 8,
+    "exposure": 0.3,
+    "temp": 16,
+    "primarySaturation": 88,
+    "fade": 30,
+    "vignette": 38,
+    "grainStrength": 60,
+    "grainSize": 140,
+    "filmSize": 1,
+    "imageSoftness": 48,
+    "printContrast": 52
+   }
+  },
+  {
+   "id": "tri-x-street",
+   "name": "Tri-X Street",
+   "set": {
+    "filmStock": 14,
+    "exposure": -0.2,
+    "primarySaturation": 0.18,
+    "grainStrength": 78,
+    "grainSize": 130,
+    "printContrast": 76,
+    "filmSize": 1,
+    "imageSoftness": 16,
+    "halStrength": 62,
+    "levelsBlack": 5,
+    "vignette": 24
+   }
+  },
+  {
+   "id": "delta-3200-night",
+   "name": "Delta 3200 Night",
+   "set": {
+    "filmStock": 11,
+    "exposure": -0.45,
+    "primarySaturation": 0.18,
+    "grainStrength": 95,
+    "grainSize": 160,
+    "halStrength": 82,
+    "halSensitivity": 72,
+    "printContrast": 68,
+    "imageSoftness": 30,
+    "vignette": 30
+   }
+  },
+  {
+   "id": "super-8-home-movie",
+   "name": "Super 8 Home Movie",
+   "set": {
+    "filmStock": 6,
+    "filmSize": 0,
+    "exposure": 0.25,
+    "temp": 18,
+    "primarySaturation": 96,
+    "grainStrength": 88,
+    "grainSize": 170,
+    "imageSoftness": 60,
+    "fade": 22,
+    "halStrength": 75,
+    "vignette": 34
+   }
+  },
+  {
+   "id": "clean-65mm",
+   "name": "Clean 65mm",
+   "set": {
+    "filmStock": 0,
+    "filmSize": 3,
+    "exposure": 0.05,
+    "primarySaturation": 106,
+    "grainStrength": 18,
+    "grainSize": 70,
+    "imageSoftness": 6,
+    "halStrength": 26,
+    "printContrast": 52,
+    "crossover": 40,
+    "vignette": 6
+   }
+  },
+  {
+   "id": "film-kodak-portra-400",
+   "name": "Kodak Portra 400 (generic)",
+   "set": {
+    "filmStock": 7,
+    "filmSize": 2,
+    "exposure": 0.15,
+    "temp": 11.9,
+    "tint": -3.4,
+    "primarySaturation": 92.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 92.0,
+    "grainStrength": 22.0,
+    "grainSize": 102.2,
+    "grainSaturation": 55.0,
+    "imageSoftness": 16.5,
+    "halationEnable": true,
+    "halStrength": 14.4,
+    "halSensitivity": 33.0,
+    "halSoften": 46.0,
+    "printContrast": 37.0,
+    "toe": 45.6,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#33503F",
+    "shadowWheelAmount": 18.2,
+    "highlightWheel": "#F6E3C2",
+    "highlightWheelAmount": 21.0,
+    "levelsBlack": 1.76,
+    "fade": 8.0,
+    "vignette": 12.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -2.8,
+    "v3Fade": 4.8,
+    "v3MidContrast": 0.96,
+    "v3ShadowTintAmt": 14.3,
+    "v3HighTintAmt": 16.5,
+    "v3GlowAmt": 19.8,
+    "v3Halation": 9.9
+   }
+  },
+  {
+   "id": "film-kodak-portra-800",
+   "name": "Kodak Portra 800 (generic)",
+   "set": {
+    "filmStock": 7,
+    "filmSize": 2,
+    "exposure": 0.05,
+    "temp": 13.6,
+    "tint": -2.55,
+    "primarySaturation": 94.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 94.0,
+    "grainStrength": 38.0,
+    "grainSize": 119.8,
+    "grainSaturation": 55.0,
+    "imageSoftness": 18.7,
+    "halationEnable": true,
+    "halStrength": 19.2,
+    "halSensitivity": 36.0,
+    "halSoften": 47.6,
+    "printContrast": 39.0,
+    "toe": 45.6,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#2E4A3E",
+    "shadowWheelAmount": 19.6,
+    "highlightWheel": "#F4DFBB",
+    "highlightWheelAmount": 21.0,
+    "levelsBlack": 1.76,
+    "fade": 8.0,
+    "vignette": 14.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -2.1,
+    "v3Fade": 4.8,
+    "v3MidContrast": 0.97,
+    "v3ShadowTintAmt": 15.4,
+    "v3HighTintAmt": 16.5,
+    "v3GlowAmt": 22.0,
+    "v3Halation": 13.2
+   }
+  },
+  {
+   "id": "film-kodak-ektar-100",
+   "name": "Kodak Ektar 100 (generic)",
+   "set": {
+    "filmStock": 6,
+    "filmSize": 2,
+    "exposure": 0.0,
+    "temp": 6.8,
+    "tint": -5.1,
+    "primarySaturation": 128.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 10.0,
+    "grainSize": 89.0,
+    "grainSaturation": 55.0,
+    "imageSoftness": 6.6,
+    "halationEnable": true,
+    "halStrength": 9.6,
+    "halSensitivity": 30.0,
+    "halSoften": 38.8,
+    "printContrast": 63.0,
+    "toe": 48.0,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#1E3A5F",
+    "shadowWheelAmount": 16.8,
+    "highlightWheel": "#FFE9C4",
+    "highlightWheelAmount": 15.4,
+    "levelsBlack": 0.04,
+    "fade": 0.07,
+    "vignette": 10.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 9.8,
+    "v3Fade": 0.1,
+    "v3MidContrast": 1.09,
+    "v3ShadowTintAmt": 13.2,
+    "v3HighTintAmt": 12.1,
+    "v3GlowAmt": 8.8,
+    "v3Halation": 6.6
+   }
+  },
+  {
+   "id": "film-kodak-gold-200",
+   "name": "Kodak Gold 200 (generic)",
+   "set": {
+    "filmStock": 6,
+    "filmSize": 2,
+    "exposure": 0.1,
+    "temp": 22.1,
+    "tint": -6.8,
+    "primarySaturation": 112.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 26.0,
+    "grainSize": 106.6,
+    "grainSaturation": 55.0,
+    "imageSoftness": 15.4,
+    "halationEnable": true,
+    "halStrength": 16.0,
+    "halSensitivity": 34.0,
+    "halSoften": 45.2,
+    "printContrast": 49.0,
+    "toe": 43.8,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#4A3A22",
+    "shadowWheelAmount": 18.2,
+    "highlightWheel": "#FFD98F",
+    "highlightWheelAmount": 26.6,
+    "levelsBlack": 3.08,
+    "fade": 14.0,
+    "vignette": 16.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 4.2,
+    "v3Fade": 8.4,
+    "v3MidContrast": 1.02,
+    "v3ShadowTintAmt": 14.3,
+    "v3HighTintAmt": 20.9,
+    "v3GlowAmt": 24.2,
+    "v3Halation": 11.0
+   }
+  },
+  {
+   "id": "film-kodak-vision3-500t",
+   "name": "Kodak Vision3 500T (generic)",
+   "set": {
+    "filmStock": 1,
+    "filmSize": 2,
+    "exposure": 0.0,
+    "temp": -11.9,
+    "tint": 1.7,
+    "primarySaturation": 96.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 96.0,
+    "grainStrength": 34.0,
+    "grainSize": 115.4,
+    "grainSaturation": 55.0,
+    "imageSoftness": 12.1,
+    "halationEnable": true,
+    "halStrength": 24.0,
+    "halSensitivity": 39.0,
+    "halSoften": 42.8,
+    "printContrast": 51.0,
+    "toe": 46.8,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#1D3A4A",
+    "shadowWheelAmount": 25.2,
+    "highlightWheel": "#F2D8AE",
+    "highlightWheelAmount": 18.2,
+    "levelsBlack": 0.88,
+    "fade": 4.0,
+    "vignette": 14.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -1.4,
+    "v3Fade": 2.4,
+    "v3MidContrast": 1.03,
+    "v3ShadowTintAmt": 19.8,
+    "v3HighTintAmt": 14.3,
+    "v3GlowAmt": 15.4,
+    "v3Halation": 16.5
+   }
+  },
+  {
+   "id": "film-kodak-vision3-250d",
+   "name": "Kodak Vision3 250D (generic)",
+   "set": {
+    "filmStock": 0,
+    "filmSize": 2,
+    "exposure": 0.05,
+    "temp": 5.1,
+    "tint": -1.7,
+    "primarySaturation": 102.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 24.0,
+    "grainSize": 104.4,
+    "grainSaturation": 55.0,
+    "imageSoftness": 11.0,
+    "halationEnable": true,
+    "halStrength": 17.6,
+    "halSensitivity": 35.0,
+    "halSoften": 42.0,
+    "printContrast": 49.0,
+    "toe": 47.4,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#24404A",
+    "shadowWheelAmount": 19.6,
+    "highlightWheel": "#F6E0B8",
+    "highlightWheelAmount": 18.2,
+    "levelsBlack": 0.44,
+    "fade": 2.0,
+    "vignette": 12.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 0.7,
+    "v3Fade": 1.2,
+    "v3MidContrast": 1.02,
+    "v3ShadowTintAmt": 15.4,
+    "v3HighTintAmt": 14.3,
+    "v3GlowAmt": 13.2,
+    "v3Halation": 12.1
+   }
+  },
+  {
+   "id": "film-kodak-2383-print",
+   "name": "Kodak 2383 Print (generic)",
+   "set": {
+    "filmStock": 0,
+    "filmSize": 3,
+    "exposure": -0.05,
+    "temp": 8.5,
+    "tint": -3.4,
+    "primarySaturation": 108.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 16.0,
+    "grainSize": 95.6,
+    "grainSaturation": 55.0,
+    "imageSoftness": 7.7,
+    "halationEnable": true,
+    "halStrength": 16.0,
+    "halSensitivity": 34.0,
+    "halSoften": 39.6,
+    "printContrast": 73.0,
+    "toe": 48.0,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#16283F",
+    "shadowWheelAmount": 23.8,
+    "highlightWheel": "#FFE3B0",
+    "highlightWheelAmount": 19.6,
+    "levelsBlack": 0.04,
+    "fade": 0.07,
+    "vignette": 16.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 2.8,
+    "v3Fade": 0.1,
+    "v3MidContrast": 1.14,
+    "v3ShadowTintAmt": 18.7,
+    "v3HighTintAmt": 15.4,
+    "v3GlowAmt": 11.0,
+    "v3Halation": 11.0
+   }
+  },
+  {
+   "id": "film-fuji-pro-400h",
+   "name": "Fuji Pro 400H (generic)",
+   "set": {
+    "filmStock": 4,
+    "filmSize": 2,
+    "exposure": 0.3,
+    "temp": 3.4,
+    "tint": 6.8,
+    "primarySaturation": 88.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 88.0,
+    "grainStrength": 24.0,
+    "grainSize": 104.4,
+    "grainSaturation": 55.0,
+    "imageSoftness": 19.8,
+    "halationEnable": true,
+    "halStrength": 12.8,
+    "halSensitivity": 32.0,
+    "halSoften": 48.4,
+    "printContrast": 33.0,
+    "toe": 43.2,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#3E5A4A",
+    "shadowWheelAmount": 23.8,
+    "highlightWheel": "#F8ECD2",
+    "highlightWheelAmount": 21.0,
+    "levelsBlack": 3.52,
+    "fade": 16.0,
+    "vignette": 12.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -4.2,
+    "v3Fade": 9.6,
+    "v3MidContrast": 0.94,
+    "v3ShadowTintAmt": 18.7,
+    "v3HighTintAmt": 16.5,
+    "v3GlowAmt": 28.6,
+    "v3Halation": 8.8
+   }
+  },
+  {
+   "id": "film-fuji-eterna-500",
+   "name": "Fuji Eterna 500 (generic)",
+   "set": {
+    "filmStock": 3,
+    "filmSize": 2,
+    "exposure": 0.0,
+    "temp": -3.4,
+    "tint": 5.1,
+    "primarySaturation": 78.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 78.0,
+    "grainStrength": 30.0,
+    "grainSize": 111.0,
+    "grainSaturation": 55.0,
+    "imageSoftness": 13.2,
+    "halationEnable": true,
+    "halStrength": 16.0,
+    "halSensitivity": 34.0,
+    "halSoften": 43.6,
+    "printContrast": 39.0,
+    "toe": 45.6,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#2A4442",
+    "shadowWheelAmount": 22.4,
+    "highlightWheel": "#EADFC4",
+    "highlightWheelAmount": 15.4,
+    "levelsBlack": 1.76,
+    "fade": 8.0,
+    "vignette": 14.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -7.7,
+    "v3Fade": 4.8,
+    "v3MidContrast": 0.97,
+    "v3ShadowTintAmt": 17.6,
+    "v3HighTintAmt": 12.1,
+    "v3GlowAmt": 11.0,
+    "v3Halation": 11.0
+   }
+  },
+  {
+   "id": "film-fuji-velvia",
+   "name": "Fuji Velvia (generic)",
+   "set": {
+    "filmStock": 17,
+    "filmSize": 2,
+    "exposure": 0.0,
+    "temp": 5.1,
+    "tint": -8.5,
+    "primarySaturation": 145.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 8.0,
+    "grainSize": 86.8,
+    "grainSaturation": 55.0,
+    "imageSoftness": 5.5,
+    "halationEnable": true,
+    "halStrength": 8.0,
+    "halSensitivity": 29.0,
+    "halSoften": 38.0,
+    "printContrast": 71.0,
+    "toe": 48.0,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#14365E",
+    "shadowWheelAmount": 21.0,
+    "highlightWheel": "#FFF0C8",
+    "highlightWheelAmount": 14.0,
+    "levelsBlack": 0.04,
+    "fade": 0.07,
+    "vignette": 12.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 15.75,
+    "v3Fade": 0.1,
+    "v3MidContrast": 1.13,
+    "v3ShadowTintAmt": 16.5,
+    "v3HighTintAmt": 11.0,
+    "v3GlowAmt": 11.0,
+    "v3Halation": 5.5
+   }
+  },
+  {
+   "id": "film-fuji-provia-100f",
+   "name": "Fuji Provia 100F (generic)",
+   "set": {
+    "filmStock": 16,
+    "filmSize": 2,
+    "exposure": 0.0,
+    "temp": -6.8,
+    "tint": -3.4,
+    "primarySaturation": 118.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 10.0,
+    "grainSize": 89.0,
+    "grainSaturation": 55.0,
+    "imageSoftness": 6.6,
+    "halationEnable": true,
+    "halStrength": 9.6,
+    "halSensitivity": 30.0,
+    "halSoften": 38.8,
+    "printContrast": 59.0,
+    "toe": 48.0,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#1E3E5E",
+    "shadowWheelAmount": 18.2,
+    "highlightWheel": "#F2E8D2",
+    "highlightWheelAmount": 14.0,
+    "levelsBlack": 0.04,
+    "fade": 0.07,
+    "vignette": 10.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 6.3,
+    "v3Fade": 0.1,
+    "v3MidContrast": 1.07,
+    "v3ShadowTintAmt": 14.3,
+    "v3HighTintAmt": 11.0,
+    "v3GlowAmt": 8.8,
+    "v3Halation": 6.6
+   }
+  },
+  {
+   "id": "film-fuji-superia-400",
+   "name": "Fuji Superia 400 (generic)",
+   "set": {
+    "filmStock": 6,
+    "filmSize": 2,
+    "exposure": 0.05,
+    "temp": 1.7,
+    "tint": 11.9,
+    "primarySaturation": 110.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 28.0,
+    "grainSize": 108.8,
+    "grainSaturation": 55.0,
+    "imageSoftness": 13.2,
+    "halationEnable": true,
+    "halStrength": 14.4,
+    "halSensitivity": 33.0,
+    "halSoften": 43.6,
+    "printContrast": 53.0,
+    "toe": 45.0,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#27473A",
+    "shadowWheelAmount": 23.8,
+    "highlightWheel": "#F0E2BC",
+    "highlightWheelAmount": 16.8,
+    "levelsBlack": 2.2,
+    "fade": 10.0,
+    "vignette": 16.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 3.5,
+    "v3Fade": 6.0,
+    "v3MidContrast": 1.04,
+    "v3ShadowTintAmt": 18.7,
+    "v3HighTintAmt": 13.2,
+    "v3GlowAmt": 15.4,
+    "v3Halation": 9.9
+   }
+  },
+  {
+   "id": "film-cinestill-800t",
+   "name": "CineStill 800T (generic)",
+   "set": {
+    "filmStock": 1,
+    "filmSize": 2,
+    "exposure": -0.05,
+    "temp": -18.7,
+    "tint": 0.0,
+    "primarySaturation": 98.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 98.0,
+    "grainStrength": 42.0,
+    "grainSize": 124.2,
+    "grainSaturation": 55.0,
+    "imageSoftness": 14.3,
+    "halationEnable": true,
+    "halStrength": 68.0,
+    "halSensitivity": 66.5,
+    "halSoften": 44.4,
+    "printContrast": 55.0,
+    "toe": 46.8,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#1B3049",
+    "shadowWheelAmount": 25.2,
+    "highlightWheel": "#FFD9A8",
+    "highlightWheelAmount": 18.2,
+    "levelsBlack": 0.88,
+    "fade": 4.0,
+    "vignette": 18.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -0.7,
+    "v3Fade": 2.4,
+    "v3MidContrast": 1.05,
+    "v3ShadowTintAmt": 19.8,
+    "v3HighTintAmt": 14.3,
+    "v3GlowAmt": 33.0,
+    "v3Halation": 46.75
+   }
+  },
+  {
+   "id": "film-ilford-hp5",
+   "name": "Ilford HP5 (generic)",
+   "set": {
+    "filmStock": 10,
+    "filmSize": 2,
+    "exposure": 0.05,
+    "temp": 0.0,
+    "tint": 0.0,
+    "primarySaturation": 0.18,
+    "filmColor": 20.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 0.1,
+    "grainStrength": 44.0,
+    "grainSize": 126.4,
+    "grainSaturation": 12.0,
+    "imageSoftness": 9.9,
+    "halationEnable": true,
+    "halStrength": 6.4,
+    "halSensitivity": 28.0,
+    "halSoften": 41.2,
+    "printContrast": 59.0,
+    "toe": 46.2,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#2A2A2A",
+    "shadowWheelAmount": 12.6,
+    "highlightWheel": "#EDEDED",
+    "highlightWheelAmount": 9.8,
+    "levelsBlack": 1.32,
+    "fade": 6.0,
+    "vignette": 16.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -35.0,
+    "v3Fade": 3.6,
+    "v3MidContrast": 1.07,
+    "v3ShadowTintAmt": 9.9,
+    "v3HighTintAmt": 7.7,
+    "v3GlowAmt": 6.6,
+    "v3Halation": 4.4
+   }
+  },
+  {
+   "id": "film-ilford-delta-3200",
+   "name": "Ilford Delta 3200 (generic)",
+   "set": {
+    "filmStock": 11,
+    "filmSize": 1,
+    "exposure": -0.05,
+    "temp": 0.0,
+    "tint": 0.0,
+    "primarySaturation": 0.18,
+    "filmColor": 20.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 0.1,
+    "grainStrength": 70.0,
+    "grainSize": 155.0,
+    "grainSaturation": 12.0,
+    "imageSoftness": 14.3,
+    "halationEnable": true,
+    "halStrength": 8.0,
+    "halSensitivity": 29.0,
+    "halSoften": 44.4,
+    "printContrast": 53.0,
+    "toe": 44.4,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#222222",
+    "shadowWheelAmount": 14.0,
+    "highlightWheel": "#E4E4E4",
+    "highlightWheelAmount": 9.8,
+    "levelsBlack": 2.64,
+    "fade": 12.0,
+    "vignette": 30.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -35.0,
+    "v3Fade": 7.2,
+    "v3MidContrast": 1.04,
+    "v3ShadowTintAmt": 11.0,
+    "v3HighTintAmt": 7.7,
+    "v3GlowAmt": 8.8,
+    "v3Halation": 5.5
+   }
+  },
+  {
+   "id": "film-kodak-tri-x-400",
+   "name": "Kodak Tri-X 400 (generic)",
+   "set": {
+    "filmStock": 14,
+    "filmSize": 2,
+    "exposure": 0.0,
+    "temp": 0.0,
+    "tint": 0.0,
+    "primarySaturation": 0.18,
+    "filmColor": 20.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 0.1,
+    "grainStrength": 38.0,
+    "grainSize": 119.8,
+    "grainSaturation": 12.0,
+    "imageSoftness": 7.7,
+    "halationEnable": true,
+    "halStrength": 6.4,
+    "halSensitivity": 28.0,
+    "halSoften": 39.6,
+    "printContrast": 75.0,
+    "toe": 47.4,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#1C1C1C",
+    "shadowWheelAmount": 14.0,
+    "highlightWheel": "#F2F2F2",
+    "highlightWheelAmount": 11.2,
+    "levelsBlack": 0.44,
+    "fade": 2.0,
+    "vignette": 20.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -35.0,
+    "v3Fade": 1.2,
+    "v3MidContrast": 1.15,
+    "v3ShadowTintAmt": 11.0,
+    "v3HighTintAmt": 8.8,
+    "v3GlowAmt": 5.5,
+    "v3Halation": 4.4
+   }
+  },
+  {
+   "id": "film-teal-and-orange",
+   "name": "Teal & Orange",
+   "set": {
+    "filmStock": 0,
+    "filmSize": 2,
+    "exposure": 0.05,
+    "temp": 6.8,
+    "tint": -3.4,
+    "primarySaturation": 112.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 16.0,
+    "grainSize": 95.6,
+    "grainSaturation": 55.0,
+    "imageSoftness": 8.8,
+    "halationEnable": true,
+    "halStrength": 12.8,
+    "halSensitivity": 32.0,
+    "halSoften": 40.4,
+    "printContrast": 65.0,
+    "toe": 48.0,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#0E4A56",
+    "shadowWheelAmount": 36.4,
+    "highlightWheel": "#FFB066",
+    "highlightWheelAmount": 30.8,
+    "levelsBlack": 0.04,
+    "fade": 0.07,
+    "vignette": 18.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 4.2,
+    "v3Fade": 0.1,
+    "v3MidContrast": 1.1,
+    "v3ShadowTintAmt": 28.6,
+    "v3HighTintAmt": 24.2,
+    "v3GlowAmt": 15.4,
+    "v3Halation": 8.8
+   }
+  },
+  {
+   "id": "film-bleach-bypass",
+   "name": "Bleach Bypass",
+   "set": {
+    "filmStock": 2,
+    "filmSize": 2,
+    "exposure": 0.0,
+    "temp": -5.1,
+    "tint": 1.7,
+    "primarySaturation": 38.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 38.0,
+    "grainStrength": 18.0,
+    "grainSize": 97.8,
+    "grainSaturation": 55.0,
+    "imageSoftness": 5.5,
+    "halationEnable": true,
+    "halStrength": 6.4,
+    "halSensitivity": 28.0,
+    "halSoften": 38.0,
+    "printContrast": 87.0,
+    "toe": 46.8,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#26313D",
+    "shadowWheelAmount": 21.0,
+    "highlightWheel": "#E8E4D8",
+    "highlightWheelAmount": 14.0,
+    "levelsBlack": 0.88,
+    "fade": 4.0,
+    "vignette": 20.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -21.7,
+    "v3Fade": 2.4,
+    "v3MidContrast": 1.21,
+    "v3ShadowTintAmt": 16.5,
+    "v3HighTintAmt": 11.0,
+    "v3GlowAmt": 4.4,
+    "v3Halation": 4.4
+   }
+  },
+  {
+   "id": "film-noir",
+   "name": "Noir",
+   "set": {
+    "filmStock": 12,
+    "filmSize": 2,
+    "exposure": -0.2,
+    "temp": 0.0,
+    "tint": 0.0,
+    "primarySaturation": 0.18,
+    "filmColor": 20.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 0.1,
+    "grainStrength": 26.0,
+    "grainSize": 106.6,
+    "grainSaturation": 12.0,
+    "imageSoftness": 6.6,
+    "halationEnable": true,
+    "halStrength": 4.8,
+    "halSensitivity": 27.0,
+    "halSoften": 38.8,
+    "printContrast": 93.0,
+    "toe": 48.0,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#101010",
+    "shadowWheelAmount": 15.4,
+    "highlightWheel": "#FFFFFF",
+    "highlightWheelAmount": 12.6,
+    "levelsBlack": 0.04,
+    "fade": 0.07,
+    "vignette": 42.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -35.0,
+    "v3Fade": 0.1,
+    "v3MidContrast": 1.24,
+    "v3ShadowTintAmt": 12.1,
+    "v3HighTintAmt": 9.9,
+    "v3GlowAmt": 4.4,
+    "v3Halation": 3.3
+   }
+  },
+  {
+   "id": "film-sepia-archive",
+   "name": "Sepia Archive",
+   "set": {
+    "filmStock": 8,
+    "filmSize": 1,
+    "exposure": 0.05,
+    "temp": 25.5,
+    "tint": -5.1,
+    "primarySaturation": 24.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 24.0,
+    "grainStrength": 30.0,
+    "grainSize": 111.0,
+    "grainSaturation": 55.0,
+    "imageSoftness": 18.7,
+    "halationEnable": true,
+    "halStrength": 11.2,
+    "halSensitivity": 31.0,
+    "halSoften": 47.6,
+    "printContrast": 41.0,
+    "toe": 39.6,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#4A2E18",
+    "shadowWheelAmount": 38.5,
+    "highlightWheel": "#F0D9A8",
+    "highlightWheelAmount": 35.0,
+    "levelsBlack": 6.16,
+    "fade": 28.0,
+    "vignette": 26.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -26.6,
+    "v3Fade": 16.8,
+    "v3MidContrast": 0.98,
+    "v3ShadowTintAmt": 30.25,
+    "v3HighTintAmt": 27.5,
+    "v3GlowAmt": 19.8,
+    "v3Halation": 7.7
+   }
+  },
+  {
+   "id": "film-technicolor",
+   "name": "Technicolor",
+   "set": {
+    "filmStock": 0,
+    "filmSize": 3,
+    "exposure": 0.05,
+    "temp": 10.2,
+    "tint": -6.8,
+    "primarySaturation": 138.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 14.0,
+    "grainSize": 93.4,
+    "grainSaturation": 55.0,
+    "imageSoftness": 8.8,
+    "halationEnable": true,
+    "halStrength": 14.4,
+    "halSensitivity": 33.0,
+    "halSoften": 40.4,
+    "printContrast": 67.0,
+    "toe": 47.4,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#14424E",
+    "shadowWheelAmount": 26.6,
+    "highlightWheel": "#FFE0A0",
+    "highlightWheelAmount": 23.8,
+    "levelsBlack": 0.44,
+    "fade": 2.0,
+    "vignette": 14.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 13.3,
+    "v3Fade": 1.2,
+    "v3MidContrast": 1.11,
+    "v3ShadowTintAmt": 20.9,
+    "v3HighTintAmt": 18.7,
+    "v3GlowAmt": 17.6,
+    "v3Halation": 9.9
+   }
+  },
+  {
+   "id": "film-cross-process",
+   "name": "Cross Process",
+   "set": {
+    "filmStock": 16,
+    "filmSize": 2,
+    "exposure": 0.1,
+    "temp": -3.4,
+    "tint": 15.3,
+    "primarySaturation": 125.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 22.0,
+    "grainSize": 102.2,
+    "grainSaturation": 55.0,
+    "imageSoftness": 9.9,
+    "halationEnable": true,
+    "halStrength": 12.8,
+    "halSensitivity": 32.0,
+    "halSoften": 41.2,
+    "printContrast": 69.0,
+    "toe": 46.8,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#1E4A2E",
+    "shadowWheelAmount": 33.6,
+    "highlightWheel": "#FFE98A",
+    "highlightWheelAmount": 29.4,
+    "levelsBlack": 0.88,
+    "fade": 4.0,
+    "vignette": 18.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 8.75,
+    "v3Fade": 2.4,
+    "v3MidContrast": 1.12,
+    "v3ShadowTintAmt": 26.4,
+    "v3HighTintAmt": 23.1,
+    "v3GlowAmt": 13.2,
+    "v3Halation": 8.8
+   }
+  },
+  {
+   "id": "film-faded-70s",
+   "name": "Faded 70s",
+   "set": {
+    "filmStock": 6,
+    "filmSize": 1,
+    "exposure": 0.12,
+    "temp": 17.0,
+    "tint": -3.4,
+    "primarySaturation": 76.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 76.0,
+    "grainStrength": 36.0,
+    "grainSize": 117.6,
+    "grainSaturation": 55.0,
+    "imageSoftness": 20.9,
+    "halationEnable": true,
+    "halStrength": 17.6,
+    "halSensitivity": 35.0,
+    "halSoften": 49.2,
+    "printContrast": 31.0,
+    "toe": 35.4,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#54402A",
+    "shadowWheelAmount": 28.0,
+    "highlightWheel": "#F4DFAE",
+    "highlightWheelAmount": 26.6,
+    "levelsBlack": 9.24,
+    "fade": 42.0,
+    "vignette": 24.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -8.4,
+    "v3Fade": 25.2,
+    "v3MidContrast": 0.93,
+    "v3ShadowTintAmt": 22.0,
+    "v3HighTintAmt": 20.9,
+    "v3GlowAmt": 26.4,
+    "v3Halation": 12.1
+   }
+  },
+  {
+   "id": "film-blockbuster",
+   "name": "Blockbuster",
+   "set": {
+    "filmStock": 0,
+    "filmSize": 3,
+    "exposure": 0.05,
+    "temp": -5.1,
+    "tint": -3.4,
+    "primarySaturation": 118.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 12.0,
+    "grainSize": 91.2,
+    "grainSaturation": 55.0,
+    "imageSoftness": 7.7,
+    "halationEnable": true,
+    "halStrength": 16.0,
+    "halSensitivity": 34.0,
+    "halSoften": 39.6,
+    "printContrast": 75.0,
+    "toe": 48.0,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#123A5E",
+    "shadowWheelAmount": 33.6,
+    "highlightWheel": "#FFC07A",
+    "highlightWheelAmount": 28.0,
+    "levelsBlack": 0.04,
+    "fade": 0.07,
+    "vignette": 20.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 6.3,
+    "v3Fade": 0.1,
+    "v3MidContrast": 1.15,
+    "v3ShadowTintAmt": 26.4,
+    "v3HighTintAmt": 22.0,
+    "v3GlowAmt": 22.0,
+    "v3Halation": 11.0
+   }
+  },
+  {
+   "id": "film-pastel-wedding",
+   "name": "Pastel Wedding",
+   "set": {
+    "filmStock": 5,
+    "filmSize": 2,
+    "exposure": 0.35,
+    "temp": 10.2,
+    "tint": -5.1,
+    "primarySaturation": 82.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 82.0,
+    "grainStrength": 14.0,
+    "grainSize": 93.4,
+    "grainSaturation": 55.0,
+    "imageSoftness": 28.6,
+    "halationEnable": true,
+    "halStrength": 16.0,
+    "halSensitivity": 34.0,
+    "halSoften": 54.8,
+    "printContrast": 29.0,
+    "toe": 42.0,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#5A6E66",
+    "shadowWheelAmount": 18.2,
+    "highlightWheel": "#FFF0DC",
+    "highlightWheelAmount": 25.2,
+    "levelsBlack": 4.4,
+    "fade": 20.0,
+    "vignette": 10.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -6.3,
+    "v3Fade": 12.0,
+    "v3MidContrast": 0.92,
+    "v3ShadowTintAmt": 14.3,
+    "v3HighTintAmt": 19.8,
+    "v3GlowAmt": 49.5,
+    "v3Halation": 11.0
+   }
+  },
+  {
+   "id": "film-cyberpunk-neon",
+   "name": "Cyberpunk Neon",
+   "set": {
+    "filmStock": 1,
+    "filmSize": 2,
+    "exposure": -0.05,
+    "temp": -20.4,
+    "tint": -13.6,
+    "primarySaturation": 132.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 20.0,
+    "grainSize": 100.0,
+    "grainSaturation": 55.0,
+    "imageSoftness": 12.1,
+    "halationEnable": true,
+    "halStrength": 44.0,
+    "halSensitivity": 51.5,
+    "halSoften": 42.8,
+    "printContrast": 71.0,
+    "toe": 47.4,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#3A145E",
+    "shadowWheelAmount": 38.5,
+    "highlightWheel": "#7AE8FF",
+    "highlightWheelAmount": 33.6,
+    "levelsBlack": 0.44,
+    "fade": 2.0,
+    "vignette": 24.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 11.2,
+    "v3Fade": 1.2,
+    "v3MidContrast": 1.13,
+    "v3ShadowTintAmt": 30.25,
+    "v3HighTintAmt": 26.4,
+    "v3GlowAmt": 66.0,
+    "v3Halation": 30.25
+   }
+  },
+  {
+   "id": "film-golden-hour",
+   "name": "Golden Hour",
+   "set": {
+    "filmStock": 6,
+    "filmSize": 2,
+    "exposure": 0.15,
+    "temp": 28.9,
+    "tint": -6.8,
+    "primarySaturation": 116.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 99.9,
+    "grainStrength": 16.0,
+    "grainSize": 95.6,
+    "grainSaturation": 55.0,
+    "imageSoftness": 19.8,
+    "halationEnable": true,
+    "halStrength": 28.0,
+    "halSensitivity": 41.5,
+    "halSoften": 48.4,
+    "printContrast": 53.0,
+    "toe": 46.8,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#4A2E3A",
+    "shadowWheelAmount": 22.4,
+    "highlightWheel": "#FFC478",
+    "highlightWheelAmount": 36.4,
+    "levelsBlack": 0.88,
+    "fade": 4.0,
+    "vignette": 14.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": 5.6,
+    "v3Fade": 2.4,
+    "v3MidContrast": 1.04,
+    "v3ShadowTintAmt": 17.6,
+    "v3HighTintAmt": 28.6,
+    "v3GlowAmt": 55.0,
+    "v3Halation": 19.25
+   }
+  },
+  {
+   "id": "film-cold-thriller",
+   "name": "Cold Thriller",
+   "set": {
+    "filmStock": 3,
+    "filmSize": 2,
+    "exposure": -0.1,
+    "temp": -28.9,
+    "tint": 3.4,
+    "primarySaturation": 72.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 72.0,
+    "grainStrength": 20.0,
+    "grainSize": 100.0,
+    "grainSaturation": 55.0,
+    "imageSoftness": 8.8,
+    "halationEnable": true,
+    "halStrength": 8.0,
+    "halSensitivity": 29.0,
+    "halSoften": 40.4,
+    "printContrast": 69.0,
+    "toe": 45.6,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#14283E",
+    "shadowWheelAmount": 32.2,
+    "highlightWheel": "#D8E6F2",
+    "highlightWheelAmount": 18.2,
+    "levelsBlack": 1.76,
+    "fade": 8.0,
+    "vignette": 28.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -9.8,
+    "v3Fade": 4.8,
+    "v3MidContrast": 1.12,
+    "v3ShadowTintAmt": 25.3,
+    "v3HighTintAmt": 14.3,
+    "v3GlowAmt": 6.6,
+    "v3Halation": 5.5
+   }
+  },
+  {
+   "id": "film-super-8-home-movie",
+   "name": "Super 8 Home Movie (Film Print)",
+   "set": {
+    "filmStock": 8,
+    "filmSize": 0,
+    "exposure": 0.1,
+    "temp": 13.6,
+    "tint": -3.4,
+    "primarySaturation": 94.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 94.0,
+    "grainStrength": 55.0,
+    "grainSize": 138.5,
+    "grainSaturation": 55.0,
+    "imageSoftness": 33.0,
+    "halationEnable": true,
+    "halStrength": 24.0,
+    "halSensitivity": 39.0,
+    "halSoften": 58.0,
+    "printContrast": 35.0,
+    "toe": 39.0,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#4A3626",
+    "shadowWheelAmount": 26.6,
+    "highlightWheel": "#F6DCAC",
+    "highlightWheelAmount": 28.0,
+    "levelsBlack": 6.6,
+    "fade": 30.0,
+    "vignette": 38.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -2.1,
+    "v3Fade": 18.0,
+    "v3MidContrast": 0.95,
+    "v3ShadowTintAmt": 20.9,
+    "v3HighTintAmt": 22.0,
+    "v3GlowAmt": 30.8,
+    "v3Halation": 16.5
+   }
+  },
+  {
+   "id": "film-instant-print",
+   "name": "Instant Print",
+   "set": {
+    "filmStock": 8,
+    "filmSize": 1,
+    "exposure": 0.18,
+    "temp": 6.8,
+    "tint": -1.7,
+    "primarySaturation": 90.0,
+    "filmColor": 88.0,
+    "cineonToPrint": 85.0,
+    "filmLuma": 99.9,
+    "filmChroma": 90.0,
+    "grainStrength": 18.0,
+    "grainSize": 97.8,
+    "grainSaturation": 55.0,
+    "imageSoftness": 23.1,
+    "halationEnable": true,
+    "halStrength": 19.2,
+    "halSensitivity": 36.0,
+    "halSoften": 50.8,
+    "printContrast": 35.0,
+    "toe": 40.8,
+    "shoulder": 62.0,
+    "crossover": 30.0,
+    "shadowWheel": "#3E4A42",
+    "shadowWheelAmount": 21.0,
+    "highlightWheel": "#FFF2DC",
+    "highlightWheelAmount": 23.8,
+    "levelsBlack": 5.28,
+    "fade": 24.0,
+    "vignette": 20.0,
+    "amount": 99.9,
+    "v3ShowColor": true,
+    "v3Vibrance": -3.5,
+    "v3Fade": 14.4,
+    "v3MidContrast": 0.95,
+    "v3ShadowTintAmt": 16.5,
+    "v3HighTintAmt": 18.7,
+    "v3GlowAmt": 27.5,
+    "v3Halation": 13.2
+   }
+  }
+ ],
+ "passes": [
+  {
+   "shader": "pass1.frag",
+   "target": "fxa",
+   "scale": 0.25
+  },
+  {
+   "shader": "pass2.frag",
+   "target": "fxb",
+   "scale": 0.25
+  },
+  {
+   "shader": "pass_wide.frag",
+   "target": "fxc",
+   "scale": 0.125,
+   "inputs": {
+    "fxb": "fxb"
+   }
+  },
+  {
+   "shader": "pass3.frag",
+   "inputs": {
+    "fxa": "fxa",
+    "fxb": "fxb",
+    "fxc": "fxc"
+   }
+  }
+ ],
+ "margin": 128
+}

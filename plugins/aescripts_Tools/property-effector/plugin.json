@@ -1,0 +1,296 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra-missing3.property-effector",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Property Effector",
+  "pt-BR": "Property Effector"
+ },
+ "description": {
+  "en": "Effector for layer properties: drive position/scale/rotation/opacity of selected layers by distance to an effector null, with falloff and stagger. Independent counterpart of the aescripts tool \"Property Effector\" for AUREA, written from scratch. Not affiliated with or endorsed by aescripts.",
+  "pt-BR": "Effector for layer properties: drive position/scale/rotation/opacity of selected layers by distance to an effector null, with falloff and stagger. Independent counterpart of the aescripts tool \"Property Effector\" for AUREA, written from scratch. Not affiliated with or endorsed by aescripts."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Property Effector",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Apply Property Effector",
+      "onClick": "propEffector",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Apply Property Effector is the main action; options are in the tabs below."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Main",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "property",
+          "type": "choice",
+          "label": "Property",
+          "options": [
+           "Position",
+           "Scale",
+           "Rotation",
+           "Opacity",
+           "All"
+          ],
+          "default": 4
+         },
+         {
+          "id": "strength",
+          "type": "slider",
+          "label": "Strength (%)",
+          "min": -300,
+          "max": 300,
+          "default": 120,
+          "step": 1
+         },
+         {
+          "id": "falloff",
+          "type": "slider",
+          "label": "Falloff Radius (px)",
+          "min": 40,
+          "max": 2400,
+          "default": 720,
+          "step": 1
+         },
+         {
+          "id": "offsetX",
+          "type": "slider",
+          "label": "Position Offset X (px)",
+          "min": -800,
+          "max": 800,
+          "default": 160,
+          "step": 1
+         },
+         {
+          "id": "offsetY",
+          "type": "slider",
+          "label": "Position Offset Y (px)",
+          "min": -800,
+          "max": 800,
+          "default": -90,
+          "step": 1
+         },
+         {
+          "id": "rotAmt",
+          "type": "slider",
+          "label": "Rotation Amount (deg)",
+          "min": -360,
+          "max": 360,
+          "default": 45,
+          "step": 1
+         },
+         {
+          "id": "scaleAmt",
+          "type": "slider",
+          "label": "Scale Amount (%)",
+          "min": -90,
+          "max": 300,
+          "default": 45,
+          "step": 1
+         },
+         {
+          "id": "opacityAmt",
+          "type": "slider",
+          "label": "Opacity Amount (%)",
+          "min": -100,
+          "max": 100,
+          "default": -25,
+          "step": 1
+         },
+         {
+          "id": "dur",
+          "type": "slider",
+          "label": "Animate (sec)",
+          "min": 0.1,
+          "max": 10,
+          "default": 1.6,
+          "step": 0.1
+         },
+         {
+          "id": "stagger",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 0,
+          "max": 90,
+          "default": 4,
+          "step": 1
+         },
+         {
+          "id": "nullGuide",
+          "type": "toggle",
+          "label": "Add Effector Null",
+          "default": true
+         },
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Apply To",
+          "options": [
+           "Selected Layers",
+           "All Layers"
+          ],
+          "default": 0
+         },
+         {
+          "id": "guideColor",
+          "type": "color",
+          "label": "Guide Color",
+          "default": "#FFCC00"
+         },
+         {
+          "id": "btn0",
+          "type": "button",
+          "label": "Apply Property Effector",
+          "onClick": "propEffector",
+          "style": "primary"
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Add Effector Null",
+          "onClick": "propNull"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Animate Effector Sweep",
+          "onClick": "propSweep"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Reset Properties",
+          "onClick": "propReset"
+         },
+         {
+          "id": "note",
+          "type": "label",
+          "text": "Distance-falloff effector applied as baked property values/keyframes."
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo",
+           "Subtle",
+           "Bold",
+           "Soft Glow",
+           "Neon Night",
+           "Vintage Print",
+           "Clean Studio",
+           "High Energy",
+           "Dreamy",
+           "Mono Drama",
+           "Warm Sunset",
+           "Cool Tech",
+           "Maximum"
+          ],
+          "default": 1
+         },
+         {
+          "id": "applyPresetBtn",
+          "type": "button",
+          "label": "Apply Preset (runs main action)",
+          "onClick": "applyPresetX"
+         },
+         {
+          "id": "saveBtn",
+          "type": "button",
+          "label": "Save Current Settings",
+          "onClick": "saveSettingsX"
+         },
+         {
+          "id": "loadBtn",
+          "type": "button",
+          "label": "Load & Apply Saved Settings",
+          "onClick": "loadSettingsX"
+         },
+         {
+          "id": "presetNote",
+          "type": "label",
+          "text": "14 presets: Default, Promo, Subtle, Bold, Soft Glow, Neon Night, Vintage Print, Clean Studio, High Energy, Dreamy, Mono Drama, Warm Sunset, Cool Tech, Maximum. Presets run the main action with preset values."
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Tools",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "infoBtn",
+          "type": "button",
+          "label": "Comp / Selection Info",
+          "onClick": "infoX"
+         },
+         {
+          "id": "reportBtn",
+          "type": "button",
+          "label": "Copy Settings Report",
+          "onClick": "reportX"
+         },
+         {
+          "id": "selectAllBtn",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "selectAllX"
+         },
+         {
+          "id": "deselectBtn",
+          "type": "button",
+          "label": "Deselect All",
+          "onClick": "deselectX"
+         },
+         {
+          "id": "toolNote",
+          "type": "label",
+          "text": "Distance-falloff effector applied as baked property values/keyframes."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

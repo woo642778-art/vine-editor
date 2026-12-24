@@ -1,0 +1,530 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.c6fx.gridtrend",
+ "version": "3.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "GridTrend",
+  "pt-BR": "GridTrend"
+ },
+ "description": {
+  "en": "Builds trendy image grids from selected layers with gaps, lines, backgrounds, shuffle and animate-in. Independent AUREA counterpart of \"GridTrend\", written from scratch. Not affiliated with or endorsed by its author.",
+  "pt-BR": "Builds trendy image grids from selected layers with gaps, lines, backgrounds, shuffle and animate-in. Equivalente independente de \"GridTrend\" para o AUREA, escrito do zero. Sem vinculo com o autor original."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "gtMain",
+    "title": "GridTrend",
+    "icon": "grid",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "gtBuildB",
+      "type": "button",
+      "label": "Build Grid From Selected",
+      "onClick": "gtBuild",
+      "style": "primary"
+     },
+     {
+      "id": "gtS1",
+      "type": "section",
+      "collapsed": false,
+      "children": [
+       {
+        "id": "gtR1",
+        "type": "row",
+        "children": [
+         {
+          "id": "gtCols",
+          "type": "ruler",
+          "label": "Columns",
+          "default": 3,
+          "unit": "",
+          "step": 1
+         },
+         {
+          "id": "gtRows",
+          "type": "ruler",
+          "label": "Rows",
+          "default": 3,
+          "unit": "",
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "gtR2",
+        "type": "row",
+        "children": [
+         {
+          "id": "gtGap",
+          "type": "ruler",
+          "label": "Gap",
+          "default": 16,
+          "unit": "px",
+          "step": 0
+         },
+         {
+          "id": "gtMargin",
+          "type": "ruler",
+          "label": "Margin",
+          "default": 40,
+          "unit": "px",
+          "step": 0
+         }
+        ]
+       },
+       {
+        "id": "gtR3",
+        "type": "row",
+        "children": [
+         {
+          "id": "gtSquare",
+          "type": "toggle",
+          "label": "Square Cells",
+          "default": false
+         },
+         {
+          "id": "gtRound",
+          "type": "ruler",
+          "label": "Corner Radius",
+          "default": 0,
+          "unit": "px",
+          "step": 0
+         }
+        ]
+       },
+       {
+        "id": "gtFit",
+        "type": "choice",
+        "label": "Media In Cell",
+        "options": [
+         "Cover (cropped)",
+         "Fit Inside"
+        ],
+        "default": 0
+       },
+       {
+        "id": "gtCenter",
+        "type": "toggle",
+        "label": "Center Slot For The First Layer (odd grids)",
+        "default": false
+       },
+       {
+        "id": "gtRepeat",
+        "type": "toggle",
+        "label": "Repeat Media To Fill Every Cell",
+        "default": false
+       },
+       {
+        "id": "gtR4",
+        "type": "row",
+        "children": [
+         {
+          "id": "gtEmptyB",
+          "type": "button",
+          "label": "Empty Grid",
+          "onClick": "gtEmpty",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "gtFill",
+        "type": "color",
+        "label": "Empty Cell Color",
+        "default": "#2A2F3A"
+       }
+      ],
+      "label": "Grid"
+     },
+     {
+      "id": "gtS2",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "gtR5",
+        "type": "row",
+        "children": [
+         {
+          "id": "gtStroke",
+          "type": "ruler",
+          "label": "Line Width",
+          "default": 4,
+          "unit": "px",
+          "step": 0
+         },
+         {
+          "id": "gtStrokeCol",
+          "type": "color",
+          "label": "Line Color",
+          "default": "#FFFFFF"
+         }
+        ]
+       },
+       {
+        "id": "gtStrB",
+        "type": "button",
+        "label": "Add Grid Lines",
+        "onClick": "gtStrokes",
+        "style": "secondary"
+       },
+       {
+        "id": "gtBg",
+        "type": "color",
+        "label": "Background",
+        "default": "#111111"
+       },
+       {
+        "id": "gtBgB",
+        "type": "button",
+        "label": "Add Background",
+        "onClick": "gtBackground",
+        "style": "secondary"
+       }
+      ],
+      "label": "Lines And Background"
+     },
+     {
+      "id": "gtS3",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "gtR6",
+        "type": "row",
+        "children": [
+         {
+          "id": "gtSeed",
+          "type": "ruler",
+          "label": "Seed",
+          "default": 1,
+          "unit": "",
+          "step": 1
+         },
+         {
+          "id": "gtShB",
+          "type": "button",
+          "label": "Shuffle Cells",
+          "onClick": "gtShuffle",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "gtStyle",
+        "type": "choice",
+        "label": "Entrance",
+        "options": [
+         "Scale Up",
+         "Fade",
+         "Rise And Fade",
+         "Scale And Fade"
+        ],
+        "default": 0
+       },
+       {
+        "id": "gtOrder",
+        "type": "choice",
+        "label": "Order",
+        "options": [
+         "Rows",
+         "Diagonal",
+         "Center Out",
+         "Columns",
+         "Random"
+        ],
+        "default": 1
+       },
+       {
+        "id": "gtR7",
+        "type": "row",
+        "children": [
+         {
+          "id": "gtDur",
+          "type": "ruler",
+          "label": "Duration",
+          "default": 0.5,
+          "unit": "s",
+          "step": 0
+         },
+         {
+          "id": "gtStagger",
+          "type": "ruler",
+          "label": "Stagger",
+          "default": 2,
+          "unit": "frames",
+          "step": 0
+         }
+        ]
+       },
+       {
+        "id": "gtR8",
+        "type": "row",
+        "children": [
+         {
+          "id": "gtRise",
+          "type": "ruler",
+          "label": "Rise Distance",
+          "default": 80,
+          "unit": "px",
+          "step": 0
+         },
+         {
+          "id": "gtEase",
+          "type": "choice",
+          "label": "Easing",
+          "options": [
+           "Linear",
+           "Ease",
+           "Ease In",
+           "Ease Out"
+          ],
+          "default": 3
+         }
+        ]
+       },
+       {
+        "id": "gtAnB",
+        "type": "button",
+        "label": "Animate Grid In",
+        "onClick": "gtAnimateIn",
+        "style": "primary"
+       }
+      ],
+      "label": "Shuffle And Animate"
+     },
+     {
+      "id": "gtS4",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "gtR9",
+        "type": "row",
+        "children": [
+         {
+          "id": "gtSaveB",
+          "type": "button",
+          "label": "Save Settings",
+          "onClick": "gtSave",
+          "style": "secondary"
+         },
+         {
+          "id": "gtLoadB",
+          "type": "button",
+          "label": "Load Settings",
+          "onClick": "gtLoad",
+          "style": "secondary"
+         }
+        ]
+       }
+      ],
+      "label": "Settings"
+     },
+     {
+      "id": "v3Studio",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "v3Note",
+        "type": "label",
+        "text": "Post-process grid cells: stagger the build or label cells."
+       },
+       {
+        "id": "v3RowPreset",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3PresetName",
+          "type": "text",
+          "label": "Panel Preset Name",
+          "default": "My Preset",
+          "placeholder": "Preset name",
+          "multiline": false,
+          "maxLength": 200
+         },
+         {
+          "id": "v3Scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected layers",
+           "All layers"
+          ],
+          "default": 0
+         }
+        ]
+       },
+       {
+        "id": "v3RowPresetBtns",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3SaveBtn",
+          "type": "button",
+          "label": "Save Panel Preset",
+          "onClick": "v3SavePreset",
+          "style": "secondary"
+         },
+         {
+          "id": "v3LoadBtn",
+          "type": "button",
+          "label": "Load Panel Preset",
+          "onClick": "v3LoadPreset",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "v3RowPanelBtns",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3ResetBtn",
+          "type": "button",
+          "label": "Reset Panel",
+          "onClick": "v3ResetPanel",
+          "style": "secondary"
+         },
+         {
+          "id": "v3CopyBtn",
+          "type": "button",
+          "label": "Copy Settings (JSON)",
+          "onClick": "v3CopySettings",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "v3Mode",
+        "type": "choice",
+        "label": "Label Colour",
+        "options": [
+         "Red",
+         "Yellow",
+         "Green",
+         "Blue",
+         "Purple"
+        ],
+        "default": 0
+       },
+       {
+        "id": "v3RowAmt",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3Amount",
+          "type": "ruler",
+          "label": "Cell Offset",
+          "default": 40,
+          "unit": "px",
+          "step": 0
+         },
+         {
+          "id": "v3Duration",
+          "type": "ruler",
+          "label": "Duration",
+          "default": 0.8,
+          "unit": "s",
+          "step": 0
+         }
+        ]
+       },
+       {
+        "id": "v3RowStagger",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3Stagger",
+          "type": "ruler",
+          "label": "Stagger",
+          "default": 2,
+          "unit": "frames",
+          "step": 0
+         },
+         {
+          "id": "v3Seed",
+          "type": "ruler",
+          "label": "Random Seed",
+          "default": 1,
+          "unit": "",
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "v3Keyframes",
+        "type": "toggle",
+        "label": "Keyframe The Change",
+        "default": true
+       },
+       {
+        "id": "v3Prefix",
+        "type": "text",
+        "label": "Cell Name Prefix",
+        "default": "",
+        "placeholder": "Optional prefix",
+        "multiline": false,
+        "maxLength": 200
+       },
+       {
+        "id": "v3BtnA",
+        "type": "button",
+        "label": "Stagger Cells In Time",
+        "onClick": "v3ActionA",
+        "style": "primary"
+       },
+       {
+        "id": "v3BtnB",
+        "type": "button",
+        "label": "Label Cells By Order",
+        "onClick": "v3ActionB",
+        "style": "secondary"
+       },
+       {
+        "id": "v3SummaryBtn",
+        "type": "button",
+        "label": "Add Summary Layer",
+        "onClick": "v3Summary",
+        "style": "secondary"
+       },
+       {
+        "id": "v3Status",
+        "type": "label",
+        "text": "Ready."
+       }
+      ],
+      "label": "Grid Studio"
+     }
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "id": "gtOpen",
+    "title": "GridTrend",
+    "placement": "editor.menu",
+    "panel": "gtMain"
+   },
+   {
+    "id": "gtBarA",
+    "title": "GridTrend",
+    "placement": "layer.toolbar",
+    "icon": "grid",
+    "panel": "gtMain"
+   }
+  ]
+ },
+ "category": "Scripts & Extensions",
+ "permissions": {
+  "clipboard": true
+ }
+}

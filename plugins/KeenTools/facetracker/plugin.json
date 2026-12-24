@@ -1,0 +1,285 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.facetracker",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "FaceTracker",
+  "pt-BR": "FaceTracker"
+ },
+ "description": {
+  "en": "Facial tracking stand-in: pasted track points drive a smoothed head null and 8-point landmark overlay; attach layers to the track. Facial mocap itself is not available in AUREA. Independent counterpart of the KeenTools tool \"FaceTracker\" for AUREA, written from scratch. Not affiliated with or endorsed by KeenTools.",
+  "pt-BR": "Facial tracking stand-in: pasted track points drive a smoothed head null and 8-point landmark overlay; attach layers to the track. Facial mocap itself is not available in AUREA. Equivalente independente da ferramenta \"FaceTracker\" da KeenTools para o AUREA, escrito do zero. Sem vinculo com KeenTools."
+ },
+ "category": "KeenTools",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "FaceTracker",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Bake Track Keys",
+      "onClick": "ftBake",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Facial tracking stand-in: pasted track points drive a smoothed head null and 8-point landmark overlay; attach layers to the track. Facial mocap itself is not available in AU"
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Track Data",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "ftdata",
+          "type": "text",
+          "label": "Track Points (time,x,y per line)",
+          "default": "0,0.50,0.42\n0.5,0.54,0.40\n1.0,0.59,0.43\n1.5,0.63,0.47\n2.0,0.66,0.50",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 4000
+         },
+         {
+          "id": "ftsmooth",
+          "type": "slider",
+          "label": "Smoothing (%)",
+          "min": 35,
+          "max": 36,
+          "default": 36,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "ftscale",
+          "type": "slider",
+          "label": "Track Scale (%)",
+          "min": 100,
+          "max": 101,
+          "default": 101,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "ftNullB17",
+          "type": "button",
+          "label": "Create Track Null",
+          "onClick": "ftNull"
+         },
+         {
+          "id": "ftBakeB18",
+          "type": "button",
+          "label": "Bake Track Keys",
+          "onClick": "ftBake"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Face Overlay",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "ftamt",
+          "type": "slider",
+          "label": "Amount (%)",
+          "min": 70,
+          "max": 71,
+          "default": 71,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "ftsize",
+          "type": "slider",
+          "label": "Overlay Size (%)",
+          "min": 100,
+          "max": 101,
+          "default": 101,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "ftcolor",
+          "type": "color",
+          "label": "Overlay Colour",
+          "default": "#FFCC00"
+         },
+         {
+          "id": "ftOverlayB19",
+          "type": "button",
+          "label": "Build Overlay",
+          "onClick": "ftOverlay"
+         },
+         {
+          "id": "ftAttachB20",
+          "type": "button",
+          "label": "Attach Selected To Track",
+          "onClick": "ftAttach"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Utility",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "ftReportB21",
+          "type": "button",
+          "label": "Track Report",
+          "onClick": "ftReport"
+         },
+         {
+          "id": "ftExportB22",
+          "type": "button",
+          "label": "Export Track JSON (copy)",
+          "onClick": "ftExport"
+         },
+         {
+          "id": "ftDeleteB23",
+          "type": "button",
+          "label": "Delete Track Layers",
+          "onClick": "ftDelete"
+         }
+        ]
+       },
+       {
+        "id": "tabWorkflow",
+        "type": "section",
+        "label": "Workflow",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "wfStagger",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 4,
+          "max": 5,
+          "default": 5,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "wfGap",
+          "type": "slider",
+          "label": "Sequence Gap (frames)",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "emStaggerSelectedB24",
+          "type": "button",
+          "label": "Stagger Selected",
+          "onClick": "emStaggerSelected"
+         },
+         {
+          "id": "emSequenceSelectedB25",
+          "type": "button",
+          "label": "Sequence Selected",
+          "onClick": "emSequenceSelected"
+         },
+         {
+          "id": "emSelectAllLayersB26",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "emSelectAllLayers"
+         },
+         {
+          "id": "emHideSelectedB27",
+          "type": "button",
+          "label": "Hide Selected",
+          "onClick": "emHideSelected"
+         },
+         {
+          "id": "emShowAllLayersB28",
+          "type": "button",
+          "label": "Show All Layers",
+          "onClick": "emShowAllLayers"
+         },
+         {
+          "id": "emCopyLayerNamesB29",
+          "type": "button",
+          "label": "Copy Layer Names",
+          "onClick": "emCopyLayerNames"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets (14)",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo Look",
+           "Subtle",
+           "Bold",
+           "Extreme",
+           "Soft / Dreamy",
+           "Neon Night",
+           "Warm Film",
+           "Cool / Clean",
+           "Mono Print",
+           "Vintage",
+           "Clean Minimal",
+           "Dramatic",
+           "Playful Pop"
+          ],
+          "default": 0
+         },
+         {
+          "id": "emApplyPresetB30",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "emApplyPreset"
+         },
+         {
+          "id": "emDescribePresetB31",
+          "type": "button",
+          "label": "Describe / Copy Preset",
+          "onClick": "emDescribePreset"
+         },
+         {
+          "id": "emInfoB32",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

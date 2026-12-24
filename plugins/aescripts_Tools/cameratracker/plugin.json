@@ -1,0 +1,285 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.cameratracker",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "CameraTracker",
+  "pt-BR": "CameraTracker"
+ },
+ "description": {
+  "en": "3D camera solve stand-in: pasted track points drive a camera null and depth-parallax point cloud; attach layers to the track. True solving is not available in AUREA. Independent counterpart of the Foundry tool \"CameraTracker\" for AUREA, written from scratch. Not affiliated with or endorsed by Foundry.",
+  "pt-BR": "3D camera solve stand-in: pasted track points drive a camera null and depth-parallax point cloud; attach layers to the track. True solving is not available in AUREA. Equivalente independente da ferramenta \"CameraTracker\" da Foundry para o AUREA, escrito do zero. Sem vinculo com Foundry."
+ },
+ "category": "Foundry",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "CameraTracker",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Bake Track Keys",
+      "onClick": "ct2Bake",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. 3D camera solve stand-in: pasted track points drive a camera null and depth-parallax point cloud; attach layers to the track. True solving is not available in AUREA."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Track Data",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "ct2data",
+          "type": "text",
+          "label": "Track Points (time,x,y per line)",
+          "default": "0,0.50,0.42\n0.5,0.54,0.40\n1.0,0.59,0.43\n1.5,0.63,0.47\n2.0,0.66,0.50",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 4000
+         },
+         {
+          "id": "ct2smooth",
+          "type": "slider",
+          "label": "Smoothing (%)",
+          "min": 35,
+          "max": 36,
+          "default": 36,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "ct2scale",
+          "type": "slider",
+          "label": "Track Scale (%)",
+          "min": 100,
+          "max": 101,
+          "default": 101,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "ct2NullB33",
+          "type": "button",
+          "label": "Create Track Null",
+          "onClick": "ct2Null"
+         },
+         {
+          "id": "ct2BakeB34",
+          "type": "button",
+          "label": "Bake Track Keys",
+          "onClick": "ct2Bake"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Camera / Points",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "ct2amt",
+          "type": "slider",
+          "label": "Amount (%)",
+          "min": 70,
+          "max": 71,
+          "default": 71,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "ct2size",
+          "type": "slider",
+          "label": "Overlay Size (%)",
+          "min": 100,
+          "max": 101,
+          "default": 101,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "ct2color",
+          "type": "color",
+          "label": "Overlay Colour",
+          "default": "#FFCC00"
+         },
+         {
+          "id": "ct2OverlayB35",
+          "type": "button",
+          "label": "Build Overlay",
+          "onClick": "ct2Overlay"
+         },
+         {
+          "id": "ct2AttachB36",
+          "type": "button",
+          "label": "Attach Selected To Track",
+          "onClick": "ct2Attach"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Utility",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "ct2ReportB37",
+          "type": "button",
+          "label": "Track Report",
+          "onClick": "ct2Report"
+         },
+         {
+          "id": "ct2ExportB38",
+          "type": "button",
+          "label": "Export Track JSON (copy)",
+          "onClick": "ct2Export"
+         },
+         {
+          "id": "ct2DeleteB39",
+          "type": "button",
+          "label": "Delete Track Layers",
+          "onClick": "ct2Delete"
+         }
+        ]
+       },
+       {
+        "id": "tabWorkflow",
+        "type": "section",
+        "label": "Workflow",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "wfStagger",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 4,
+          "max": 5,
+          "default": 5,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "wfGap",
+          "type": "slider",
+          "label": "Sequence Gap (frames)",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "emStaggerSelectedB40",
+          "type": "button",
+          "label": "Stagger Selected",
+          "onClick": "emStaggerSelected"
+         },
+         {
+          "id": "emSequenceSelectedB41",
+          "type": "button",
+          "label": "Sequence Selected",
+          "onClick": "emSequenceSelected"
+         },
+         {
+          "id": "emSelectAllLayersB42",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "emSelectAllLayers"
+         },
+         {
+          "id": "emHideSelectedB43",
+          "type": "button",
+          "label": "Hide Selected",
+          "onClick": "emHideSelected"
+         },
+         {
+          "id": "emShowAllLayersB44",
+          "type": "button",
+          "label": "Show All Layers",
+          "onClick": "emShowAllLayers"
+         },
+         {
+          "id": "emCopyLayerNamesB45",
+          "type": "button",
+          "label": "Copy Layer Names",
+          "onClick": "emCopyLayerNames"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets (14)",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo Look",
+           "Subtle",
+           "Bold",
+           "Extreme",
+           "Soft / Dreamy",
+           "Neon Night",
+           "Warm Film",
+           "Cool / Clean",
+           "Mono Print",
+           "Vintage",
+           "Clean Minimal",
+           "Dramatic",
+           "Playful Pop"
+          ],
+          "default": 0
+         },
+         {
+          "id": "emApplyPresetB46",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "emApplyPreset"
+         },
+         {
+          "id": "emDescribePresetB47",
+          "type": "button",
+          "label": "Describe / Copy Preset",
+          "onClick": "emDescribePreset"
+         },
+         {
+          "id": "emInfoB48",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

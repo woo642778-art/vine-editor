@@ -1,0 +1,279 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.premiere-resolve.resolve-node-editor",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve Node Editor",
+  "pt-BR": "Resolve Node Editor"
+ },
+ "description": {
+  "en": "Resolve Node Editor: node editor panel: plan serial/parallel/layer node trees, create labelled node nulls and copy the tree as text. Independent counterpart of the Blackmagic Design DaVinci Resolve tool \"Node Editor\" for AUREA, written from scratch. Not affiliated with or endorsed by Blackmagic Design.",
+  "pt-BR": "Resolve Node Editor: node editor panel: plan serial/parallel/layer node trees, create labelled node nulls and copy the tree as text. Independent counterpart of the Blackmagic Design DaVinci Resolve tool \"Node Editor\" for AUREA, written from scratch. Not affiliated with or endorsed by Blackmagic Design."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "category": "DaVinci Resolve",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "rvMain",
+    "title": "Resolve Node Editor",
+    "icon": "sparkles",
+    "placement": [
+     "editor.panel"
+    ],
+    "onOpen": "rvInit",
+    "controls": [
+     {
+      "id": "rvTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "rvTabMain",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "rvSearch",
+          "type": "text",
+          "label": "Search presets",
+          "default": "",
+          "placeholder": "type to filter"
+         },
+         {
+          "id": "rvList",
+          "type": "list",
+          "label": "Presets",
+          "items": [],
+          "onSelect": "rvPick"
+         },
+         {
+          "id": "rvCurrent",
+          "type": "label",
+          "text": "Preset"
+         },
+         {
+          "id": "rvInfo",
+          "type": "label",
+          "text": "Preset info"
+         },
+         {
+          "id": "rvReadout",
+          "type": "label",
+          "text": "Readout"
+         },
+         {
+          "id": "rvRow0",
+          "type": "row",
+          "children": [
+           {
+            "id": "nodeSerial",
+            "type": "slider",
+            "label": "Serial Nodes",
+            "min": 1,
+            "max": 24,
+            "default": 6,
+            "step": 1,
+            "unit": "",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "nodeParallel",
+            "type": "slider",
+            "label": "Parallel Nodes",
+            "min": 0,
+            "max": 12,
+            "default": 2,
+            "step": 1,
+            "unit": "",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "nodeLayer",
+            "type": "slider",
+            "label": "Layer Nodes",
+            "min": 0,
+            "max": 12,
+            "default": 1,
+            "step": 1,
+            "unit": "",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "nodeKey",
+            "type": "slider",
+            "label": "Key Nodes",
+            "min": 0,
+            "max": 12,
+            "default": 2,
+            "step": 1,
+            "unit": "",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow2",
+          "type": "row",
+          "children": [
+           {
+            "id": "nodeSpacing",
+            "type": "slider",
+            "label": "Node Spacing (px)",
+            "min": 40,
+            "max": 400,
+            "default": 150,
+            "step": 5,
+            "unit": "px",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "nodeDur",
+            "type": "slider",
+            "label": "Node Duration (s)",
+            "min": 0.5,
+            "max": 60,
+            "default": 10,
+            "step": 0.1,
+            "unit": "s",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow3",
+          "type": "row",
+          "children": [
+           {
+            "id": "nodeSeed",
+            "type": "slider",
+            "label": "Seed",
+            "min": 0,
+            "max": 999,
+            "default": 3,
+            "step": 1,
+            "unit": "",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "nodeGrade",
+            "type": "slider",
+            "label": "Grade Strength (%)",
+            "min": 0,
+            "max": 100,
+            "default": 80,
+            "step": 1,
+            "unit": "%",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvApplyB",
+            "type": "button",
+            "label": "Apply",
+            "onClick": "rvApply",
+            "style": "primary"
+           },
+           {
+            "id": "rvReadB",
+            "type": "button",
+            "label": "Readout",
+            "onClick": "rvReadout",
+            "style": "secondary"
+           },
+           {
+            "id": "rvRandB",
+            "type": "button",
+            "label": "Random Preset",
+            "onClick": "rvRandom",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow2",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvCopyB",
+            "type": "button",
+            "label": "Copy Settings",
+            "onClick": "rvCopy",
+            "style": "secondary"
+           },
+           {
+            "id": "rvDetailsB",
+            "type": "button",
+            "label": "Details / Limits",
+            "onClick": "rvDetails",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow3",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvSaveB",
+            "type": "button",
+            "label": "Save Settings",
+            "onClick": "rvSave",
+            "style": "secondary"
+           },
+           {
+            "id": "rvLoadB",
+            "type": "button",
+            "label": "Load Settings",
+            "onClick": "rvLoad",
+            "style": "secondary"
+           },
+           {
+            "id": "rvResetB",
+            "type": "button",
+            "label": "Reset",
+            "onClick": "rvReset",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvLimit",
+          "type": "label",
+          "text": "Creates planning nulls and a copyable tree description; it does not change the host node graph."
+         },
+         {
+          "id": "status",
+          "type": "label",
+          "text": "Ready"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Resolve Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ]
+ }
+}

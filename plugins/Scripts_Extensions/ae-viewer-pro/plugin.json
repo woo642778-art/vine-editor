@@ -1,0 +1,616 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.motionland.ae-viewer-pro",
+ "version": "2.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "AE Viewer Pro",
+  "pt-BR": "AE Viewer Pro"
+ },
+ "description": {
+  "en": "Browse and preview comp items with search, type filters, favourites, collections, font preview layers and expression presets. Independent implementation for AUREA; not affiliated with MotionLand.",
+  "pt-BR": "Browse and preview comp items with search, type filters, favourites, collections, font preview layers and expression presets. Independent implementation for AUREA; not affiliated with MotionLand."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "AE Viewer Pro",
+    "icon": "eye",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "viewSearch",
+      "type": "text",
+      "label": "Search",
+      "default": "",
+      "placeholder": "name filter",
+      "multiline": false,
+      "maxLength": 2000
+     },
+     {
+      "id": "viewSearchBtn",
+      "type": "button",
+      "label": "Search",
+      "onClick": "viewSearchChanged",
+      "style": "primary"
+     },
+     {
+      "id": "viewList",
+      "type": "list",
+      "label": "Items",
+      "items": [],
+      "onSelect": "viewPicked"
+     },
+     {
+      "id": "viewStatus",
+      "type": "label",
+      "text": "Pick an item to preview and select it."
+     },
+     {
+      "id": "viewTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "viewTabPreview",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "viewType",
+          "type": "choice",
+          "label": "Type Filter",
+          "options": [
+           "All",
+           "Text",
+           "Shape",
+           "Video",
+           "Image",
+           "Audio",
+           "Null",
+           "Camera",
+           "Light",
+           "Adjustment"
+          ],
+          "default": 0
+         },
+         {
+          "id": "viewFavsOnly",
+          "type": "toggle",
+          "label": "Favorites Only",
+          "default": false
+         },
+         {
+          "id": "viewRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "viewRefreshBtn",
+            "type": "button",
+            "label": "Refresh",
+            "onClick": "viewRefresh",
+            "style": "secondary"
+           },
+           {
+            "id": "viewFavBtn",
+            "type": "button",
+            "label": "Favorite",
+            "onClick": "viewFav",
+            "style": "secondary"
+           },
+           {
+            "id": "viewDupBtn",
+            "type": "button",
+            "label": "Duplicate",
+            "onClick": "viewDuplicate",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "viewSize",
+          "type": "ruler",
+          "label": "Preview Size",
+          "default": 640,
+          "unit": "px",
+          "step": 64,
+          "min": 128,
+          "max": 1024
+         },
+         {
+          "id": "viewPreviewBtn",
+          "type": "button",
+          "label": "Preview Current Frame",
+          "onClick": "viewPreview",
+          "style": "secondary"
+         },
+         {
+          "id": "viewSnap",
+          "type": "image",
+          "label": "Preview",
+          "aspect": 1.777
+         }
+        ],
+        "label": "Preview"
+       },
+       {
+        "id": "viewTabColl",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "viewCollName",
+          "type": "text",
+          "label": "Collection Name",
+          "default": "",
+          "placeholder": "e.g. Moodboard",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewAddCollBtn",
+          "type": "button",
+          "label": "Add Picked Item",
+          "onClick": "viewAddCollection",
+          "style": "primary"
+         },
+         {
+          "id": "viewCollections",
+          "type": "list",
+          "label": "Collections",
+          "items": [],
+          "onSelect": "viewCollectionPicked"
+         },
+         {
+          "id": "viewCollHelp",
+          "type": "label",
+          "text": "Pick a collection to select all its layers."
+         }
+        ],
+        "label": "Collections"
+       },
+       {
+        "id": "viewTabFont",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "viewFontText",
+          "type": "text",
+          "label": "Preview Text",
+          "default": "AaBbCc 123",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewFontSize",
+          "type": "ruler",
+          "label": "Font Size",
+          "default": 96,
+          "unit": "px",
+          "step": 1,
+          "min": 8,
+          "max": 400
+         },
+         {
+          "id": "viewFontColor",
+          "type": "color",
+          "label": "Text Color",
+          "default": "#FFFFFF"
+         },
+         {
+          "id": "viewFontBtn",
+          "type": "button",
+          "label": "Add Font Preview Layer",
+          "onClick": "viewFontPreview",
+          "style": "primary"
+         }
+        ],
+        "label": "Font Preview"
+       },
+       {
+        "id": "viewTabPreset",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "viewPresetName",
+          "type": "text",
+          "label": "Preset Name",
+          "default": "",
+          "placeholder": "e.g. Gentle Wiggle",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewExprText",
+          "type": "text",
+          "label": "Expression",
+          "default": "wiggle(1.5, 18)",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewSavePresetBtn",
+          "type": "button",
+          "label": "Save Preset",
+          "onClick": "viewExprPreset",
+          "style": "secondary"
+         },
+         {
+          "id": "viewProp",
+          "type": "choice",
+          "label": "Apply To Property",
+          "options": [
+           "Position",
+           "Scale",
+           "Rotation",
+           "Opacity",
+           "Anchor Point"
+          ],
+          "default": 0
+         },
+         {
+          "id": "viewPresets",
+          "type": "list",
+          "label": "Presets (tap to apply)",
+          "items": [],
+          "onSelect": "viewApplyPreset"
+         }
+        ],
+        "label": "Expression Presets"
+       },
+       {
+        "id": "viewTabImport",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "viewImportMode",
+          "type": "choice",
+          "label": "Import Mode",
+          "options": [
+           "Import (duplicate in place)",
+           "Import to Comp Start",
+           "Import and Replace Selected",
+           "Import and Precomp (group)",
+           "Import at Playhead"
+          ],
+          "default": 0
+         },
+         {
+          "id": "viewImportBtn",
+          "type": "button",
+          "label": "Import Picked Item",
+          "onClick": "viewImport",
+          "style": "primary"
+         },
+         {
+          "id": "viewPreviewMode",
+          "type": "choice",
+          "label": "Preview Mode",
+          "options": [
+           "Grid",
+           "List",
+           "Advanced List (details)"
+          ],
+          "default": 0
+         },
+         {
+          "id": "viewSort",
+          "type": "choice",
+          "label": "Sort Items",
+          "options": [
+           "Stack Order",
+           "Name A-Z",
+           "Name Z-A",
+           "Type",
+           "In Point"
+          ],
+          "default": 0
+         },
+         {
+          "id": "viewMaxItems",
+          "type": "ruler",
+          "label": "Files to Load (max)",
+          "default": 200,
+          "unit": "",
+          "step": 10,
+          "min": 10,
+          "max": 2000
+         },
+         {
+          "id": "viewSubfolders",
+          "type": "toggle",
+          "label": "Instant Search Includes Subfolders",
+          "default": true
+         },
+         {
+          "id": "viewRowI1",
+          "type": "row",
+          "children": [
+           {
+            "id": "viewApplyBrowseBtn",
+            "type": "button",
+            "label": "Apply Browse Options",
+            "onClick": "viewApplyBrowse",
+            "style": "secondary"
+           },
+           {
+            "id": "viewRenameBtn",
+            "type": "button",
+            "label": "Rename Picked Item",
+            "onClick": "viewRename",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "viewRenameText",
+          "type": "text",
+          "label": "New Name",
+          "default": "",
+          "placeholder": "for Rename Picked Item",
+          "multiline": false,
+          "maxLength": 2000
+         }
+        ],
+        "label": "Import Options"
+       },
+       {
+        "id": "viewTabFolders",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "viewFolderName",
+          "type": "text",
+          "label": "Folder Name",
+          "default": "",
+          "placeholder": "e.g. Client Assets",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewFolderPath",
+          "type": "text",
+          "label": "Folder Path",
+          "default": "",
+          "placeholder": "/path/to/assets",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewRowI2",
+          "type": "row",
+          "children": [
+           {
+            "id": "viewAddFolderBtn",
+            "type": "button",
+            "label": "Add Favorite Folder",
+            "onClick": "viewAddFolder",
+            "style": "primary"
+           },
+           {
+            "id": "viewDelFolderBtn",
+            "type": "button",
+            "label": "Remove Picked Folder",
+            "onClick": "viewDeleteFolder",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "viewFolders",
+          "type": "list",
+          "label": "Favorite Folders",
+          "items": [],
+          "onSelect": "viewFolderPicked"
+         },
+         {
+          "id": "viewScriptName",
+          "type": "text",
+          "label": "Script Name",
+          "default": "",
+          "placeholder": "organise scripts by category",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewScriptCat",
+          "type": "choice",
+          "label": "Script Category",
+          "options": [
+           "Workflow",
+           "Animation",
+           "Text",
+           "Export",
+           "Rigging",
+           "Other"
+          ],
+          "default": 0
+         },
+         {
+          "id": "viewRowI3",
+          "type": "row",
+          "children": [
+           {
+            "id": "viewAddScriptBtn",
+            "type": "button",
+            "label": "Add Script Entry",
+            "onClick": "viewAddScript",
+            "style": "secondary"
+           },
+           {
+            "id": "viewDelScriptBtn",
+            "type": "button",
+            "label": "Remove Picked Script",
+            "onClick": "viewDeleteScript",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "viewScripts",
+          "type": "list",
+          "label": "Scripts",
+          "items": [],
+          "onSelect": "viewScriptPicked"
+         }
+        ],
+        "label": "Favorite Folders & Scripts"
+       },
+       {
+        "id": "viewTabPackage",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "viewPkgName",
+          "type": "text",
+          "label": "Package Name",
+          "default": "",
+          "placeholder": "template pack name",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewPkgAuthor",
+          "type": "text",
+          "label": "Author",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewPkgVersion",
+          "type": "text",
+          "label": "Version",
+          "default": "1.0.0",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewPkgDesc",
+          "type": "text",
+          "label": "Description",
+          "default": "",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewRowI4",
+          "type": "row",
+          "children": [
+           {
+            "id": "viewPkgExportBtn",
+            "type": "button",
+            "label": "Export Package Manifest",
+            "onClick": "viewExportPackage",
+            "style": "primary"
+           },
+           {
+            "id": "viewPkgAddBtn",
+            "type": "button",
+            "label": "Add Picked to Package",
+            "onClick": "viewAddToPackage",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "viewPkgJson",
+          "type": "text",
+          "label": "Package Manifest JSON",
+          "default": "",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 2000
+         },
+         {
+          "id": "viewPkgImportBtn",
+          "type": "button",
+          "label": "Import Package Manifest",
+          "onClick": "viewImportPackage",
+          "style": "secondary"
+         },
+         {
+          "id": "viewRowI5",
+          "type": "row",
+          "children": [
+           {
+            "id": "viewCollRemoveBtn",
+            "type": "button",
+            "label": "Remove Picked From Collection",
+            "onClick": "viewRemoveFromCollection",
+            "style": "secondary"
+           },
+           {
+            "id": "viewCollDeleteBtn",
+            "type": "button",
+            "label": "Delete Picked Collection",
+            "onClick": "viewDeleteCollection",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "viewFontChoice",
+          "type": "choice",
+          "label": "Font (preview note)",
+          "options": [
+           "System Default",
+           "Sans",
+           "Serif",
+           "Mono",
+           "Display"
+          ],
+          "default": 0
+         },
+         {
+          "id": "viewFontApplyBtn",
+          "type": "button",
+          "label": "Apply Font Preview Settings",
+          "onClick": "viewFontApply",
+          "style": "secondary"
+         }
+        ],
+        "label": "Packages & Authoring"
+       }
+      ]
+     }
+    ],
+    "onOpen": "viewOpen"
+   }
+  ],
+  "actions": [
+   {
+    "id": "openMenu",
+    "title": "AE Viewer Pro",
+    "icon": "eye",
+    "placement": "editor.menu",
+    "panel": "main"
+   },
+   {
+    "id": "openToolbar",
+    "title": "AE Viewer Pro",
+    "icon": "eye",
+    "placement": "layer.toolbar",
+    "panel": "main"
+   }
+  ]
+ }
+}

@@ -1,0 +1,1882 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.candlecharts-ae",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "CandleCharts AE",
+  "pt-BR": "CandleCharts AE"
+ },
+ "description": {
+  "en": "Animated candlestick chart with wicks, grid, volume bars and a moving-average line drawn over the layer, seeded so a look repeats. Data is procedural from Seed (no live market feed in a shader); match a real series by eye with Trend/Volatility. Independent counterpart of \"CandleCharts AE\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Animated candlestick chart with wicks, grid, volume bars and a moving-average line drawn over the layer, seeded so a look repeats. Data is procedural from Seed (no live market feed in a shader); match a real series by eye with Trend/Volatility. Independent counterpart of \"CandleCharts AE\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Other AE Plugins",
+ "kind": "shader",
+ "params": [
+  {
+   "id": "chartAmount",
+   "type": "float",
+   "label": "Chart Amount (%)",
+   "default": 100,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "candleCount",
+   "type": "int",
+   "label": "Candle Count",
+   "default": 28,
+   "min": 4,
+   "max": 120
+  },
+  {
+   "id": "bodyWidth",
+   "type": "float",
+   "label": "Body Width (%)",
+   "default": 62,
+   "min": 5,
+   "max": 100
+  },
+  {
+   "id": "wickWidth",
+   "type": "float",
+   "label": "Wick Width (px)",
+   "default": 2,
+   "min": 0.5,
+   "max": 12
+  },
+  {
+   "id": "upColor",
+   "type": "color",
+   "label": "Up Color",
+   "default": "#16C784"
+  },
+  {
+   "id": "downColor",
+   "type": "color",
+   "label": "Down Color",
+   "default": "#EA3943"
+  },
+  {
+   "id": "bgColor",
+   "type": "color",
+   "label": "Background Color",
+   "default": "#0B1220"
+  },
+  {
+   "id": "bgOpacity",
+   "type": "float",
+   "label": "Background Opacity (%)",
+   "default": 88,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "gridAmount",
+   "type": "float",
+   "label": "Grid (%)",
+   "default": 35,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "gridColor",
+   "type": "color",
+   "label": "Grid Color",
+   "default": "#33507A"
+  },
+  {
+   "id": "trendAmount",
+   "type": "float",
+   "label": "Trend (%)",
+   "default": 35,
+   "min": -100,
+   "max": 100
+  },
+  {
+   "id": "volatility",
+   "type": "float",
+   "label": "Volatility (%)",
+   "default": 55,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "seed",
+   "type": "int",
+   "label": "Seed",
+   "default": 7,
+   "min": 0,
+   "max": 9999
+  },
+  {
+   "id": "scrollSpeed",
+   "type": "float",
+   "label": "Scroll Speed",
+   "default": 0.6,
+   "min": -5,
+   "max": 5
+  },
+  {
+   "id": "priceScale",
+   "type": "float",
+   "label": "Price Scale (%)",
+   "default": 100,
+   "min": 20,
+   "max": 300
+  },
+  {
+   "id": "chartTop",
+   "type": "float",
+   "label": "Chart Top (%)",
+   "default": 12,
+   "min": 0,
+   "max": 60
+  },
+  {
+   "id": "chartBottom",
+   "type": "float",
+   "label": "Chart Bottom (%)",
+   "default": 78,
+   "min": 40,
+   "max": 100
+  },
+  {
+   "id": "volumeAmount",
+   "type": "float",
+   "label": "Volume Bars (%)",
+   "default": 70,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "volumeColor",
+   "type": "color",
+   "label": "Volume Color",
+   "default": "#3CA9FF"
+  },
+  {
+   "id": "maAmount",
+   "type": "float",
+   "label": "Moving Average (%)",
+   "default": 80,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "maColor",
+   "type": "color",
+   "label": "Moving Average Color",
+   "default": "#FFC53D"
+  },
+  {
+   "id": "lastPriceAmt",
+   "type": "float",
+   "label": "Last Price Line (%)",
+   "default": 70,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "glowAmt",
+   "type": "float",
+   "label": "Candle Glow (%)",
+   "default": 25,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "sourceMix",
+   "type": "float",
+   "label": "Source Mix (%)",
+   "default": 15,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "extShow",
+   "type": "bool",
+   "label": "Show Extensions",
+   "default": false
+  },
+  {
+   "id": "detailAmount",
+   "type": "float",
+   "label": "Detail Amount (%)",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "detailRadius",
+   "type": "float",
+   "label": "Detail Radius (px)",
+   "default": 6,
+   "min": 0.5,
+   "max": 60,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "edgeAmount",
+   "type": "float",
+   "label": "Edge Overlay (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "edgeColor",
+   "type": "color",
+   "label": "Edge Color",
+   "default": "#FFFFFF",
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "edgeThreshold",
+   "type": "float",
+   "label": "Edge Threshold (%)",
+   "default": 35,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "animSpeed",
+   "type": "float",
+   "label": "Animation Speed (%)",
+   "default": 100,
+   "min": 0,
+   "max": 400,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "animPhase",
+   "type": "float",
+   "label": "Animation Phase (s)",
+   "default": 0,
+   "min": -10,
+   "max": 10,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "loopDuration",
+   "type": "float",
+   "label": "Loop Duration (s)",
+   "default": 0,
+   "min": 0,
+   "max": 60,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "viewMode",
+   "type": "enum",
+   "label": "View Mode",
+   "options": [
+    "Final",
+    "Effect Only",
+    "Alpha",
+    "Luma",
+    "Edges"
+   ],
+   "default": 0,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "protectAlpha",
+   "type": "bool",
+   "label": "Protect Source Alpha",
+   "default": false,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "quality",
+   "type": "enum",
+   "label": "Quality",
+   "options": [
+    "Draft",
+    "Normal",
+    "High",
+    "Ultra"
+   ],
+   "default": 2,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "outputGain",
+   "type": "float",
+   "label": "Output Gain (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "radialFalloff",
+   "type": "float",
+   "label": "Radial Falloff (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "falloffCenter",
+   "type": "point",
+   "label": "Falloff Center",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "falloffRadius",
+   "type": "float",
+   "label": "Falloff Radius (%)",
+   "default": 70,
+   "min": 0,
+   "max": 200,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "highlightProtect",
+   "type": "float",
+   "label": "Highlight Protect (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "shadowProtect",
+   "type": "float",
+   "label": "Shadow Protect (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "alphaGain",
+   "type": "float",
+   "label": "Alpha Gain (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "borderFade",
+   "type": "float",
+   "label": "Border Fade (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "saturationGuard",
+   "type": "float",
+   "label": "Saturation Guard (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "blackPoint",
+   "type": "float",
+   "label": "Black Point",
+   "default": 0,
+   "min": -50,
+   "max": 50,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "wheelShadowColor",
+   "type": "color",
+   "label": "Shadow Wheel Color",
+   "default": "#1A2A4A",
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "wheelShadowAmt",
+   "type": "float",
+   "label": "Shadow Wheel (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "wheelMidColor",
+   "type": "color",
+   "label": "Midtone Wheel Color",
+   "default": "#4A3A2A",
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "wheelMidAmt",
+   "type": "float",
+   "label": "Midtone Wheel (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "wheelHighColor",
+   "type": "color",
+   "label": "Highlight Wheel Color",
+   "default": "#FFF2D9",
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "wheelHighAmt",
+   "type": "float",
+   "label": "Highlight Wheel (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "chanRedGain",
+   "type": "float",
+   "label": "Red Channel (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "chanGreenGain",
+   "type": "float",
+   "label": "Green Channel (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "chanBlueGain",
+   "type": "float",
+   "label": "Blue Channel (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "chanAlphaGain",
+   "type": "float",
+   "label": "Alpha Channel (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "sharpAmt",
+   "type": "float",
+   "label": "Sharpen (%)",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "sharpRadius",
+   "type": "float",
+   "label": "Sharpen Radius (px)",
+   "default": 3,
+   "min": 0.5,
+   "max": 40,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "halationAmt",
+   "type": "float",
+   "label": "Halation (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "halationRadius",
+   "type": "float",
+   "label": "Halation Radius (px)",
+   "default": 24,
+   "min": 1,
+   "max": 120,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "halationColor",
+   "type": "color",
+   "label": "Halation Color",
+   "default": "#FF7A33",
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "chromaticAmt",
+   "type": "float",
+   "label": "Chromatic Aberration (px)",
+   "default": 0,
+   "min": 0,
+   "max": 40,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "chromaticAngle",
+   "type": "angle",
+   "label": "Chromatic Angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "posterizeSteps",
+   "type": "int",
+   "label": "Posterize Steps",
+   "default": 8,
+   "min": 2,
+   "max": 64,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "posterizeAmt",
+   "type": "float",
+   "label": "Posterize (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "duotoneShadow",
+   "type": "color",
+   "label": "Duotone Shadow",
+   "default": "#101828",
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "duotoneHigh",
+   "type": "color",
+   "label": "Duotone Highlight",
+   "default": "#FFE8C2",
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "duotoneAmt",
+   "type": "float",
+   "label": "Duotone (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "invertAmt",
+   "type": "float",
+   "label": "Invert (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "pixelateSize",
+   "type": "float",
+   "label": "Pixelate Size (px)",
+   "default": 8,
+   "min": 1,
+   "max": 80,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "pixelateAmt",
+   "type": "float",
+   "label": "Pixelate (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "gradeBrightness",
+   "type": "float",
+   "label": "Brightness (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "gradeContrast",
+   "type": "float",
+   "label": "Contrast (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "gradeSaturation",
+   "type": "float",
+   "label": "Saturation (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "gradeHue",
+   "type": "angle",
+   "label": "Hue Shift",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "gradeGamma",
+   "type": "float",
+   "label": "Gamma",
+   "default": 1,
+   "min": 0.2,
+   "max": 3,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "gradeTemperature",
+   "type": "float",
+   "label": "Temperature",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "gradeTint",
+   "type": "float",
+   "label": "Tint",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "bloomAmount",
+   "type": "float",
+   "label": "Bloom (%)",
+   "default": 0,
+   "min": 0,
+   "max": 200,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "bloomRadius",
+   "type": "float",
+   "label": "Bloom Radius (px)",
+   "default": 32,
+   "min": 1,
+   "max": 160,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "bloomThreshold",
+   "type": "float",
+   "label": "Bloom Threshold (%)",
+   "default": 65,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "grainAmount",
+   "type": "float",
+   "label": "Grain (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "grainSize",
+   "type": "float",
+   "label": "Grain Size (px)",
+   "default": 1.5,
+   "min": 0.25,
+   "max": 8,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "grainAnimated",
+   "type": "bool",
+   "label": "Animated Grain",
+   "default": true,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "vignetteAmount",
+   "type": "float",
+   "label": "Vignette (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "vignetteRadius",
+   "type": "float",
+   "label": "Vignette Radius (%)",
+   "default": 65,
+   "min": 0,
+   "max": 200,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "vignetteSoftness",
+   "type": "float",
+   "label": "Vignette Softness (%)",
+   "default": 45,
+   "min": 1,
+   "max": 200,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "pulseAmount",
+   "type": "float",
+   "label": "Pulse (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "pulseSpeed",
+   "type": "float",
+   "label": "Pulse Speed (Hz)",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "masterBlendMode",
+   "type": "enum",
+   "label": "Blend With Original",
+   "options": [
+    "Normal",
+    "Add",
+    "Multiply",
+    "Screen",
+    "Overlay",
+    "Soft Light",
+    "Difference"
+   ],
+   "default": 0,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "masterMix",
+   "type": "float",
+   "label": "Master Mix (%)",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  }
+ ],
+ "presets": [
+  {
+   "id": "default",
+   "name": "Default",
+   "set": {
+    "chartAmount": 100,
+    "candleCount": 28,
+    "bodyWidth": 62,
+    "wickWidth": 2,
+    "upColor": "#16C784",
+    "downColor": "#EA3943",
+    "bgColor": "#0B1220",
+    "bgOpacity": 88,
+    "gridAmount": 35,
+    "gridColor": "#33507A",
+    "trendAmount": 35,
+    "volatility": 55,
+    "seed": 7,
+    "scrollSpeed": 0.6,
+    "priceScale": 100,
+    "chartTop": 12,
+    "chartBottom": 78,
+    "volumeAmount": 70,
+    "volumeColor": "#3CA9FF",
+    "maAmount": 80,
+    "maColor": "#FFC53D",
+    "lastPriceAmt": 70,
+    "glowAmt": 25,
+    "sourceMix": 15,
+    "extShow": false,
+    "detailAmount": 0,
+    "detailRadius": 6,
+    "edgeAmount": 0,
+    "edgeColor": "#FFFFFF",
+    "edgeThreshold": 35,
+    "animSpeed": 100,
+    "animPhase": 0,
+    "loopDuration": 0,
+    "viewMode": 0,
+    "protectAlpha": false,
+    "quality": 2,
+    "outputGain": 100,
+    "radialFalloff": 0,
+    "falloffCenter": [
+     0.5,
+     0.5
+    ],
+    "falloffRadius": 70,
+    "highlightProtect": 0,
+    "shadowProtect": 0,
+    "alphaGain": 100,
+    "borderFade": 0,
+    "saturationGuard": 0,
+    "blackPoint": 0,
+    "wheelShadowColor": "#1A2A4A",
+    "wheelShadowAmt": 0,
+    "wheelMidColor": "#4A3A2A",
+    "wheelMidAmt": 0,
+    "wheelHighColor": "#FFF2D9",
+    "wheelHighAmt": 0,
+    "chanRedGain": 100,
+    "chanGreenGain": 100,
+    "chanBlueGain": 100,
+    "chanAlphaGain": 100,
+    "sharpAmt": 0,
+    "sharpRadius": 3,
+    "halationAmt": 0,
+    "halationRadius": 24,
+    "halationColor": "#FF7A33",
+    "chromaticAmt": 0,
+    "chromaticAngle": 0,
+    "posterizeSteps": 8,
+    "posterizeAmt": 0,
+    "duotoneShadow": "#101828",
+    "duotoneHigh": "#FFE8C2",
+    "duotoneAmt": 0,
+    "invertAmt": 0,
+    "pixelateSize": 8,
+    "pixelateAmt": 0,
+    "gradeBrightness": 100,
+    "gradeContrast": 100,
+    "gradeSaturation": 100,
+    "gradeHue": 0,
+    "gradeGamma": 1,
+    "gradeTemperature": 0,
+    "gradeTint": 0,
+    "bloomAmount": 0,
+    "bloomRadius": 32,
+    "bloomThreshold": 65,
+    "grainAmount": 0,
+    "grainSize": 1.5,
+    "grainAnimated": true,
+    "vignetteAmount": 0,
+    "vignetteRadius": 65,
+    "vignetteSoftness": 45,
+    "pulseAmount": 0,
+    "pulseSpeed": 1,
+    "masterBlendMode": 0,
+    "masterMix": 100
+   }
+  },
+  {
+   "id": "bull-run",
+   "name": "Bull Run",
+   "set": {
+    "chartAmount": 66.56,
+    "candleCount": 32,
+    "bodyWidth": 54.476,
+    "wickWidth": 3.7966,
+    "upColor": "#FF3CA6",
+    "downColor": "#8DFF57",
+    "bgColor": "#FFFFFF",
+    "bgOpacity": 64.68,
+    "gridAmount": 37.64,
+    "gridColor": "#00E5FF",
+    "trendAmount": 33.32,
+    "volatility": 63.92,
+    "seed": 772,
+    "scrollSpeed": -0.396,
+    "priceScale": 116.16,
+    "chartTop": 20.376,
+    "volumeAmount": 73.48,
+    "maAmount": 61.0,
+    "lastPriceAmt": 64.52,
+    "sourceMix": 41.04,
+    "detailAmount": -25.76,
+    "edgeAmount": 23.08,
+    "edgeThreshold": 53.6,
+    "animPhase": -1.176,
+    "viewMode": 4,
+    "quality": 0,
+    "radialFalloff": 14.68,
+    "falloffRadius": 90.4,
+    "shadowProtect": 33.72,
+    "borderFade": 15.24,
+    "blackPoint": 4.76,
+    "wheelShadowAmt": 6.28,
+    "wheelMidAmt": 15.8,
+    "wheelHighAmt": 25.32,
+    "chanGreenGain": 80.52,
+    "chanAlphaGain": 109.08,
+    "sharpRadius": 12.2226,
+    "halationRadius": 23.606,
+    "chromaticAmt": 6.768,
+    "posterizeSteps": 22,
+    "duotoneShadow": "#2EC4B6",
+    "duotoneAmt": 17.48,
+    "pixelateSize": 26.53,
+    "gradeBrightness": 85.56,
+    "gradeSaturation": 114.12,
+    "gradeGamma": 1.4517,
+    "gradeTint": -21.84,
+    "bloomRadius": 49.174,
+    "grainAmount": 28.12,
+    "grainAnimated": true,
+    "vignetteRadius": 77.32,
+    "pulseAmount": 28.68,
+    "masterBlendMode": 6
+   }
+  },
+  {
+   "id": "bear-market",
+   "name": "Bear Market",
+   "set": {
+    "chartAmount": 74.035,
+    "candleCount": 45,
+    "bodyWidth": 64.6077,
+    "wickWidth": 5.3615,
+    "upColor": "#8DFF57",
+    "downColor": "#FFFFFF",
+    "bgColor": "#101828",
+    "bgOpacity": 73.42,
+    "gridAmount": 49.625,
+    "gridColor": "#C0FF33",
+    "trendAmount": -6.58,
+    "volatility": 45.19,
+    "seed": 2033,
+    "scrollSpeed": 0.645,
+    "priceScale": 150.814,
+    "chartBottom": 67.029,
+    "volumeColor": "#FFFFFF",
+    "maColor": "#FF8A00",
+    "glowAmt": 24.595,
+    "detailRadius": 22.7227,
+    "edgeColor": "#3CA9FF",
+    "animSpeed": 143.74,
+    "loopDuration": 19.737,
+    "protectAlpha": true,
+    "outputGain": 123.445,
+    "falloffCenter": [
+     0.514,
+     0.486
+    ],
+    "highlightProtect": 12.735,
+    "alphaGain": 125.335,
+    "saturationGuard": 34.155,
+    "wheelShadowColor": "#FF8A00",
+    "wheelMidColor": "#C0FF33",
+    "wheelHighColor": "#FF5A3C",
+    "chanRedGain": 96.985,
+    "chanBlueGain": 129.115,
+    "sharpAmt": 51.66,
+    "halationAmt": 14.625,
+    "halationColor": "#00E5FF",
+    "chromaticAngle": -40,
+    "posterizeAmt": 15.255,
+    "duotoneHigh": "#7C5CFF",
+    "invertAmt": 36.675,
+    "pixelateAmt": 15.885,
+    "gradeContrast": 134.785,
+    "gradeHue": -4,
+    "gradeTemperature": -11.97,
+    "bloomAmount": 54.45,
+    "bloomThreshold": 73.685,
+    "grainSize": 2.2662,
+    "vignetteAmount": 27.855,
+    "vignetteSoftness": 39.2593,
+    "pulseSpeed": 2.3275,
+    "masterMix": 83.485
+   }
+  },
+  {
+   "id": "crypto-night",
+   "name": "Crypto Night",
+   "set": {
+    "chartAmount": 84.1,
+    "candleCount": 62,
+    "bodyWidth": 43.95,
+    "wickWidth": 3.1992,
+    "upColor": "#FFFFFF",
+    "downColor": "#101828",
+    "bgColor": "#FF8A00",
+    "bgOpacity": 84.75,
+    "gridAmount": 29.2,
+    "gridColor": "#FF3355",
+    "trendAmount": 14.7,
+    "volatility": 57.05,
+    "seed": 3553,
+    "scrollSpeed": 1.945,
+    "priceScale": 94.72,
+    "chartTop": 17.01,
+    "volumeAmount": 65.25,
+    "maAmount": 82.15,
+    "lastPriceAmt": 54.05,
+    "sourceMix": 38.45,
+    "detailAmount": -68.6,
+    "edgeAmount": 19.75,
+    "edgeThreshold": 49.15,
+    "animPhase": -3.29,
+    "viewMode": 1,
+    "quality": 2,
+    "radialFalloff": 9.25,
+    "falloffRadius": 77.3,
+    "shadowProtect": 33.05,
+    "borderFade": 9.95,
+    "blackPoint": -3.15,
+    "wheelShadowAmt": 33.75,
+    "wheelMidAmt": 10.65,
+    "wheelHighAmt": 22.55,
+    "chanGreenGain": 153.35,
+    "chanAlphaGain": 84.05,
+    "sharpRadius": 10.9337,
+    "halationRadius": 54.3285,
+    "chromaticAmt": 4.82,
+    "posterizeSteps": 20,
+    "duotoneShadow": "#7C5CFF",
+    "duotoneAmt": 12.75,
+    "pixelateSize": 23.9735,
+    "gradeBrightness": 159.65,
+    "gradeSaturation": 90.35,
+    "gradeGamma": 1.3098,
+    "gradeTint": 24.5,
+    "bloomRadius": 38.9985,
+    "grainAmount": 26.05,
+    "grainAnimated": false,
+    "vignetteRadius": 62.2,
+    "pulseAmount": 26.75,
+    "masterBlendMode": 1
+   }
+  },
+  {
+   "id": "forex-calm",
+   "name": "Forex Calm",
+   "set": {
+    "chartAmount": 58.255,
+    "candleCount": 38,
+    "bodyWidth": 55.6777,
+    "wickWidth": 4.9573,
+    "upColor": "#101828",
+    "downColor": "#FF8A00",
+    "bgColor": "#00E5FF",
+    "bgOpacity": 60.17,
+    "gridAmount": 42.865,
+    "gridColor": "#FF5A3C",
+    "trendAmount": 41.16,
+    "volatility": 33.0,
+    "seed": 1483,
+    "scrollSpeed": -0.346,
+    "priceScale": 134.078,
+    "chartBottom": 81.685,
+    "volumeColor": "#FF8A00",
+    "maColor": "#C0FF33",
+    "glowAmt": 52.995,
+    "detailRadius": 20.4829,
+    "edgeColor": "#8DFF57",
+    "animSpeed": 113.42,
+    "loopDuration": 18.117,
+    "protectAlpha": false,
+    "outputGain": 98.625,
+    "falloffCenter": [
+     0.22,
+     0.36
+    ],
+    "highlightProtect": 44.055,
+    "alphaGain": 100.935,
+    "saturationGuard": 31.735,
+    "wheelShadowColor": "#C0FF33",
+    "wheelMidColor": "#FF5A3C",
+    "wheelHighColor": "#FFC53D",
+    "chanRedGain": 181.785,
+    "chanBlueGain": 105.555,
+    "sharpAmt": 23.1,
+    "halationAmt": 46.365,
+    "halationColor": "#FF3355",
+    "chromaticAngle": 54,
+    "posterizeAmt": 8.635,
+    "duotoneHigh": "#FF3CA6",
+    "invertAmt": 34.815,
+    "pixelateAmt": 9.405,
+    "gradeContrast": 112.485,
+    "gradeHue": 90,
+    "gradeTemperature": -34.65,
+    "bloomAmount": 46.53,
+    "bloomThreshold": 65.605,
+    "grainSize": 1.6607,
+    "vignetteAmount": 24.035,
+    "vignetteSoftness": 94.6788,
+    "pulseSpeed": 1.6215,
+    "masterMix": 69.805
+   }
+  },
+  {
+   "id": "ipo-pop",
+   "name": "IPO Pop",
+   "set": {
+    "chartAmount": 82.5,
+    "candleCount": 45,
+    "bodyWidth": 66.5885,
+    "wickWidth": 2.1069,
+    "upColor": "#FF8A00",
+    "downColor": "#00E5FF",
+    "bgColor": "#C0FF33",
+    "bgOpacity": 79.355,
+    "gridAmount": 49.07,
+    "gridColor": "#2EC4B6",
+    "trendAmount": 8.05,
+    "volatility": 50.065,
+    "seed": 1852,
+    "scrollSpeed": 0.9045,
+    "priceScale": 147.068,
+    "chartTop": 11.685,
+    "volumeAmount": 60.305,
+    "maAmount": 75.135,
+    "lastPriceAmt": 52.465,
+    "sourceMix": 25.045,
+    "detailAmount": 24.5,
+    "edgeAmount": 7.455,
+    "edgeThreshold": 38.535,
+    "animPhase": 1.323,
+    "viewMode": 3,
+    "quality": 0,
+    "radialFalloff": 24.605,
+    "falloffRadius": 62.37,
+    "shadowProtect": 16.765,
+    "borderFade": 25.095,
+    "blackPoint": -8.575,
+    "wheelShadowAmt": 17.255,
+    "wheelMidAmt": 25.585,
+    "wheelHighAmt": 9.415,
+    "chanGreenGain": 118.235,
+    "chanAlphaGain": 143.225,
+    "sharpRadius": 6.0375,
+    "halationRadius": 37.6497,
+    "chromaticAmt": 10.626,
+    "posterizeSteps": 12,
+    "duotoneShadow": "#FF3CA6",
+    "duotoneAmt": 27.055,
+    "pixelateSize": 14.1491,
+    "gradeBrightness": 122.645,
+    "gradeSaturation": 147.635,
+    "gradeGamma": 1.0385,
+    "gradeTint": 4.41,
+    "bloomRadius": 65.7257,
+    "grainAmount": 11.865,
+    "grainAnimated": false,
+    "vignetteRadius": 99.3,
+    "pulseAmount": 12.355,
+    "masterBlendMode": 3
+   }
+  },
+  {
+   "id": "crash-day",
+   "name": "Crash Day",
+   "set": {
+    "chartAmount": 90.36,
+    "candleCount": 27,
+    "bodyWidth": 50.486,
+    "wickWidth": 3.3136,
+    "upColor": "#00E5FF",
+    "downColor": "#C0FF33",
+    "bgColor": "#FF3355",
+    "bgOpacity": 60.48,
+    "gridAmount": 33.44,
+    "gridColor": "#FFC53D",
+    "trendAmount": 24.92,
+    "volatility": 59.72,
+    "seed": 3152,
+    "scrollSpeed": -0.816,
+    "priceScale": 104.4,
+    "chartBottom": 76.312,
+    "volumeColor": "#C0FF33",
+    "maColor": "#FF5A3C",
+    "glowAmt": 38.08,
+    "detailRadius": 12.2014,
+    "edgeColor": "#101828",
+    "animSpeed": 192.64,
+    "loopDuration": 8.808,
+    "protectAlpha": false,
+    "outputGain": 161.16,
+    "falloffCenter": [
+     0.626,
+     0.234
+    ],
+    "highlightProtect": 24.76,
+    "alphaGain": 78.84,
+    "saturationGuard": 15.8,
+    "wheelShadowColor": "#FF5A3C",
+    "wheelMidColor": "#FFC53D",
+    "wheelHighColor": "#3CA9FF",
+    "chanRedGain": 137.64,
+    "chanBlueGain": 82.2,
+    "sharpAmt": -12.32,
+    "halationAmt": 26.44,
+    "halationColor": "#2EC4B6",
+    "chromaticAngle": -92,
+    "posterizeAmt": 27.0,
+    "duotoneHigh": "#FFFFFF",
+    "invertAmt": 18.04,
+    "pixelateAmt": 27.56,
+    "gradeContrast": 87.24,
+    "gradeHue": -56,
+    "gradeTemperature": 16.24,
+    "bloomAmount": 19.28,
+    "bloomThreshold": 58.16,
+    "grainSize": 3.2227,
+    "vignetteAmount": 10.2,
+    "vignetteSoftness": 66.6428,
+    "pulseSpeed": 3.524,
+    "masterMix": 70.76
+   }
+  },
+  {
+   "id": "sideways-chop",
+   "name": "Sideways Chop",
+   "set": {
+    "chartAmount": 69.31,
+    "candleCount": 40,
+    "bodyWidth": 60.119,
+    "wickWidth": 4.8181,
+    "upColor": "#C0FF33",
+    "downColor": "#FF3355",
+    "bgColor": "#FF5A3C",
+    "bgOpacity": 68.695,
+    "gridAmount": 44.9,
+    "gridColor": "#7C5CFF",
+    "trendAmount": 46.97,
+    "volatility": 40.465,
+    "seed": 1561,
+    "scrollSpeed": 0.1725,
+    "priceScale": 137.584,
+    "chartTop": 25.581,
+    "volumeAmount": 49.345,
+    "maAmount": 65.555,
+    "lastPriceAmt": 70.765,
+    "sourceMix": 19.725,
+    "detailAmount": -1.26,
+    "edgeAmount": 32.895,
+    "edgeThreshold": 31.355,
+    "animPhase": 0.063,
+    "viewMode": 0,
+    "quality": 2,
+    "radialFalloff": 23.445,
+    "falloffRadius": 106.81,
+    "shadowProtect": 13.365,
+    "borderFade": 24.075,
+    "blackPoint": 12.285,
+    "wheelShadowAmt": 13.995,
+    "wheelMidAmt": 24.705,
+    "wheelHighAmt": 35.415,
+    "chanGreenGain": 98.875,
+    "chanAlphaGain": 131.005,
+    "sharpRadius": 16.1128,
+    "halationRadius": 31.8034,
+    "chromaticAmt": 10.386,
+    "posterizeSteps": 28,
+    "duotoneShadow": "#FFFFFF",
+    "duotoneAmt": 26.595,
+    "pixelateSize": 34.3209,
+    "gradeBrightness": 104.545,
+    "gradeSaturation": 136.675,
+    "gradeGamma": 1.7022,
+    "gradeTint": -10.71,
+    "bloomRadius": 62.3394,
+    "grainAmount": 7.065,
+    "grainAnimated": true,
+    "vignetteRadius": 92.72,
+    "pulseAmount": 7.695,
+    "masterBlendMode": 5
+   }
+  },
+  {
+   "id": "volume-surge",
+   "name": "Volume Surge",
+   "set": {
+    "chartAmount": 78.85,
+    "candleCount": 56,
+    "bodyWidth": 72.2125,
+    "wickWidth": 2.5955,
+    "upColor": "#FF3355",
+    "downColor": "#FF5A3C",
+    "bgColor": "#2EC4B6",
+    "bgOpacity": 79.5,
+    "gridAmount": 58.95,
+    "gridColor": "#3CA9FF",
+    "trendAmount": 4.2,
+    "volatility": 51.8,
+    "seed": 3028,
+    "scrollSpeed": 1.42,
+    "priceScale": 178.02,
+    "chartBottom": 70.43,
+    "volumeColor": "#FF5A3C",
+    "maColor": "#FFC53D",
+    "glowAmt": 32.25,
+    "detailRadius": 8.3372,
+    "edgeColor": "#00E5FF",
+    "animSpeed": 179.4,
+    "loopDuration": 5.55,
+    "protectAlpha": true,
+    "outputGain": 149.15,
+    "falloffCenter": [
+     0.332,
+     0.808
+    ],
+    "highlightProtect": 21.85,
+    "alphaGain": 151.25,
+    "saturationGuard": 10.65,
+    "wheelShadowColor": "#FFC53D",
+    "wheelMidColor": "#3CA9FF",
+    "wheelHighColor": "#8DFF57",
+    "chanRedGain": 119.75,
+    "chanBlueGain": 155.45,
+    "sharpAmt": -51.8,
+    "halationAmt": 23.95,
+    "halationColor": "#7C5CFF",
+    "chromaticAngle": 2,
+    "posterizeAmt": 24.65,
+    "duotoneHigh": "#FF8A00",
+    "invertAmt": 13.45,
+    "pixelateAmt": 25.35,
+    "gradeContrast": 161.75,
+    "gradeHue": 38,
+    "gradeTemperature": 2.1,
+    "bloomAmount": 75.9,
+    "bloomThreshold": 47.35,
+    "grainSize": 2.9481,
+    "vignetteAmount": 38.65,
+    "vignetteSoftness": 53.9445,
+    "pulseSpeed": 3.245,
+    "masterMix": 89.35
+   }
+  },
+  {
+   "id": "golden-cross",
+   "name": "Golden Cross",
+   "set": {
+    "chartAmount": 90.98,
+    "candleCount": 31,
+    "bodyWidth": 50.1915,
+    "wickWidth": 4.2932,
+    "upColor": "#FF5A3C",
+    "downColor": "#2EC4B6",
+    "bgColor": "#FFC53D",
+    "bgOpacity": 54.395,
+    "gridAmount": 37.09,
+    "gridColor": "#FF3CA6",
+    "trendAmount": 29.61,
+    "volatility": 65.725,
+    "seed": 905,
+    "scrollSpeed": -0.9235,
+    "priceScale": 117.908,
+    "chartTop": 22.593,
+    "volumeAmount": 73.245,
+    "maAmount": 52.335,
+    "lastPriceAmt": 60.925,
+    "sourceMix": 49.265,
+    "detailAmount": -41.58,
+    "edgeAmount": 30.195,
+    "edgeThreshold": 59.035,
+    "animPhase": -1.925,
+    "viewMode": 2,
+    "quality": 0,
+    "radialFalloff": 18.645,
+    "falloffRadius": 94.97,
+    "shadowProtect": 44.825,
+    "borderFade": 19.415,
+    "blackPoint": 5.005,
+    "wheelShadowAmt": 45.595,
+    "wheelMidAmt": 20.185,
+    "wheelHighAmt": 33.275,
+    "chanGreenGain": 184.095,
+    "chanAlphaGain": 107.865,
+    "sharpRadius": 15.0728,
+    "halationRadius": 21.6257,
+    "chromaticAmt": 8.69,
+    "posterizeSteps": 26,
+    "duotoneShadow": "#FF8A00",
+    "duotoneAmt": 22.495,
+    "pixelateSize": 32.2621,
+    "gradeBrightness": 75.525,
+    "gradeSaturation": 114.795,
+    "gradeGamma": 1.5779,
+    "gradeTint": -33.11,
+    "bloomRadius": 53.1656,
+    "grainAmount": 37.125,
+    "grainAnimated": false,
+    "vignetteRadius": 78.86,
+    "pulseAmount": 37.895,
+    "masterBlendMode": 0
+   }
+  },
+  {
+   "id": "terminal-green",
+   "name": "Terminal Green",
+   "set": {
+    "chartAmount": 78.825,
+    "candleCount": 40,
+    "bodyWidth": 63.0972,
+    "wickWidth": 4.5018,
+    "upColor": "#2EC4B6",
+    "downColor": "#FFC53D",
+    "bgColor": "#7C5CFF",
+    "bgOpacity": 75.68,
+    "gridAmount": 45.395,
+    "gridColor": "#8DFF57",
+    "trendAmount": 0.7,
+    "volatility": 46.39,
+    "seed": 1485,
+    "scrollSpeed": 0.537,
+    "priceScale": 136.778,
+    "chartBottom": 68.879,
+    "volumeColor": "#FFC53D",
+    "maColor": "#3CA9FF",
+    "glowAmt": 23.705,
+    "detailRadius": 18.4234,
+    "edgeColor": "#FF3355",
+    "animSpeed": 130.1,
+    "loopDuration": 14.763,
+    "protectAlpha": false,
+    "outputGain": 115.295,
+    "falloffCenter": [
+     0.738,
+     0.682
+    ],
+    "highlightProtect": 8.925,
+    "alphaGain": 116.765,
+    "saturationGuard": 25.585,
+    "wheelShadowColor": "#3CA9FF",
+    "wheelMidColor": "#8DFF57",
+    "wheelHighColor": "#101828",
+    "chanRedGain": 94.715,
+    "chanBlueGain": 119.705,
+    "sharpAmt": 36.26,
+    "halationAmt": 10.395,
+    "halationColor": "#FF3CA6",
+    "chromaticAngle": 96,
+    "posterizeAmt": 10.885,
+    "duotoneHigh": "#C0FF33",
+    "invertAmt": 27.545,
+    "pixelateAmt": 11.375,
+    "gradeContrast": 124.115,
+    "gradeHue": -108,
+    "gradeTemperature": -11.27,
+    "bloomAmount": 40.39,
+    "bloomThreshold": 70.775,
+    "grainSize": 2.02,
+    "vignetteAmount": 20.685,
+    "vignetteSoftness": 87.3398,
+    "pulseSpeed": 1.9345,
+    "masterMix": 86.175
+   }
+  },
+  {
+   "id": "paper-chart",
+   "name": "Paper Chart",
+   "set": {
+    "chartAmount": 86.16,
+    "candleCount": 54,
+    "bodyWidth": 46.496,
+    "wickWidth": 2.8306,
+    "upColor": "#FFC53D",
+    "downColor": "#7C5CFF",
+    "bgColor": "#3CA9FF",
+    "bgOpacity": 84.28,
+    "gridAmount": 29.24,
+    "gridColor": "#FFFFFF",
+    "trendAmount": 16.52,
+    "volatility": 55.52,
+    "seed": 2732,
+    "scrollSpeed": 1.564,
+    "priceScale": 92.64,
+    "chartTop": 15.336,
+    "volumeAmount": 65.08,
+    "maAmount": 80.6,
+    "lastPriceAmt": 56.12,
+    "sourceMix": 32.64,
+    "detailAmount": 52.64,
+    "edgeAmount": 14.68,
+    "edgeThreshold": 45.2,
+    "animPhase": 2.744,
+    "viewMode": 4,
+    "quality": 2,
+    "radialFalloff": 6.28,
+    "falloffRadius": 73.6,
+    "shadowProtect": 25.32,
+    "borderFade": 6.84,
+    "blackPoint": -3.64,
+    "wheelShadowAmt": 25.88,
+    "wheelMidAmt": 7.4,
+    "wheelHighAmt": 16.92,
+    "chanGreenGain": 139.32,
+    "chanAlphaGain": 83.88,
+    "sharpRadius": 8.9046,
+    "halationRadius": 46.93,
+    "chromaticAmt": 3.408,
+    "posterizeSteps": 17,
+    "duotoneShadow": "#C0FF33",
+    "duotoneAmt": 9.08,
+    "pixelateSize": 19.894,
+    "gradeBrightness": 144.36,
+    "gradeSaturation": 88.92,
+    "gradeGamma": 1.2165,
+    "gradeTint": 17.36,
+    "bloomRadius": 35.818,
+    "grainAmount": 19.72,
+    "grainAnimated": false,
+    "vignetteRadius": 60.52,
+    "pulseAmount": 20.28,
+    "masterBlendMode": 2
+   }
+  },
+  {
+   "id": "neon-exchange",
+   "name": "Neon Exchange",
+   "set": {
+    "chartAmount": 64.585,
+    "candleCount": 35,
+    "bodyWidth": 55.6303,
+    "wickWidth": 4.2747,
+    "upColor": "#7C5CFF",
+    "downColor": "#3CA9FF",
+    "bgColor": "#FF3CA6",
+    "bgOpacity": 63.97,
+    "gridAmount": 40.175,
+    "gridColor": "#101828",
+    "trendAmount": 37.52,
+    "volatility": 67.24,
+    "seed": 1088,
+    "scrollSpeed": -0.3,
+    "priceScale": 124.354,
+    "chartBottom": 80.259,
+    "volumeColor": "#3CA9FF",
+    "maColor": "#8DFF57",
+    "glowAmt": 46.645,
+    "detailRadius": 17.0999,
+    "edgeColor": "#2EC4B6",
+    "animSpeed": 105.94,
+    "loopDuration": 14.067,
+    "protectAlpha": false,
+    "outputGain": 95.095,
+    "falloffCenter": [
+     0.444,
+     0.556
+    ],
+    "highlightProtect": 34.785,
+    "alphaGain": 96.985,
+    "saturationGuard": 24.705,
+    "wheelShadowColor": "#8DFF57",
+    "wheelMidColor": "#101828",
+    "wheelHighColor": "#00E5FF",
+    "chanRedGain": 163.135,
+    "chanBlueGain": 100.765,
+    "sharpAmt": 13.86,
+    "halationAmt": 36.675,
+    "halationColor": "#FFFFFF",
+    "chromaticAngle": -50,
+    "posterizeAmt": 37.305,
+    "duotoneHigh": "#FF5A3C",
+    "invertAmt": 27.225,
+    "pixelateAmt": 37.935,
+    "gradeContrast": 106.435,
+    "gradeHue": -14,
+    "gradeTemperature": -30.87,
+    "bloomAmount": 35.55,
+    "bloomThreshold": 64.235,
+    "grainSize": 1.5339,
+    "vignetteAmount": 18.405,
+    "vignetteSoftness": 83.1388,
+    "pulseSpeed": 1.3825,
+    "masterMix": 74.035
+   }
+  },
+  {
+   "id": "minimal-ticker",
+   "name": "Minimal Ticker",
+   "set": {
+    "chartAmount": 73.6,
+    "candleCount": 50,
+    "bodyWidth": 67.225,
+    "wickWidth": 6.0168,
+    "upColor": "#3CA9FF",
+    "downColor": "#FF3CA6",
+    "bgColor": "#8DFF57",
+    "bgOpacity": 74.25,
+    "gridAmount": 53.7,
+    "gridColor": "#FF8A00",
+    "trendAmount": -6.3,
+    "volatility": 46.55,
+    "seed": 2503,
+    "scrollSpeed": 0.895,
+    "priceScale": 163.32,
+    "chartTop": 10.71,
+    "volumeAmount": 54.75,
+    "maAmount": 71.65,
+    "lastPriceAmt": 43.55,
+    "sourceMix": 27.95,
+    "detailAmount": 29.4,
+    "edgeAmount": 9.25,
+    "edgeThreshold": 38.65,
+    "animPhase": 1.61,
+    "viewMode": 1,
+    "quality": 0,
+    "radialFalloff": 33.75,
+    "falloffRadius": 56.3,
+    "shadowProtect": 22.55,
+    "borderFade": 34.45,
+    "blackPoint": -13.65,
+    "wheelShadowAmt": 23.25,
+    "wheelMidAmt": 35.15,
+    "wheelHighAmt": 12.05,
+    "chanGreenGain": 121.85,
+    "chanAlphaGain": 157.55,
+    "sharpRadius": 6.7862,
+    "halationRadius": 41.8335,
+    "chromaticAmt": 14.62,
+    "posterizeSteps": 13,
+    "duotoneShadow": "#FF5A3C",
+    "duotoneAmt": 37.25,
+    "pixelateSize": 15.6785,
+    "gradeBrightness": 128.15,
+    "gradeSaturation": 163.85,
+    "gradeGamma": 1.0158,
+    "gradeTint": 3.5,
+    "bloomRadius": 77.9535,
+    "grainAmount": 15.55,
+    "grainAnimated": true,
+    "vignetteRadius": 111.2,
+    "pulseAmount": 16.25,
+    "masterBlendMode": 4
+   }
+  }
+ ],
+ "passes": [
+  {
+   "shader": "pass1.frag"
+  }
+ ],
+ "margin": 128
+}

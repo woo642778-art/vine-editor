@@ -1,0 +1,642 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.boris-fx.mocha-pro",
+ "version": "3.3.0",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Mocha Pro",
+  "pt-BR": "Mocha Pro"
+ },
+ "description": {
+  "en": "One-click Auto Track planar workspace: shape, corner-pin nulls and dense eased planar keyframes are created automatically; a real SAD block-matcher (coarse-to-fine, sub-pixel, inlier confidence) runs if the host exposes frame pixels, otherwise the honest dense-key approximation is used and labelled as such. AUREA has no planar/PowerMesh/AI tracker. Independent implementation for AUREA; not affiliated with Boris FX.",
+  "pt-BR": "One-click Auto Track planar workspace: shape, corner-pin nulls and dense eased planar keyframes are created automatically; a real SAD block-matcher (coarse-to-fine, sub-pixel, inlier confidence) runs if the host exposes frame pixels, otherwise the honest dense-key approximation is used and labelled as such. AUREA has no planar/PowerMesh/AI tracker. Independent implementation for AUREA; not affiliated with Boris FX."
+ },
+ "category": "Boris FX",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Mocha Pro",
+    "icon": "eye",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "moNote",
+      "type": "label",
+      "text": "Auto Track is the default: one click builds the shape, corner nulls and planar approximation. Manual tools below refine it - AUREA has no real planar/AI tracker."
+     },
+     {
+      "id": "moAutoBtn",
+      "type": "button",
+      "label": "Auto Track (one click)",
+      "onClick": "moAutoTrack",
+      "style": "primary"
+     },
+     {
+      "id": "moAutoShape",
+      "type": "toggle",
+      "label": "Auto: shape + corner nulls",
+      "default": true
+     },
+     {
+      "id": "moAutoPlanar",
+      "type": "toggle",
+      "label": "Auto: planar drift/scale/rotation",
+      "default": true
+     },
+     {
+      "id": "moAutoInsert",
+      "type": "toggle",
+      "label": "Auto: insert placeholder",
+      "default": true
+     },
+     {
+      "id": "moName",
+      "type": "text",
+      "label": "Shape name",
+      "default": "Mocha Shape",
+      "placeholder": "",
+      "multiline": false,
+      "maxLength": 2000
+     },
+     {
+      "id": "moModule",
+      "type": "choice",
+      "label": "Module",
+      "options": [
+       "Track",
+       "AdjustTrack",
+       "Insert",
+       "Remove",
+       "MegaPlates",
+       "Stabilize",
+       "Lens",
+       "PowerMesh",
+       "Roto / Masking"
+      ],
+      "default": 0
+     },
+     {
+      "id": "moShapeBtn",
+      "type": "button",
+      "label": "Create Track Shape",
+      "onClick": "moCreateShape",
+      "style": "secondary"
+     },
+     {
+      "id": "moModuleBtn",
+      "type": "button",
+      "label": "Open Module",
+      "onClick": "moOpenModule",
+      "style": "secondary"
+     },
+     {
+      "id": "moStatus",
+      "type": "label",
+      "text": "Press Auto Track to build the track automatically."
+     },
+     {
+      "id": "moTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "moTabShape",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "moShape",
+          "type": "choice",
+          "label": "Spline Type",
+          "options": [
+           "X-Spline",
+           "Ellipse",
+           "Star",
+           "Hexagon",
+           "Triangle",
+           "Ring"
+          ],
+          "default": 0
+         },
+         {
+          "id": "moWidth",
+          "type": "slider",
+          "label": "Shape Width",
+          "default": 40,
+          "min": 2,
+          "max": 200,
+          "unit": "%",
+          "step": 1
+         },
+         {
+          "id": "moHeight",
+          "type": "slider",
+          "label": "Shape Height",
+          "default": 30,
+          "min": 2,
+          "max": 200,
+          "unit": "%",
+          "step": 1
+         },
+         {
+          "id": "moFeather",
+          "type": "slider",
+          "label": "Feather",
+          "default": 4,
+          "min": 0,
+          "max": 100,
+          "unit": "px",
+          "step": 1
+         },
+         {
+          "id": "moNullsBtn",
+          "type": "button",
+          "label": "Create Corner-Pin Nulls",
+          "onClick": "moCornerNulls",
+          "style": "secondary"
+         }
+        ],
+        "label": "Track Shape"
+       },
+       {
+        "id": "moTabTrack",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "moMotionTrans",
+          "type": "toggle",
+          "label": "Motion: Translation",
+          "default": true
+         },
+         {
+          "id": "moMotionScale",
+          "type": "toggle",
+          "label": "Motion: Scale",
+          "default": true
+         },
+         {
+          "id": "moMotionRot",
+          "type": "toggle",
+          "label": "Motion: Rotation",
+          "default": true
+         },
+         {
+          "id": "moMotionSkew",
+          "type": "toggle",
+          "label": "Motion: Skew",
+          "default": true
+         },
+         {
+          "id": "moMotionPersp",
+          "type": "toggle",
+          "label": "Motion: Perspective",
+          "default": true
+         },
+         {
+          "id": "moDriftX",
+          "type": "slider",
+          "label": "Surface drift X",
+          "default": 120,
+          "min": -2000,
+          "max": 2000,
+          "unit": "px",
+          "step": 1
+         },
+         {
+          "id": "moDriftY",
+          "type": "slider",
+          "label": "Surface drift Y",
+          "default": 40,
+          "min": -2000,
+          "max": 2000,
+          "unit": "px",
+          "step": 1
+         },
+         {
+          "id": "moTrackDur",
+          "type": "slider",
+          "label": "Track duration",
+          "default": 3,
+          "min": 0.1,
+          "max": 60,
+          "unit": "s",
+          "step": 0.1
+         },
+         {
+          "id": "moMinPixels",
+          "type": "slider",
+          "label": "Min % Pixels Used",
+          "default": 90,
+          "min": 1,
+          "max": 100,
+          "unit": "%",
+          "step": 1
+         },
+         {
+          "id": "moSearchArea",
+          "type": "slider",
+          "label": "Search Area",
+          "default": 100,
+          "min": 10,
+          "max": 400,
+          "unit": "%",
+          "step": 1
+         },
+         {
+          "id": "moKeyEvery",
+          "type": "slider",
+          "label": "Keyframe every",
+          "default": 6,
+          "min": 1,
+          "max": 60,
+          "unit": "frames",
+          "step": 1
+         },
+         {
+          "id": "moEase",
+          "type": "choice",
+          "label": "Track velocity profile",
+          "options": [
+           "Ease In-Out",
+           "Linear",
+           "Ease Out",
+           "Ease In"
+          ],
+          "default": 0
+         },
+         {
+          "id": "moBlockBtn",
+          "type": "button",
+          "label": "Block-Match Track (needs host pixels)",
+          "onClick": "moBlockMatchTrack",
+          "style": "secondary"
+         },
+         {
+          "id": "moSelfTestBtn",
+          "type": "button",
+          "label": "Block-Match Self-Test (synthetic)",
+          "onClick": "moBlockSelfTest",
+          "style": "secondary"
+         },
+         {
+          "id": "moStabilize",
+          "type": "toggle",
+          "label": "Stabilize (inverse motion)",
+          "default": false
+         },
+         {
+          "id": "moTrackBtn",
+          "type": "button",
+          "label": "Keyframe Selected (Manual Track)",
+          "onClick": "moManualTrack",
+          "style": "primary"
+         },
+         {
+          "id": "moRefineNote",
+          "type": "label",
+          "text": "Manual point refinement: nudge a corner null by sub-pixel amounts, key it at the playhead, then smooth jitter out of its keys. No automatic tracking runs."
+         },
+         {
+          "id": "moCorner",
+          "type": "choice",
+          "label": "Refine corner",
+          "options": [
+           "UL corner null",
+           "UR corner null",
+           "LR corner null",
+           "LL corner null",
+           "Selected layer(s)"
+          ],
+          "default": 4
+         },
+         {
+          "id": "moNudgeX",
+          "type": "slider",
+          "label": "Nudge X",
+          "default": 0,
+          "min": -50,
+          "max": 50,
+          "unit": "px",
+          "step": 0.1
+         },
+         {
+          "id": "moNudgeY",
+          "type": "slider",
+          "label": "Nudge Y",
+          "default": 0,
+          "min": -50,
+          "max": 50,
+          "unit": "px",
+          "step": 0.1
+         },
+         {
+          "id": "moNudgeBtn",
+          "type": "button",
+          "label": "Nudge + Key at Playhead",
+          "onClick": "moNudgeKey",
+          "style": "secondary"
+         },
+         {
+          "id": "moKeyBtn",
+          "type": "button",
+          "label": "Key All Corner Nulls at Playhead",
+          "onClick": "moKeyCorners",
+          "style": "secondary"
+         },
+         {
+          "id": "moSmoothAmt",
+          "type": "slider",
+          "label": "Track smoothing",
+          "default": 35,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "step": 1
+         },
+         {
+          "id": "moSmoothBtn",
+          "type": "button",
+          "label": "Smooth Position Keys (de-jitter)",
+          "onClick": "moSmoothKeys",
+          "style": "secondary"
+         },
+         {
+          "id": "moBezierBtn",
+          "type": "button",
+          "label": "Set Keys to Bezier",
+          "onClick": "moBezierKeys",
+          "style": "secondary"
+         }
+        ],
+        "label": "Track"
+       },
+       {
+        "id": "moTabModules",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "moRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "moInsertBtn",
+            "type": "button",
+            "label": "Insert",
+            "onClick": "moInsert",
+            "style": "secondary"
+           },
+           {
+            "id": "moRemoveBtn",
+            "type": "button",
+            "label": "Remove (Clean Plate)",
+            "onClick": "moRemovePlate",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "moExportBtn",
+          "type": "button",
+          "label": "Export Corner Pin Data (JSON)",
+          "onClick": "moExport",
+          "style": "secondary"
+         },
+         {
+          "id": "moLimit",
+          "type": "label",
+          "text": "Lens, Remove, MegaPlates, 3D camera solve and PowerMesh need the real Mocha; here they are placeholders + manual keys."
+         }
+        ],
+        "label": "Insert / Remove"
+       }
+      ]
+     },
+     {
+      "id": "v3Studio",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "v3Note",
+        "type": "label",
+        "text": "Stage track/insert layers: stagger, centre, summarise the track."
+       },
+       {
+        "id": "v3RowPreset",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3PresetName",
+          "type": "text",
+          "label": "Panel Preset Name",
+          "default": "My Preset",
+          "placeholder": "Preset name",
+          "multiline": false,
+          "maxLength": 200
+         },
+         {
+          "id": "v3Scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected layers",
+           "All layers"
+          ],
+          "default": 0
+         }
+        ]
+       },
+       {
+        "id": "v3RowPresetBtns",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3SaveBtn",
+          "type": "button",
+          "label": "Save Panel Preset",
+          "onClick": "v3SavePreset",
+          "style": "secondary"
+         },
+         {
+          "id": "v3LoadBtn",
+          "type": "button",
+          "label": "Load Panel Preset",
+          "onClick": "v3LoadPreset",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "v3RowPanelBtns",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3ResetBtn",
+          "type": "button",
+          "label": "Reset Panel",
+          "onClick": "v3ResetPanel",
+          "style": "secondary"
+         },
+         {
+          "id": "v3CopyBtn",
+          "type": "button",
+          "label": "Copy Settings (JSON)",
+          "onClick": "v3CopySettings",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "v3Mode",
+        "type": "choice",
+        "label": "Fade Direction",
+        "options": [
+         "Fade In",
+         "Fade Out"
+        ],
+        "default": 0
+       },
+       {
+        "id": "v3RowAmt",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3Amount",
+          "type": "ruler",
+          "label": "Insert Offset",
+          "default": 0,
+          "unit": "px",
+          "step": 0
+         },
+         {
+          "id": "v3Duration",
+          "type": "ruler",
+          "label": "Duration",
+          "default": 0.8,
+          "unit": "s",
+          "step": 0
+         }
+        ]
+       },
+       {
+        "id": "v3RowStagger",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3Stagger",
+          "type": "ruler",
+          "label": "Stagger",
+          "default": 2,
+          "unit": "frames",
+          "step": 0
+         },
+         {
+          "id": "v3Seed",
+          "type": "ruler",
+          "label": "Random Seed",
+          "default": 1,
+          "unit": "",
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "v3Keyframes",
+        "type": "toggle",
+        "label": "Keyframe The Change",
+        "default": true
+       },
+       {
+        "id": "v3Prefix",
+        "type": "text",
+        "label": "Track Prefix",
+        "default": "",
+        "placeholder": "Optional prefix",
+        "multiline": false,
+        "maxLength": 200
+       },
+       {
+        "id": "v3BtnA",
+        "type": "button",
+        "label": "Stagger Track Layers",
+        "onClick": "v3ActionA",
+        "style": "primary"
+       },
+       {
+        "id": "v3BtnB",
+        "type": "button",
+        "label": "Fade Insert In",
+        "onClick": "v3ActionB",
+        "style": "secondary"
+       },
+       {
+        "id": "v3ExtraMode",
+        "type": "choice",
+        "label": "Export Style",
+        "options": [
+         "Full Track Data",
+         "Corners Only"
+        ],
+        "default": 0
+       },
+       {
+        "id": "v3ExtraAmt",
+        "type": "ruler",
+        "label": "Summary Offset",
+        "default": 40,
+        "unit": "px",
+        "step": 0
+       },
+       {
+        "id": "v3BtnC",
+        "type": "button",
+        "label": "Add Track Summary Layer",
+        "onClick": "v3ActionC",
+        "style": "secondary"
+       },
+       {
+        "id": "v3SummaryBtn",
+        "type": "button",
+        "label": "Add Summary Layer",
+        "onClick": "v3Summary",
+        "style": "secondary"
+       },
+       {
+        "id": "v3Status",
+        "type": "label",
+        "text": "Ready."
+       }
+      ],
+      "label": "Track Studio"
+     }
+    ],
+    "onOpen": "moOpen"
+   }
+  ],
+  "actions": [
+   {
+    "id": "openMenu",
+    "title": "Mocha Pro",
+    "icon": "eye",
+    "placement": "editor.menu",
+    "panel": "main"
+   },
+   {
+    "id": "openToolbar",
+    "title": "Mocha Pro",
+    "icon": "eye",
+    "placement": "layer.toolbar",
+    "panel": "main"
+   }
+  ]
+ }
+}

@@ -1,0 +1,98 @@
+// Newton integrate (slim for 2048 instr cap).
+float nw_h(float n) { return fract(n * 0.7548776662 + seed * 0.1731); }
+float nw_kind(float fi) {
+    float bt = floor(ntBodyType + 0.5);
+    float m = floor(bodyTypeMix + 0.5);
+    float kind = 0.0;
+    kind = mix(kind, step(2.5, mod(fi,7.0))*step(mod(fi,7.0),3.5) + 2.0*step(4.5,mod(fi,7.0))*step(mod(fi,7.0),5.5) + 4.0*step(6.5,mod(fi,9.0))*step(mod(fi,9.0),7.5), step(0.5,m)*step(m,1.5));
+    kind = mix(kind, 3.0 * step(0.5, mod(fi,3.0)), step(1.5,m)*step(m,2.5));
+    kind = mix(kind, 2.0*step(fi, max(bodyCount,1.0)*0.3) + 5.0*step(5.5,mod(fi,8.0))*step(mod(fi,8.0),6.5)*step(max(bodyCount,1.0)*0.3, fi), step(2.5,m));
+    kind *= 1.0 - step(1.5,kind)*step(kind,2.5)*step(0.5,ntKinematicMode);
+    kind = mix(kind, 1.0, step(2.5,kind)*step(kind,3.5)*step(0.5,ntDormantMode));
+    return mix(kind, bt == 0.0 ? 1.0 : bt == 1.0 ? 2.0 : bt, 1.0 - step(1.5,bt)*step(bt,2.5));
+}
+vec2 nw_spawn(float fi, float h1, float h2) {
+    float n = max(bodyCount, 1.0);
+    float frac = n > 1.0 ? fi / (n - 1.0) : 0.5;
+    return vec2(spawnPoint.x * 1.7778 + ((frac - 0.5) * spawnWidth + (h1 - 0.5) * spawnWidth * 0.16) / 1080.0,
+        spawnPoint.y + ((h2 - 0.5) * 150.0 - floor(mod(fi, 3.0)) * bodySize * 0.9) / 1080.0);
+}
+void aurea_compute(uint index) {
+    float fi = float(index);
+    float kind = nw_kind(fi);
+    float h1 = nw_h(fi * 1.37 + 0.7), h2 = nw_h(fi * 2.91 + 4.1), h3 = nw_h(fi * 3.7 + 1.3), h4 = nw_h(fi * 5.3 + 2.9);
+    float rad = max(bodySize * 0.5 * mix(1.0 - sizeRandom*0.006, 1.0 + sizeRandom*0.009, h3) * (0.82 + density*0.10) * (kind == 1.0 ? 1.7 : 1.0), 4.0) / 1080.0;
+    float dt = clamp(AUREA_SIM_DT, 0.0001, 0.05) / max(ntTimeDivider, 0.1);
+    float t = AUREA_SIM_TIME;
+    float loopT = max(loopDuration, 0.5);
+    vec2 spawn = nw_spawn(fi, h1, h2);
+    vec2 v0 = (vec2(sin(velocityDirection), -cos(velocityDirection)) * velocityMagnitude + vec2(h1 - 0.5, h4 - 0.5) * velocitySpread) / 1080.0;
+    if (AUREA_SIM_RESET || (t > 1.0 && mod(t, loopT) < dt * 1.01) || fi >= bodyCount) {
+        vec2 pos = kind == 1.0 ? vec2(spawn.x, groundLevel*0.01 - rad*0.55 - mod(fi,3.0)*bodySize*1.15/1080.0) : spawn;
+        float mode = floor(bodyShape + 0.5);
+        float shape = kind == 1.0 ? 1.0 : (mode == 0.0 ? floor(h4 * 2.99) : mode - 1.0);
+        float omega = (ntFixedRotation > 0.5 ? 0.0 : angularVelocity) * 0.0174533 * (0.4 + nw_h(fi*9.7+1.1)*1.2) * sign(h1 - 0.49);
+        float rot = kind == 1.0 ? (h3 - 0.5) * 0.16 : h4 * 6.2831853;
+        aurea_store_bodies(index, vec4(pos, v0));
+        aurea_store_spin(index, vec4(rot, omega, 0.0, 0.0));
+        aurea_store_aux(index, vec4(rad, kind, shape, h1));
+        aurea_store_force(index, vec4(0.0));
+        return;
+    }
+    vec4 body = aurea_load_bodies(index);
+    vec4 spin = aurea_load_spin(index);
+    vec4 aux = aurea_load_aux(index);
+    vec4 force = aurea_load_force(index);
+    float densI = max(density * (1.0 + (nw_h(fi*11.3+0.7) - 0.5) * 2.0 * ntDensityRandom * 0.01), 0.05);
+    vec2 pos = body.xy, vel = body.zw;
+    float rot = spin.x, omega = spin.y;
+    float squash = spin.z * exp(-dt * 9.0) * cos(dt * 34.0);
+    float alpha = force.w;
+    float ground = groundLevel * 0.01;
+    float cont = floor(containerMode + 0.5);
+    float tb = mod(t, loopT) - fi * spawnStagger - (kind == 3.0 ? 0.9 + nw_h(fi*7.1+0.3)*1.6 : 0.0);
+    if (kind == 1.0) {
+        pos = vec2(spawn.x, ground - rad*0.55 - mod(fi,3.0)*bodySize*1.15/1080.0); vel = vec2(0.0);
+    } else if (kind == 2.0) {
+        float ph = t * (0.5 + h3 * 0.5) + h4 * 6.2831853;
+        vec2 next = spawn + vec2(sin(ph)*spawnWidth*0.22/1080.0, 0.30 + cos(ph*1.31)*bodySize*1.1/1080.0);
+        vel = (next - pos) / dt; pos = next;
+        if (ntFixedRotation < 0.5) rot = sin(ph) * 0.35;
+        omega = 0.0;
+    } else if (tb <= 0.0) {
+        pos = spawn; vel = v0;
+    } else {
+        vel += force.xy * dt;
+        vel *= exp(-(ntLinearDamping * 0.016 + force.z) * dt);
+        omega *= exp(-(ntAngularDamping * 0.022 + force.z * 0.7) * dt);
+        pos += vel * dt;
+        if (ntFixedRotation > 0.5) omega = 0.0; else rot += omega * dt;
+        float rest = clamp(bounciness * (0.75 + h3*0.36) * (1.0 + (h3-0.5)*2.0*ntBounceRandom*0.01) * (0.55 + ntGroundBounce*0.01) / (0.75 + densI*0.25), 0.0, 0.98);
+        float fric = clamp((friction*0.7 + ntGroundFriction*0.003) * (1.0 + (fract(h3*7.31)-0.5)*2.0*ntFrictionRandom*0.01), 0.0, 1.0);
+        if (cont < 3.0 && pos.y > ground - rad) {
+            float impact = vel.y; pos.y = ground - rad;
+            if (impact > 0.055 && rest > 0.03) {
+                vel.y = -impact * rest; vel.x *= 1.0 - fric * 0.35;
+                squash = clamp(impact*1.2, 0.0, 1.0) * squashAmount * 0.01 / (0.6 + density*0.4);
+            } else {
+                vel.y = 0.0; vel.x *= exp(-fric * 7.0 * dt);
+                omega = mix(omega, vel.x / max(rad, 0.004), clamp(fric*9.0*dt, 0.0, 1.0));
+                if (abs(vel.x) < 0.004) { vel.x = 0.0; omega *= exp(-6.0*dt); }
+            }
+        }
+        float wall = cont == 1.0 ? 0.1067 : 0.0;
+        float leftB = cont <= 1.0 ? wall : -10.0;
+        float rightB = cont <= 1.0 ? 1.7778 - wall : 10.0;
+        if (ntWallLeft > 0.5) leftB = ntWallLeft * 0.008889;
+        if (ntWallRight > 0.5) rightB = 1.7778 - ntWallRight * 0.008889;
+        if (pos.x < leftB + rad) { pos.x = leftB + rad; if (vel.x < 0.0) vel.x = -vel.x * rest; }
+        if (pos.x > rightB - rad) { pos.x = rightB - rad; if (vel.x > 0.0) vel.x = -vel.x * rest; }
+        if (cont == 1.0 && pos.y < rad) { pos.y = rad; if (vel.y < 0.0) vel.y = -vel.y * rest; }
+        if (cont == 3.0) alpha *= 1.0 - smoothstep(1.0, 1.25, pos.y);
+    }
+    aurea_store_bodies(index, vec4(pos, vel));
+    aurea_store_spin(index, vec4(rot, omega, squash, alpha));
+    aurea_store_aux(index, vec4(rad, kind, aux.z, aux.w));
+    float invM = (kind == 1.0 || kind == 2.0) ? 0.0 : 1.0 / max(densI * rad * rad * 900.0, 0.05);
+    aurea_store_force(index, vec4(rad, kind, alpha, invM));
+}

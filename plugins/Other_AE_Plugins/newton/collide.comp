@@ -1,0 +1,107 @@
+
+// Newton body-body collision: impulse + positional correction.
+// Compute shaders ban loops and cap execution at 2048 instructions,
+// so each substep checks 4 partner offsets; the offset set rotates
+// by substep parity, covering every pair distance 1..16 over four
+// substeps (stepsPerFrame 4 => all pairs once per frame). Both
+// bodies of a pair read the same snapshot and apply opposite
+// impulses, so momentum is conserved and piles stack and settle.
+// force buffer carries packed collision data from integrate:
+// radius, kind, alpha, inverse mass.
+float nw_h(float n) { return fract(n * 0.7548776662 + seed * 0.1731); }
+vec2 nw_pos; vec2 nw_vel; vec2 nw_pos0; vec2 nw_vel0;
+float nw_omega; float nw_squash;
+void nw_collide(uint index, uint partner, float rad, float invM, float alpha) {
+    if (alpha < 0.35 || float(partner) >= bodyCount) return;
+    float fi = float(index);
+    // Collision groups cycle from Collision Group; a pair collides only
+    // when both groups are enabled in the Collide With bitmask.
+    float gi = 1.0 + mod(fi + ntCollisionGroup - 1.0, 5.0);
+    float gj = 1.0 + mod(float(partner) + ntCollisionGroup - 1.0, 5.0);
+    if (mod(floor(ntCollideWith / exp2(gi - 1.0)), 2.0) < 0.5
+        || mod(floor(ntCollideWith / exp2(gj - 1.0)), 2.0) < 0.5) return;
+    // Distance joints: connected bodies pass through unless enabled.
+    if (jointType > 0.5 && jointType < 1.5 && ntDistCollide < 0.5
+        && float(partner) == (mod(fi, 2.0) < 0.5 ? fi + 1.0 : fi - 1.0))
+        return;
+    vec4 other = aurea_load_bodies(partner);
+    vec4 opack = aurea_load_force(partner);
+    if (opack.z < 0.35) return;
+    vec2 delta = nw_pos0 - other.xy;
+    float minDist = (rad + opack.x)
+        * (0.94 + (ntMeshPrecision - 2.0) * 0.006
+           + (ntConvexHull > 0.5 ? 0.05 : 0.0))
+        * clamp(0.7 + 0.3 * ntCollisionTol / 50.0, 0.7, 1.15);
+    float dist2 = dot(delta, delta);
+    if (dist2 >= minDist * minDist || dist2 < 1e-10) return;
+    float dist = sqrt(dist2);
+    vec2 n = delta / dist;
+    float invSum = invM + opack.w;
+    if (invSum < 0.0001) return;
+    nw_pos += n * (minDist - dist) * (invM / invSum)
+            * min(0.82 * sqrt(max(ntSubsteps, 0.25) / 2.0), 0.98);
+    vec2 relVel = nw_vel0 - other.zw;
+    float vn = dot(relVel, n);
+    if (vn < 0.0) {
+        float pairH = nw_h(min(fi, float(partner)) * 3.7 + 1.3);
+        float rest = vn < -0.09 ? clamp(bounciness
+            * (1.0 + (pairH - 0.5) * 2.0 * ntBounceRandom * 0.01),
+            0.0, 0.95) : 0.0;
+        float j = -(1.0 + rest) * vn / invSum;
+        nw_vel += n * j * invM;
+        vec2 tangent = vec2(-n.y, n.x);
+        float jt = clamp(-dot(relVel, tangent) / invSum
+                         * clamp(friction * (1.0 + (fract(pairH * 7.31)
+                             - 0.5) * 2.0 * ntFrictionRandom * 0.01),
+                             0.0, 1.0),
+                         -abs(j) * 0.6, abs(j) * 0.6);
+        nw_vel += tangent * jt * invM;
+        if (ntFixedRotation < 0.5)
+            nw_omega += jt * invM / max(rad, 0.004) * 0.45;
+        if (vn < -0.14)
+            nw_squash = max(nw_squash, clamp(-vn, 0.0, 1.0)
+                            * squashAmount * 0.01);
+    }
+}
+void aurea_compute(uint index) {
+    float fi = float(index);
+    vec4 body = aurea_load_bodies(index);
+    vec4 spin = aurea_load_spin(index);
+    vec4 aux = aurea_load_aux(index);
+    vec4 pack = aurea_load_force(index);
+    nw_pos = body.xy; nw_vel = body.zw;
+    nw_pos0 = body.xy; nw_vel0 = body.zw;
+    nw_omega = spin.y; nw_squash = spin.z;
+    uint base = uint(mod(AUREA_SIM_STEP, 4.0)) * 4u;
+    if (fi < bodyCount && pack.w > 0.0 && pack.z >= 0.35) {
+        nw_collide(index, (index + base + 1u) % 32u, pack.x, pack.w, pack.z);
+        nw_collide(index, (index + base + 2u) % 32u, pack.x, pack.w, pack.z);
+    }
+    int cont = int(floor(containerMode + 0.5));
+    if (cont < 3) nw_pos.y = min(nw_pos.y, groundLevel * 0.01 - aux.x);
+    float wall = cont == 1 ? 0.1067 : 0.0;
+    float leftB = cont <= 1 ? wall : -10.0;
+    float rightB = cont <= 1 ? 1.7778 - wall : 10.0;
+    if (ntWallLeft > 0.5) leftB = ntWallLeft * 0.008889;
+    if (ntWallRight > 0.5) rightB = 1.7778 - ntWallRight * 0.008889;
+    nw_pos.x = clamp(nw_pos.x, leftB + aux.x, rightB - aux.x);
+    // Teleport: a fraction of bodies portal from a hard ground impact
+    // back to the top, keeping their horizontal motion.
+    if (ntTeleportAmount > 0.5 && pack.w > 0.0
+        && nw_h(fi * 13.7 + 2.2) * 100.0 < ntTeleportAmount
+        && nw_pos.y > groundLevel * 0.01 - aux.x - 0.002
+        && nw_vel.y < -0.08) {
+        nw_pos.y = aux.x + 0.02;
+        nw_vel.y = 0.1;
+    }
+    // Wheel joint motor drives spin (and rolling) toward Motor Speed.
+    if (jointType > 4.5 && jointType < 5.5 && fi < 16.0
+        && abs(ntWheelMotor) > 0.5 && pack.w > 0.0) {
+        nw_omega = mix(nw_omega, ntWheelMotor * 0.0174533, 0.08);
+        nw_vel.x = mix(nw_vel.x, nw_omega * aux.x, 0.05);
+    }
+    aurea_store_bodies(index, vec4(nw_pos, nw_vel));
+    aurea_store_spin(index, vec4(spin.x, nw_omega, nw_squash, spin.w));
+    aurea_store_aux(index, aux);
+    aurea_store_force(index, pack);
+}

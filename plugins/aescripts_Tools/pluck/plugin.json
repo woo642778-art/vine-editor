@@ -1,0 +1,377 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.pluck",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Pluck",
+  "pt-BR": "Pluck"
+ },
+ "description": {
+  "en": "Plucks clips/events from pasted lists/timelines into markers and placeholder layers, ready to replace. Plucking is from pasted text; it does not extract media from other apps. Independent counterpart of \"Pluck\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Plucks clips/events from pasted lists/timelines into markers and placeholder layers, ready to replace. Plucking is from pasted text; it does not extract media from other apps. Independent counterpart of \"Pluck\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Pluck",
+    "icon": "folder",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Import As Markers + Placeholders",
+      "onClick": "f12_importParse",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Plucks clips/events from pasted lists/timelines into markers and placeholder layers, ready to replace. Plucking is from pasted text; it does not extract media from other apps."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Import Text",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Pluck From",
+          "default": "Selects List",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Pluck Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Mode",
+          "options": [
+           "Clips",
+           "Markers",
+           "Stills",
+           "Quotes"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Placeholders",
+          "default": true
+         },
+         {
+          "id": "dataText",
+          "type": "text",
+          "label": "Paste EDL / XML / CSV / JSON Lines",
+          "default": "001  AX  V  C  00:00:01:00 00:00:04:00 00:00:00:00 00:00:03:00\n002  BX  V  C  00:00:05:00 00:00:08:00 00:00:03:00 00:00:06:00",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "duration",
+          "type": "slider",
+          "label": "Placeholder Length (s)",
+          "min": 0.5,
+          "max": 60,
+          "default": 4,
+          "step": 0.5,
+          "unit": "s"
+         },
+         {
+          "id": "textSize",
+          "type": "slider",
+          "label": "Label Size (px)",
+          "min": 14,
+          "max": 120,
+          "default": 34,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "colorPick",
+          "type": "color",
+          "label": "Marker Colour",
+          "default": "#3CA9FF"
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Import As Markers + Placeholders",
+          "onClick": "f1_importParse"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Markers Only From Times",
+          "onClick": "f2_markersList"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Conform",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "pattern",
+          "type": "text",
+          "label": "Name Pattern",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Select Matching",
+          "onClick": "f3_selectMatch"
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Rename Imported",
+          "onClick": "f4_rename"
+         },
+         {
+          "id": "nameTpl",
+          "type": "text",
+          "label": "Name Pattern ({name} {n})",
+          "default": "{name}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "prefix",
+          "type": "text",
+          "label": "Prefix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "suffix",
+          "type": "text",
+          "label": "Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "startNum",
+          "type": "slider",
+          "label": "Start Number",
+          "min": 0,
+          "max": 999,
+          "default": 1,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "pad",
+          "type": "slider",
+          "label": "Padding",
+          "min": 1,
+          "max": 6,
+          "default": 2,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "caseChoice",
+          "type": "choice",
+          "label": "Case",
+          "options": [
+           "Keep",
+           "UPPER",
+           "lower",
+           "Title Case",
+           "snake_case"
+          ],
+          "default": 0
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Check",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f5_audit"
+         },
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Save Snapshot",
+          "onClick": "f6_snapshot"
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Copy Settings",
+          "onClick": "f7_report"
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Organise Import",
+          "onClick": "f8_organize"
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "Pluck EDL Conform",
+           "Pluck CSV Clips",
+           "Pluck XML Timeline",
+           "Pluck Folder Import",
+           "Pluck Review Notes",
+           "Pluck Media Relink",
+           "Pluck Placeholder Pass",
+           "Pluck Marker Import",
+           "Pluck Clip Labels",
+           "Pluck Multicam Sync",
+           "Pluck Archive Restore",
+           "Pluck Broadcast Ingest",
+           "Pluck Social Repurpose",
+           "Pluck Safe Conform"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f9_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f10_report"
+         },
+         {
+          "id": "btn11",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f11_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,403 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.mp4-alpha-converter",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "MP4+Alpha Converter",
+  "pt-BR": "MP4+Alpha Converter"
+ },
+ "description": {
+  "en": "Alpha-video conversion planner: ProRes 4444/WebM VP9 alpha queue, edge checks and naming for MP4+alpha workflows. No transcoding in-panel; MP4 itself has no alpha, so alpha masters are planned instead. Independent counterpart of \"MP4+Alpha Converter\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Alpha-video conversion planner: ProRes 4444/WebM VP9 alpha queue, edge checks and naming for MP4+alpha workflows. No transcoding in-panel; MP4 itself has no alpha, so alpha masters are planned instead. Independent counterpart of \"MP4+Alpha Converter\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "MP4+Alpha Converter",
+    "icon": "film",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Alpha Export Plan",
+      "onClick": "f15_alphaPlan",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Alpha-video conversion planner: ProRes 4444/WebM VP9 alpha queue, edge checks and naming for MP4+alpha workflows. No transcoding in-panel; MP4 itself has no alpha, so alpha masters are planned instead."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Queue",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Alpha Asset",
+          "default": "Logo Overlay",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Alpha Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Alpha Format",
+          "options": [
+           "ProRes 4444",
+           "WebM VP9",
+           "PNG Sequence"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Edge Check",
+          "default": true
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Alpha Export Plan",
+          "onClick": "f1_alphaPlan"
+         },
+         {
+          "id": "formatChoice",
+          "type": "choice",
+          "label": "Format",
+          "options": [
+           "MP4 H.264",
+           "ProRes 422",
+           "ProRes 4444 + Alpha",
+           "PNG Sequence",
+           "WebM VP9 + Alpha",
+           "GIF"
+          ],
+          "default": 0
+         },
+         {
+          "id": "widthPx",
+          "type": "slider",
+          "label": "Width (px)",
+          "min": 16,
+          "max": 7680,
+          "default": 1920,
+          "step": 2,
+          "unit": "px"
+         },
+         {
+          "id": "heightPx",
+          "type": "slider",
+          "label": "Height (px)",
+          "min": 16,
+          "max": 4320,
+          "default": 1080,
+          "step": 2,
+          "unit": "px"
+         },
+         {
+          "id": "fps",
+          "type": "slider",
+          "label": "Frame Rate",
+          "min": 1,
+          "max": 120,
+          "default": 30,
+          "step": 1,
+          "unit": "fps"
+         },
+         {
+          "id": "nameTpl",
+          "type": "text",
+          "label": "Output Name ({comp} {n} {name})",
+          "default": "{comp}_{n}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Copy Render Queue",
+          "onClick": "f2_queueList"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Social Export Plan",
+          "onClick": "f3_socialPlan"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Variants",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "count",
+          "type": "slider",
+          "label": "Variants / Columns",
+          "min": 1,
+          "max": 64,
+          "default": 8,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "every",
+          "type": "slider",
+          "label": "Rows",
+          "min": 1,
+          "max": 64,
+          "default": 4,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "duration",
+          "type": "slider",
+          "label": "Seconds Per Variant",
+          "min": 0.5,
+          "max": 120,
+          "default": 5,
+          "step": 0.5,
+          "unit": "s"
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Duplicate Versions",
+          "onClick": "f4_duplicateVersions"
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Alpha Export Plan",
+          "onClick": "f5_alphaPlan"
+         },
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Sprite Sheet Plan",
+          "onClick": "f6_spritePlan"
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Build Sheet Grid",
+          "onClick": "f7_sheetGrid"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Handoff",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "dataText",
+          "type": "text",
+          "label": "Handoff Notes / Message",
+          "default": "Render ready for review",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "styleText",
+          "type": "text",
+          "label": "Notes",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "modeChoice",
+          "type": "choice",
+          "label": "Tone",
+          "options": [
+           "Standard",
+           "Detailed",
+           "Minimal",
+           "Experimental"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Copy Handoff Message",
+          "onClick": "f8_slackMsg"
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Generate GSAP Starter",
+          "onClick": "f9_gsapGen"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Proxy Plan",
+          "onClick": "f10_proxyPlan"
+         },
+         {
+          "id": "btn11",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f11_audit"
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "MP4+Alpha Converter YouTube 1080p",
+           "MP4+Alpha Converter Shorts Vertical",
+           "MP4+Alpha Converter ProRes Master",
+           "MP4+Alpha Converter Alpha Overlay",
+           "MP4+Alpha Converter PNG Sequence",
+           "MP4+Alpha Converter GIF Social",
+           "MP4+Alpha Converter Sprite Sheet",
+           "MP4+Alpha Converter Layer Exports",
+           "MP4+Alpha Converter Queue Batch",
+           "MP4+Alpha Converter Slack Update",
+           "MP4+Alpha Converter GSAP Handoff",
+           "MP4+Alpha Converter Proxy Render",
+           "MP4+Alpha Converter Archive Master",
+           "MP4+Alpha Converter Client Preview"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn12",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f12_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn13",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f13_report"
+         },
+         {
+          "id": "btn14",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f14_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

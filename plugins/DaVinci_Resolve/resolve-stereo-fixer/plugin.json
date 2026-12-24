@@ -1,0 +1,1964 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.premiere-resolve.resolve-stereo-fixer",
+ "version": "1.0.5",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve Stereo Fixer",
+  "pt-BR": "Resolve Stereo Fixer"
+ },
+ "description": {
+  "en": "Resolve Stereo Fixer: repairs stereo image: width, mono-compat tone, phase-style allpass and balance. Independent counterpart of the Blackmagic Design DaVinci Resolve tool \"Stereo Fixer\" for AUREA, written from scratch. Not affiliated with or endorsed by Blackmagic Design.",
+  "pt-BR": "Resolve Stereo Fixer: repairs stereo image: width, mono-compat tone, phase-style allpass and balance. Independent counterpart of the Blackmagic Design DaVinci Resolve tool \"Stereo Fixer\" for AUREA, written from scratch. Not affiliated with or endorsed by Blackmagic Design."
+ },
+ "category": "DaVinci Resolve",
+ "kind": "audio",
+ "params": [
+  {
+   "id": "fixWidthTime",
+   "type": "float",
+   "label": "Width Time (ms)",
+   "default": 9,
+   "min": 1,
+   "max": 400
+  },
+  {
+   "id": "fixWidthFb",
+   "type": "float",
+   "label": "Width Feedback (%)",
+   "default": 24,
+   "min": 0,
+   "max": 90
+  },
+  {
+   "id": "fixWidthMix",
+   "type": "float",
+   "label": "Width Mix (%)",
+   "default": 30,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "fixPhaseTime",
+   "type": "float",
+   "label": "Phase Time (ms)",
+   "default": 4,
+   "min": 0.5,
+   "max": 200
+  },
+  {
+   "id": "fixPhaseFb",
+   "type": "float",
+   "label": "Phase Feedback (%)",
+   "default": 18,
+   "min": 0,
+   "max": 90
+  },
+  {
+   "id": "fixPhaseMix",
+   "type": "float",
+   "label": "Phase Mix (%)",
+   "default": 22,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "fixCenterFreq",
+   "type": "float",
+   "label": "Center Tone Frequency (Hz)",
+   "default": 900,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "fixCenterQ",
+   "type": "float",
+   "label": "Center Tone Q",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 12
+  },
+  {
+   "id": "fixCenterGain",
+   "type": "float",
+   "label": "Center Tone Gain (dB)",
+   "default": 1.0,
+   "min": -24,
+   "max": 24
+  },
+  {
+   "id": "fixSideFreq",
+   "type": "float",
+   "label": "Side Tone Frequency (Hz)",
+   "default": 5200,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "fixSideQ",
+   "type": "float",
+   "label": "Side Tone Q",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 12
+  },
+  {
+   "id": "fixSideGain",
+   "type": "float",
+   "label": "Side Tone Gain (dB)",
+   "default": 1.0,
+   "min": -24,
+   "max": 24
+  },
+  {
+   "id": "fixCompThreshold",
+   "type": "float",
+   "label": "Glue Comp Threshold (dB)",
+   "default": -19,
+   "min": -60,
+   "max": 0
+  },
+  {
+   "id": "fixCompRatio",
+   "type": "float",
+   "label": "Glue Comp Ratio",
+   "default": 2.2,
+   "min": 1,
+   "max": 30
+  },
+  {
+   "id": "fixCompAttack",
+   "type": "float",
+   "label": "Glue Comp Attack (ms)",
+   "default": 9,
+   "min": 0.1,
+   "max": 500
+  },
+  {
+   "id": "fixCompRelease",
+   "type": "float",
+   "label": "Glue Comp Release (ms)",
+   "default": 160,
+   "min": 10,
+   "max": 3000
+  },
+  {
+   "id": "fixCompKnee",
+   "type": "float",
+   "label": "Glue Comp Knee (dB)",
+   "default": 8,
+   "min": 0,
+   "max": 24
+  },
+  {
+   "id": "fixCompMakeup",
+   "type": "float",
+   "label": "Glue Comp Makeup (dB)",
+   "default": 1.5,
+   "min": -12,
+   "max": 30
+  },
+  {
+   "id": "fixInputGain",
+   "type": "float",
+   "label": "Input Gain (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300
+  },
+  {
+   "id": "fixOutputGain",
+   "type": "float",
+   "label": "Output Gain (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300
+  },
+  {
+   "id": "fixMonoGain",
+   "type": "float",
+   "label": "Mono Compat Gain (%)",
+   "default": 88,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "inputGain",
+   "type": "float",
+   "label": "Input Gain (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300
+  },
+  {
+   "id": "dpBodyGain",
+   "type": "float",
+   "label": "Output Body Gain (dB)",
+   "default": 0.8,
+   "min": -12,
+   "max": 12
+  },
+  {
+   "id": "dpAirGain",
+   "type": "float",
+   "label": "Output Air Gain (dB)",
+   "default": 1.2,
+   "min": -12,
+   "max": 12
+  },
+  {
+   "id": "dpCeilDb",
+   "type": "float",
+   "label": "Output Ceiling (dB)",
+   "default": -1.0,
+   "min": -12,
+   "max": 0
+  },
+  {
+   "id": "inputHighPass",
+   "type": "float",
+   "label": "Input High Pass (Hz)",
+   "default": 25,
+   "min": 10,
+   "max": 1000
+  },
+  {
+   "id": "inputLowPass",
+   "type": "float",
+   "label": "Input Low Pass (Hz)",
+   "default": 18000,
+   "min": 1000,
+   "max": 20000
+  },
+  {
+   "id": "extEq1Freq",
+   "type": "float",
+   "label": "Ext EQ1 Frequency (Hz)",
+   "default": 80,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "extEq1Q",
+   "type": "float",
+   "label": "Ext EQ1 Q",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 10
+  },
+  {
+   "id": "extEq1Gain",
+   "type": "float",
+   "label": "Ext EQ1 Gain (dB)",
+   "default": 0,
+   "min": -18,
+   "max": 18
+  },
+  {
+   "id": "extEq2Freq",
+   "type": "float",
+   "label": "Ext EQ2 Frequency (Hz)",
+   "default": 200,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "extEq2Q",
+   "type": "float",
+   "label": "Ext EQ2 Q",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 10
+  },
+  {
+   "id": "extEq2Gain",
+   "type": "float",
+   "label": "Ext EQ2 Gain (dB)",
+   "default": 0,
+   "min": -18,
+   "max": 18
+  },
+  {
+   "id": "extEq3Freq",
+   "type": "float",
+   "label": "Ext EQ3 Frequency (Hz)",
+   "default": 500,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "extEq3Q",
+   "type": "float",
+   "label": "Ext EQ3 Q",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 10
+  },
+  {
+   "id": "extEq3Gain",
+   "type": "float",
+   "label": "Ext EQ3 Gain (dB)",
+   "default": 0,
+   "min": -18,
+   "max": 18
+  },
+  {
+   "id": "extEq4Freq",
+   "type": "float",
+   "label": "Ext EQ4 Frequency (Hz)",
+   "default": 1200,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "extEq4Q",
+   "type": "float",
+   "label": "Ext EQ4 Q",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 10
+  },
+  {
+   "id": "extEq4Gain",
+   "type": "float",
+   "label": "Ext EQ4 Gain (dB)",
+   "default": 0,
+   "min": -18,
+   "max": 18
+  },
+  {
+   "id": "extEq5Freq",
+   "type": "float",
+   "label": "Ext EQ5 Frequency (Hz)",
+   "default": 3500,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "extEq5Q",
+   "type": "float",
+   "label": "Ext EQ5 Q",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 10
+  },
+  {
+   "id": "extEq5Gain",
+   "type": "float",
+   "label": "Ext EQ5 Gain (dB)",
+   "default": 0,
+   "min": -18,
+   "max": 18
+  },
+  {
+   "id": "extEq6Freq",
+   "type": "float",
+   "label": "Ext EQ6 Frequency (Hz)",
+   "default": 8000,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "extEq6Q",
+   "type": "float",
+   "label": "Ext EQ6 Q",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 10
+  },
+  {
+   "id": "extEq6Gain",
+   "type": "float",
+   "label": "Ext EQ6 Gain (dB)",
+   "default": 0,
+   "min": -18,
+   "max": 18
+  },
+  {
+   "id": "compThreshold",
+   "type": "float",
+   "label": "Ext Comp Threshold (dB)",
+   "default": -18,
+   "min": -60,
+   "max": 0
+  },
+  {
+   "id": "compRatio",
+   "type": "float",
+   "label": "Ext Comp Ratio",
+   "default": 2.5,
+   "min": 1,
+   "max": 20
+  },
+  {
+   "id": "compAttack",
+   "type": "float",
+   "label": "Ext Comp Attack (ms)",
+   "default": 10,
+   "min": 0.1,
+   "max": 300
+  },
+  {
+   "id": "compRelease",
+   "type": "float",
+   "label": "Ext Comp Release (ms)",
+   "default": 150,
+   "min": 10,
+   "max": 2000
+  },
+  {
+   "id": "compKnee",
+   "type": "float",
+   "label": "Ext Comp Knee (dB)",
+   "default": 6,
+   "min": 0,
+   "max": 24
+  },
+  {
+   "id": "compMakeup",
+   "type": "float",
+   "label": "Ext Comp Makeup (dB)",
+   "default": 0,
+   "min": -12,
+   "max": 24
+  },
+  {
+   "id": "echoTime",
+   "type": "float",
+   "label": "Ext Echo Time (ms)",
+   "default": 280,
+   "min": 1,
+   "max": 4000
+  },
+  {
+   "id": "echoFeedback",
+   "type": "float",
+   "label": "Ext Echo Feedback (%)",
+   "default": 25,
+   "min": 0,
+   "max": 95
+  },
+  {
+   "id": "echoDamping",
+   "type": "float",
+   "label": "Ext Echo Damping (Hz)",
+   "default": 6500,
+   "min": 200,
+   "max": 18000
+  },
+  {
+   "id": "echoMix",
+   "type": "float",
+   "label": "Ext Echo Mix (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "diffTime",
+   "type": "float",
+   "label": "Ext Diffusion Time (ms)",
+   "default": 37,
+   "min": 1,
+   "max": 600
+  },
+  {
+   "id": "diffFeedback",
+   "type": "float",
+   "label": "Ext Diffusion Feedback (%)",
+   "default": 35,
+   "min": 0,
+   "max": 90
+  },
+  {
+   "id": "diffMix",
+   "type": "float",
+   "label": "Ext Diffusion Mix (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "widthTime",
+   "type": "float",
+   "label": "Ext Width Time (ms)",
+   "default": 11,
+   "min": 1,
+   "max": 500
+  },
+  {
+   "id": "widthFeedback",
+   "type": "float",
+   "label": "Ext Width Feedback (%)",
+   "default": 20,
+   "min": 0,
+   "max": 90
+  },
+  {
+   "id": "widthMix",
+   "type": "float",
+   "label": "Ext Width Mix (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "ext2Eq1Freq",
+   "type": "float",
+   "label": "Ext2 EQ1 Frequency (Hz)",
+   "default": 120,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "ext2Eq1Q",
+   "type": "float",
+   "label": "Ext2 EQ1 Q",
+   "default": 0.9,
+   "min": 0.3,
+   "max": 10
+  },
+  {
+   "id": "ext2Eq1Gain",
+   "type": "float",
+   "label": "Ext2 EQ1 Gain (dB)",
+   "default": 0,
+   "min": -18,
+   "max": 18
+  },
+  {
+   "id": "ext2Eq2Freq",
+   "type": "float",
+   "label": "Ext2 EQ2 Frequency (Hz)",
+   "default": 600,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "ext2Eq2Q",
+   "type": "float",
+   "label": "Ext2 EQ2 Q",
+   "default": 0.9,
+   "min": 0.3,
+   "max": 10
+  },
+  {
+   "id": "ext2Eq2Gain",
+   "type": "float",
+   "label": "Ext2 EQ2 Gain (dB)",
+   "default": 0,
+   "min": -18,
+   "max": 18
+  },
+  {
+   "id": "ext2Eq3Freq",
+   "type": "float",
+   "label": "Ext2 EQ3 Frequency (Hz)",
+   "default": 2500,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "ext2Eq3Q",
+   "type": "float",
+   "label": "Ext2 EQ3 Q",
+   "default": 0.9,
+   "min": 0.3,
+   "max": 10
+  },
+  {
+   "id": "ext2Eq3Gain",
+   "type": "float",
+   "label": "Ext2 EQ3 Gain (dB)",
+   "default": 0,
+   "min": -18,
+   "max": 18
+  },
+  {
+   "id": "ext2Eq4Freq",
+   "type": "float",
+   "label": "Ext2 EQ4 Frequency (Hz)",
+   "default": 9000,
+   "min": 20,
+   "max": 18000
+  },
+  {
+   "id": "ext2Eq4Q",
+   "type": "float",
+   "label": "Ext2 EQ4 Q",
+   "default": 0.9,
+   "min": 0.3,
+   "max": 10
+  },
+  {
+   "id": "ext2Eq4Gain",
+   "type": "float",
+   "label": "Ext2 EQ4 Gain (dB)",
+   "default": 0,
+   "min": -18,
+   "max": 18
+  },
+  {
+   "id": "comp2Threshold",
+   "type": "float",
+   "label": "Ext2 Comp Threshold (dB)",
+   "default": -20,
+   "min": -60,
+   "max": 0
+  },
+  {
+   "id": "comp2Ratio",
+   "type": "float",
+   "label": "Ext2 Comp Ratio",
+   "default": 2.0,
+   "min": 1,
+   "max": 20
+  },
+  {
+   "id": "comp2Attack",
+   "type": "float",
+   "label": "Ext2 Comp Attack (ms)",
+   "default": 14,
+   "min": 0.1,
+   "max": 300
+  },
+  {
+   "id": "comp2Release",
+   "type": "float",
+   "label": "Ext2 Comp Release (ms)",
+   "default": 190,
+   "min": 10,
+   "max": 2000
+  },
+  {
+   "id": "comp2Knee",
+   "type": "float",
+   "label": "Ext2 Comp Knee (dB)",
+   "default": 8,
+   "min": 0,
+   "max": 24
+  },
+  {
+   "id": "comp2Makeup",
+   "type": "float",
+   "label": "Ext2 Comp Makeup (dB)",
+   "default": 0,
+   "min": -12,
+   "max": 24
+  },
+  {
+   "id": "echo2Time",
+   "type": "float",
+   "label": "Ext2 Echo Time (ms)",
+   "default": 520,
+   "min": 1,
+   "max": 4000
+  },
+  {
+   "id": "echo2Feedback",
+   "type": "float",
+   "label": "Ext2 Echo Feedback (%)",
+   "default": 16,
+   "min": 0,
+   "max": 95
+  },
+  {
+   "id": "echo2Damping",
+   "type": "float",
+   "label": "Ext2 Echo Damping (Hz)",
+   "default": 5200,
+   "min": 200,
+   "max": 18000
+  },
+  {
+   "id": "echo2Mix",
+   "type": "float",
+   "label": "Ext2 Echo Mix (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "diff2Time",
+   "type": "float",
+   "label": "Ext2 Diffusion Time (ms)",
+   "default": 61,
+   "min": 1,
+   "max": 600
+  },
+  {
+   "id": "diff2Feedback",
+   "type": "float",
+   "label": "Ext2 Diffusion Feedback (%)",
+   "default": 28,
+   "min": 0,
+   "max": 90
+  },
+  {
+   "id": "diff2Mix",
+   "type": "float",
+   "label": "Ext2 Diffusion Mix (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "limitThreshold",
+   "type": "float",
+   "label": "Ext Limiter Threshold (dB)",
+   "default": -1,
+   "min": -30,
+   "max": 0
+  },
+  {
+   "id": "outputGain",
+   "type": "float",
+   "label": "Output Gain (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300
+  },
+  {
+   "id": "outputTrim",
+   "type": "float",
+   "label": "Output Trim (%)",
+   "default": 100,
+   "min": 0,
+   "max": 200
+  }
+ ],
+ "presets": [
+  {
+   "id": "default",
+   "name": "Default",
+   "set": {
+    "fixWidthTime": 9,
+    "fixWidthFb": 24,
+    "fixWidthMix": 30,
+    "fixPhaseTime": 4,
+    "fixPhaseFb": 18,
+    "fixPhaseMix": 22,
+    "fixCenterFreq": 900,
+    "fixCenterQ": 1.0,
+    "fixCenterGain": 1.0,
+    "fixSideFreq": 5200,
+    "fixSideQ": 1.0,
+    "fixSideGain": 1.0,
+    "fixCompThreshold": -19,
+    "fixCompRatio": 2.2,
+    "fixCompAttack": 9,
+    "fixCompRelease": 160,
+    "fixCompKnee": 8,
+    "fixCompMakeup": 1.5,
+    "fixInputGain": 100,
+    "fixOutputGain": 100,
+    "fixMonoGain": 88,
+    "inputGain": 100,
+    "inputHighPass": 25,
+    "inputLowPass": 18000,
+    "extEq1Freq": 80,
+    "extEq1Q": 1.0,
+    "extEq1Gain": 0,
+    "extEq2Freq": 200,
+    "extEq2Q": 1.0,
+    "extEq2Gain": 0,
+    "extEq3Freq": 500,
+    "extEq3Q": 1.0,
+    "extEq3Gain": 0,
+    "extEq4Freq": 1200,
+    "extEq4Q": 1.0,
+    "extEq4Gain": 0,
+    "extEq5Freq": 3500,
+    "extEq5Q": 1.0,
+    "extEq5Gain": 0,
+    "extEq6Freq": 8000,
+    "extEq6Q": 1.0,
+    "extEq6Gain": 0,
+    "compThreshold": -18,
+    "compRatio": 2.5,
+    "compAttack": 10,
+    "compRelease": 150,
+    "compKnee": 6,
+    "compMakeup": 0,
+    "echoTime": 280,
+    "echoFeedback": 25,
+    "echoDamping": 6500,
+    "echoMix": 0,
+    "diffTime": 37,
+    "diffFeedback": 35,
+    "diffMix": 0,
+    "widthTime": 11,
+    "widthFeedback": 20,
+    "widthMix": 0,
+    "ext2Eq1Freq": 120,
+    "ext2Eq1Q": 0.9,
+    "ext2Eq1Gain": 0,
+    "ext2Eq2Freq": 600,
+    "ext2Eq2Q": 0.9,
+    "ext2Eq2Gain": 0,
+    "ext2Eq3Freq": 2500,
+    "ext2Eq3Q": 0.9,
+    "ext2Eq3Gain": 0,
+    "ext2Eq4Freq": 9000,
+    "ext2Eq4Q": 0.9,
+    "ext2Eq4Gain": 0,
+    "comp2Threshold": -20,
+    "comp2Ratio": 2.0,
+    "comp2Attack": 14,
+    "comp2Release": 190,
+    "comp2Knee": 8,
+    "comp2Makeup": 0,
+    "echo2Time": 520,
+    "echo2Feedback": 16,
+    "echo2Damping": 5200,
+    "echo2Mix": 0,
+    "diff2Time": 61,
+    "diff2Feedback": 28,
+    "diff2Mix": 0,
+    "limitThreshold": -1,
+    "outputGain": 100,
+    "outputTrim": 100,
+    "dpBodyGain": 0.8,
+    "dpAirGain": 1.2,
+    "dpCeilDb": -1.0
+   }
+  },
+  {
+   "id": "subtle-pro",
+   "name": "Subtle Print",
+   "set": {
+    "fixWidthTime": 7.246,
+    "fixWidthFb": 27.451,
+    "fixPhaseFb": 19.842,
+    "fixCenterQ": 0.814,
+    "fixSideQ": 1.494,
+    "fixCompRatio": 1.01,
+    "fixCompKnee": 6.863,
+    "fixOutputGain": 91.718,
+    "inputHighPass": 10.1,
+    "extEq1Q": 0.912,
+    "extEq2Q": 1.907,
+    "extEq3Q": 0.31,
+    "extEq4Q": 0.384,
+    "extEq5Q": 0.404,
+    "extEq6Q": 1.363,
+    "compRatio": 2.496,
+    "compKnee": 6.261,
+    "echoFeedback": 28.445,
+    "diffTime": 49.68,
+    "widthTime": 1.01,
+    "ext2Eq1Freq": 20.2,
+    "ext2Eq2Freq": 303.737,
+    "ext2Eq3Freq": 1987.368,
+    "ext2Eq4Freq": 8918.408,
+    "comp2Threshold": -16.089,
+    "dpBodyGain": -0.1,
+    "dpAirGain": 1.2,
+    "dpCeilDb": -1.2
+   }
+  },
+  {
+   "id": "promo-punch",
+   "name": "Promo Print",
+   "set": {
+    "fixWidthTime": 1.01,
+    "fixWidthFb": 11.784,
+    "fixWidthMix": 12.154,
+    "fixPhaseTime": 0.51,
+    "fixPhaseFb": 20.263,
+    "fixPhaseMix": 13.671,
+    "fixCenterFreq": 3263.178,
+    "fixCenterQ": 3.684,
+    "fixCenterGain": -0.749,
+    "fixSideFreq": 7426.69,
+    "fixSideQ": 3.472,
+    "fixSideGain": 12.329,
+    "fixCompThreshold": -19.372,
+    "fixCompRatio": 6.87,
+    "fixCompAttack": 6.418,
+    "fixCompRelease": 13.469,
+    "fixCompKnee": 11.002,
+    "fixOutputGain": 177.139,
+    "inputHighPass": 67.66,
+    "extEq1Q": 3.322,
+    "extEq2Q": 2.173,
+    "extEq3Q": 2.661,
+    "extEq4Q": 1.488,
+    "extEq5Q": 0.31,
+    "extEq6Q": 0.31,
+    "compRatio": 3.839,
+    "compKnee": 9.267,
+    "echoFeedback": 32.713,
+    "diffTime": 139.559,
+    "widthTime": 1.01,
+    "ext2Eq1Freq": 3676.99,
+    "ext2Eq2Freq": 739.645,
+    "ext2Eq3Freq": 6167.993,
+    "ext2Eq4Freq": 4913.477,
+    "comp2Threshold": -19.725,
+    "comp2Release": 10.1,
+    "echo2Time": 393.241,
+    "echo2Mix": 0,
+    "diff2Mix": 0,
+    "outputTrim": 71.175,
+    "dpBodyGain": 0.8,
+    "dpAirGain": 2.1,
+    "dpCeilDb": -1.9
+   }
+  },
+  {
+   "id": "soft-dream",
+   "name": "Soft Halation",
+   "set": {
+    "fixWidthTime": 4.233,
+    "fixWidthFb": 5.76,
+    "fixWidthMix": 10.385,
+    "fixPhaseTime": 13.936,
+    "fixPhaseFb": 12.733,
+    "fixPhaseMix": 35.609,
+    "fixCenterFreq": 4704.319,
+    "fixCenterQ": 0.683,
+    "fixCenterGain": 8.776,
+    "fixSideFreq": 9038.133,
+    "fixSideQ": 4.216,
+    "fixSideGain": 2.376,
+    "fixCompThreshold": -8.828,
+    "fixCompRatio": 1.01,
+    "fixCompAttack": 0.11,
+    "fixCompRelease": 379.203,
+    "fixCompKnee": 9.298,
+    "fixOutputGain": 48.049,
+    "inputHighPass": 10.1,
+    "extEq1Q": 0.31,
+    "extEq2Q": 0.673,
+    "extEq3Q": 0.31,
+    "extEq4Q": 0.31,
+    "extEq5Q": 2.515,
+    "extEq6Q": 0.31,
+    "compRatio": 3.956,
+    "compKnee": 4.781,
+    "echoFeedback": 25.328,
+    "diffTime": 10.283,
+    "widthTime": 1.01,
+    "ext2Eq1Freq": 20.2,
+    "ext2Eq2Freq": 950.649,
+    "ext2Eq3Freq": 5600.587,
+    "ext2Eq4Freq": 9288.631,
+    "comp2Threshold": -17.448,
+    "comp2Release": 10.1,
+    "echo2Time": 689.483,
+    "echo2Mix": 0,
+    "diff2Mix": 0,
+    "outputTrim": 94.362,
+    "dpBodyGain": 1.7,
+    "dpAirGain": 3.0,
+    "dpCeilDb": -2.0
+   }
+  },
+  {
+   "id": "bold-creative",
+   "name": "Bold Print",
+   "set": {
+    "fixWidthTime": 3.359,
+    "fixWidthFb": 39.988,
+    "fixPhaseFb": 15.338,
+    "fixCenterQ": 2.538,
+    "fixSideQ": 0.31,
+    "fixCompRatio": 1.01,
+    "fixCompKnee": 7.562,
+    "fixOutputGain": 49.242,
+    "inputHighPass": 10.1,
+    "extEq1Q": 0.813,
+    "extEq2Q": 0.31,
+    "extEq3Q": 1.871,
+    "extEq4Q": 0.31,
+    "extEq5Q": 2.67,
+    "extEq6Q": 0.31,
+    "compRatio": 3.438,
+    "compKnee": 7.104,
+    "echoFeedback": 42.942,
+    "diffTime": 129.106,
+    "widthTime": 123.804,
+    "ext2Eq1Freq": 20.2,
+    "ext2Eq2Freq": 2264.733,
+    "ext2Eq3Freq": 20.2,
+    "ext2Eq4Freq": 7988.147,
+    "comp2Threshold": -20.284,
+    "dpBodyGain": 2.6,
+    "dpAirGain": -0.6,
+    "dpCeilDb": -2.0
+   }
+  },
+  {
+   "id": "clean-broadcast",
+   "name": "Clean Node",
+   "set": {
+    "fixWidthTime": 3.793,
+    "fixWidthFb": 28.499,
+    "fixWidthMix": 20.458,
+    "fixPhaseTime": 34.809,
+    "fixPhaseFb": 42.769,
+    "fixPhaseMix": 22.298,
+    "fixCenterFreq": 4085.761,
+    "fixCenterQ": 4.191,
+    "fixCenterGain": 15.294,
+    "fixSideFreq": 5927.294,
+    "fixSideQ": 3.086,
+    "fixSideGain": -0.619,
+    "fixCompThreshold": -29.909,
+    "fixCompRatio": 5.57,
+    "fixCompAttack": 123.107,
+    "fixCompRelease": 419.217,
+    "fixCompKnee": 6.059,
+    "fixOutputGain": 91.697,
+    "inputHighPass": 15.522,
+    "extEq1Q": 1.281,
+    "extEq2Q": 0.31,
+    "extEq3Q": 2.642,
+    "extEq4Q": 0.31,
+    "extEq5Q": 2.824,
+    "extEq6Q": 0.472,
+    "compRatio": 1.01,
+    "compKnee": 6.266,
+    "echoFeedback": 45.639,
+    "diffTime": 1.01,
+    "widthTime": 1.01,
+    "ext2Eq1Freq": 20.2,
+    "ext2Eq2Freq": 20.2,
+    "ext2Eq3Freq": 4409.615,
+    "ext2Eq4Freq": 9635.626,
+    "comp2Threshold": -19.088,
+    "comp2Release": 574.294,
+    "echo2Time": 1.01,
+    "echo2Mix": 0,
+    "diff2Mix": 0,
+    "outputTrim": 137.789,
+    "dpBodyGain": -1.0,
+    "dpAirGain": 0.3,
+    "dpCeilDb": -0.5
+   }
+  },
+  {
+   "id": "warm-film",
+   "name": "Warm Print",
+   "set": {
+    "fixWidthTime": 35.297,
+    "fixWidthFb": 13.556,
+    "fixWidthMix": 48.353,
+    "fixPhaseTime": 65.499,
+    "fixPhaseFb": 16.672,
+    "fixPhaseMix": 41.336,
+    "fixCenterFreq": 6387.667,
+    "fixCenterQ": 5.03,
+    "fixCenterGain": 3.24,
+    "fixSideFreq": 9024.973,
+    "fixSideQ": 0.31,
+    "fixSideGain": -7.77,
+    "fixCompThreshold": -11.669,
+    "fixCompRatio": 10.036,
+    "fixCompAttack": 45.483,
+    "fixCompRelease": 31.008,
+    "fixCompKnee": 12.477,
+    "fixOutputGain": 35.272,
+    "inputHighPass": 154.128,
+    "extEq1Q": 1.165,
+    "extEq2Q": 1.896,
+    "extEq3Q": 1.429,
+    "extEq4Q": 1.965,
+    "extEq5Q": 3.041,
+    "extEq6Q": 2.195,
+    "compRatio": 1.082,
+    "compKnee": 9.05,
+    "echoFeedback": 18.61,
+    "diffTime": 36.257,
+    "widthTime": 37.597,
+    "ext2Eq1Freq": 164.514,
+    "ext2Eq2Freq": 171.824,
+    "ext2Eq3Freq": 509.997,
+    "ext2Eq4Freq": 11978.874,
+    "comp2Threshold": -29.237,
+    "comp2Release": 114.852,
+    "echo2Time": 516.22,
+    "echo2Mix": 0,
+    "diff2Mix": 0,
+    "outputTrim": 75.982,
+    "dpBodyGain": -0.1,
+    "dpAirGain": 1.2,
+    "dpCeilDb": -1.2
+   }
+  },
+  {
+   "id": "cool-print",
+   "name": "Cool Print",
+   "set": {
+    "fixWidthTime": 16.755,
+    "fixWidthFb": 33.881,
+    "fixPhaseFb": 0.01,
+    "fixCenterQ": 1.439,
+    "fixSideQ": 0.496,
+    "fixCompRatio": 6.982,
+    "fixCompKnee": 14.832,
+    "fixOutputGain": 99.118,
+    "inputHighPass": 10.1,
+    "extEq1Q": 4.606,
+    "extEq2Q": 3.712,
+    "extEq3Q": 3.213,
+    "extEq4Q": 3.12,
+    "extEq5Q": 3.014,
+    "extEq6Q": 0.31,
+    "compRatio": 4.842,
+    "compKnee": 4.938,
+    "echoFeedback": 0.01,
+    "diffTime": 128.928,
+    "widthTime": 1.01,
+    "ext2Eq1Freq": 20.2,
+    "ext2Eq2Freq": 6096.7,
+    "ext2Eq3Freq": 20.2,
+    "ext2Eq4Freq": 9920.673,
+    "comp2Threshold": -4.059,
+    "dpBodyGain": 0.8,
+    "dpAirGain": 2.1,
+    "dpCeilDb": -1.9
+   }
+  },
+  {
+   "id": "high-contrast",
+   "name": "High Contrast Print",
+   "set": {
+    "fixWidthTime": 83.025,
+    "fixWidthFb": 53.668,
+    "fixWidthMix": 28.511,
+    "fixPhaseTime": 52.168,
+    "fixPhaseFb": 46.754,
+    "fixPhaseMix": 61.228,
+    "fixCenterFreq": 1520.497,
+    "fixCenterQ": 3.947,
+    "fixCenterGain": -2.439,
+    "fixSideFreq": 1149.778,
+    "fixSideQ": 2.496,
+    "fixSideGain": 13.784,
+    "fixCompThreshold": -14.434,
+    "fixCompRatio": 1.505,
+    "fixCompAttack": 0.691,
+    "fixCompRelease": 18.962,
+    "fixCompKnee": 11.379,
+    "fixOutputGain": 95.781,
+    "inputHighPass": 10.1,
+    "extEq1Q": 0.31,
+    "extEq2Q": 0.31,
+    "extEq3Q": 1.375,
+    "extEq4Q": 0.31,
+    "extEq5Q": 0.31,
+    "extEq6Q": 0.31,
+    "compRatio": 1.067,
+    "compKnee": 7.389,
+    "echoFeedback": 25.661,
+    "diffTime": 122.013,
+    "widthTime": 33.292,
+    "ext2Eq1Freq": 783.023,
+    "ext2Eq2Freq": 3753.953,
+    "ext2Eq3Freq": 1395.085,
+    "ext2Eq4Freq": 6778.175,
+    "comp2Threshold": -23.929,
+    "comp2Release": 330.111,
+    "echo2Time": 442.641,
+    "echo2Mix": 0,
+    "diff2Mix": 0,
+    "outputTrim": 115.344,
+    "dpBodyGain": 1.7,
+    "dpAirGain": 3.0,
+    "dpCeilDb": -2.0
+   }
+  },
+  {
+   "id": "low-key-mood",
+   "name": "Low Key Print",
+   "set": {
+    "fixWidthTime": 139.682,
+    "fixWidthFb": 23.045,
+    "fixWidthMix": 52.787,
+    "fixPhaseTime": 77.284,
+    "fixPhaseFb": 56.664,
+    "fixPhaseMix": 25.667,
+    "fixCenterFreq": 5713.927,
+    "fixCenterQ": 0.31,
+    "fixCenterGain": -11.212,
+    "fixSideFreq": 7852.311,
+    "fixSideQ": 4.483,
+    "fixSideGain": 5.042,
+    "fixCompThreshold": -26.824,
+    "fixCompRatio": 1.674,
+    "fixCompAttack": 11.768,
+    "fixCompRelease": 10.1,
+    "fixCompKnee": 13.094,
+    "fixOutputGain": 179.749,
+    "inputHighPass": 193.899,
+    "extEq1Q": 0.31,
+    "extEq2Q": 0.448,
+    "extEq3Q": 0.31,
+    "extEq4Q": 0.844,
+    "extEq5Q": 3.065,
+    "extEq6Q": 1.929,
+    "compRatio": 2.136,
+    "compKnee": 0.01,
+    "echoFeedback": 48.833,
+    "diffTime": 47.792,
+    "widthTime": 1.01,
+    "ext2Eq1Freq": 20.2,
+    "ext2Eq2Freq": 20.2,
+    "ext2Eq3Freq": 5401.947,
+    "ext2Eq4Freq": 13774.829,
+    "comp2Threshold": -3.386,
+    "comp2Release": 291.639,
+    "echo2Time": 481.779,
+    "echo2Mix": 0,
+    "diff2Mix": 0,
+    "outputTrim": 118.771,
+    "dpBodyGain": 2.6,
+    "dpAirGain": -0.6,
+    "dpCeilDb": -2.0
+   }
+  },
+  {
+   "id": "bright-social",
+   "name": "Bright Social Print",
+   "set": {
+    "fixWidthTime": 9.546,
+    "fixWidthFb": 16.954,
+    "fixPhaseFb": 26.65,
+    "fixCenterQ": 1.162,
+    "fixSideQ": 1.015,
+    "fixCompRatio": 1.01,
+    "fixCompKnee": 12.148,
+    "fixOutputGain": 93.322,
+    "inputHighPass": 68.457,
+    "extEq1Q": 0.31,
+    "extEq2Q": 1.722,
+    "extEq3Q": 3.185,
+    "extEq4Q": 0.31,
+    "extEq5Q": 0.31,
+    "extEq6Q": 0.5,
+    "compRatio": 1.019,
+    "compKnee": 6.537,
+    "echoFeedback": 3.064,
+    "diffTime": 37.428,
+    "widthTime": 126.146,
+    "ext2Eq1Freq": 2021.52,
+    "ext2Eq2Freq": 3922.202,
+    "ext2Eq3Freq": 20.2,
+    "ext2Eq4Freq": 12597.152,
+    "comp2Threshold": -10.697,
+    "dpBodyGain": -1.0,
+    "dpAirGain": 0.3,
+    "dpCeilDb": -0.5
+   }
+  },
+  {
+   "id": "vintage-fade",
+   "name": "Vintage Film Fade",
+   "set": {
+    "fixWidthTime": 116.767,
+    "fixWidthFb": 58.513,
+    "fixWidthMix": 77.775,
+    "fixPhaseTime": 8.963,
+    "fixPhaseFb": 44.282,
+    "fixPhaseMix": 12.6,
+    "fixCenterFreq": 160.295,
+    "fixCenterQ": 2.582,
+    "fixCenterGain": 17.257,
+    "fixSideFreq": 6718.302,
+    "fixSideQ": 0.619,
+    "fixSideGain": -11.826,
+    "fixCompThreshold": -36.502,
+    "fixCompRatio": 1.738,
+    "fixCompAttack": 5.456,
+    "fixCompRelease": 522.832,
+    "fixCompKnee": 10.415,
+    "fixOutputGain": 103.028,
+    "inputHighPass": 10.1,
+    "extEq1Q": 0.31,
+    "extEq2Q": 0.31,
+    "extEq3Q": 2.324,
+    "extEq4Q": 3.384,
+    "extEq5Q": 2.623,
+    "extEq6Q": 0.31,
+    "compRatio": 1.01,
+    "compKnee": 9.976,
+    "echoFeedback": 30.309,
+    "diffTime": 74.992,
+    "widthTime": 76.633,
+    "ext2Eq1Freq": 1426.083,
+    "ext2Eq2Freq": 20.2,
+    "ext2Eq3Freq": 1723.963,
+    "ext2Eq4Freq": 3836.812,
+    "comp2Threshold": -31.139,
+    "comp2Release": 10.1,
+    "echo2Time": 1044.774,
+    "echo2Mix": 0,
+    "diff2Mix": 0,
+    "outputTrim": 58.806,
+    "dpBodyGain": -0.1,
+    "dpAirGain": 1.2,
+    "dpCeilDb": -1.2
+   }
+  },
+  {
+   "id": "detail-max",
+   "name": "Detail Node",
+   "set": {
+    "fixWidthTime": 177.893,
+    "fixWidthFb": 70.732,
+    "fixWidthMix": 30.214,
+    "fixPhaseTime": 70.308,
+    "fixPhaseFb": 11.173,
+    "fixPhaseMix": 0.01,
+    "fixCenterFreq": 3414.129,
+    "fixCenterQ": 5.563,
+    "fixCenterGain": 8.142,
+    "fixSideFreq": 2650.164,
+    "fixSideQ": 0.492,
+    "fixSideGain": -13.746,
+    "fixCompThreshold": -42.857,
+    "fixCompRatio": 2.312,
+    "fixCompAttack": 52.832,
+    "fixCompRelease": 10.1,
+    "fixCompKnee": 15.55,
+    "fixOutputGain": 69.714,
+    "inputHighPass": 417.513,
+    "extEq1Q": 4.633,
+    "extEq2Q": 2.643,
+    "extEq3Q": 4.453,
+    "extEq4Q": 0.31,
+    "extEq5Q": 0.969,
+    "extEq6Q": 0.31,
+    "compRatio": 1.01,
+    "compKnee": 14.833,
+    "echoFeedback": 1.266,
+    "diffTime": 1.01,
+    "widthTime": 145.316,
+    "ext2Eq1Freq": 5835.385,
+    "ext2Eq2Freq": 4212.164,
+    "ext2Eq3Freq": 80.182,
+    "ext2Eq4Freq": 5343.448,
+    "comp2Threshold": -41.609,
+    "comp2Release": 10.1,
+    "echo2Time": 1917.054,
+    "echo2Mix": 0,
+    "diff2Mix": 0,
+    "outputTrim": 82.187,
+    "dpBodyGain": 0.8,
+    "dpAirGain": 2.1,
+    "dpCeilDb": -1.9
+   }
+  },
+  {
+   "id": "gentle-touch",
+   "name": "Gentle Print",
+   "set": {
+    "fixWidthTime": 10.07,
+    "fixWidthFb": 25.732,
+    "fixPhaseFb": 13.847,
+    "fixCenterQ": 1.35,
+    "fixSideQ": 1.459,
+    "fixCompRatio": 3.294,
+    "fixCompKnee": 8.752,
+    "fixOutputGain": 80.176,
+    "inputHighPass": 10.1,
+    "extEq1Q": 0.31,
+    "extEq2Q": 1.192,
+    "extEq3Q": 0.478,
+    "extEq4Q": 0.517,
+    "extEq5Q": 0.486,
+    "extEq6Q": 0.92,
+    "compRatio": 1.01,
+    "compKnee": 6.85,
+    "echoFeedback": 27.983,
+    "diffTime": 42.403,
+    "widthTime": 42.653,
+    "ext2Eq1Freq": 20.2,
+    "ext2Eq2Freq": 20.2,
+    "ext2Eq3Freq": 1540.398,
+    "ext2Eq4Freq": 7632.489,
+    "comp2Threshold": -23.187,
+    "dpBodyGain": 1.7,
+    "dpAirGain": 3.0,
+    "dpCeilDb": -2.0
+   }
+  }
+ ],
+ "audio": {
+  "nodes": [
+   {
+    "id": "dry",
+    "type": "input"
+   },
+   {
+    "id": "n1_allpass",
+    "type": "allpass",
+    "input": "dry",
+    "timeMs": {
+     "param": "fixWidthTime"
+    },
+    "feedback": {
+     "param": "fixWidthFb",
+     "scale": 0.01
+    },
+    "maxDelayMs": 8000
+   },
+   {
+    "id": "n2_mix",
+    "type": "mix",
+    "inputs": [
+     "dry",
+     "n1_allpass"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "fixWidthMix",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n3_allpass",
+    "type": "allpass",
+    "input": "n2_mix",
+    "timeMs": {
+     "param": "fixPhaseTime"
+    },
+    "feedback": {
+     "param": "fixPhaseFb",
+     "scale": 0.01
+    },
+    "maxDelayMs": 8000
+   },
+   {
+    "id": "n4_mix",
+    "type": "mix",
+    "inputs": [
+     "n2_mix",
+     "n3_allpass"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "fixPhaseMix",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n5_eq",
+    "type": "eq",
+    "input": "n4_mix",
+    "frequency": {
+     "param": "fixCenterFreq"
+    },
+    "q": {
+     "param": "fixCenterQ"
+    },
+    "gainDb": {
+     "param": "fixCenterGain"
+    }
+   },
+   {
+    "id": "n6_eq",
+    "type": "eq",
+    "input": "n5_eq",
+    "frequency": {
+     "param": "fixSideFreq"
+    },
+    "q": {
+     "param": "fixSideQ"
+    },
+    "gainDb": {
+     "param": "fixSideGain"
+    }
+   },
+   {
+    "id": "n7_compressor",
+    "type": "compressor",
+    "input": "n6_eq",
+    "thresholdDb": {
+     "param": "fixCompThreshold"
+    },
+    "ratio": {
+     "param": "fixCompRatio"
+    },
+    "attackMs": {
+     "param": "fixCompAttack"
+    },
+    "releaseMs": {
+     "param": "fixCompRelease"
+    },
+    "kneeDb": {
+     "param": "fixCompKnee"
+    },
+    "makeupDb": {
+     "param": "fixCompMakeup"
+    }
+   },
+   {
+    "id": "n8_gain",
+    "type": "gain",
+    "input": "n7_compressor",
+    "gain": {
+     "param": "fixInputGain",
+     "scale": 0.01
+    }
+   },
+   {
+    "id": "n9_gain",
+    "type": "gain",
+    "input": "n8_gain",
+    "gain": {
+     "param": "fixOutputGain",
+     "scale": 0.01
+    }
+   },
+   {
+    "id": "n10_gain",
+    "type": "gain",
+    "input": "n9_gain",
+    "gain": {
+     "param": "fixMonoGain",
+     "scale": 0.01
+    }
+   },
+   {
+    "id": "n11_gain",
+    "type": "gain",
+    "input": "n10_gain",
+    "gain": {
+     "param": "inputGain",
+     "scale": 0.01
+    }
+   },
+   {
+    "id": "n12_highpass",
+    "type": "highpass",
+    "input": "n11_gain",
+    "frequency": {
+     "param": "inputHighPass"
+    }
+   },
+   {
+    "id": "n13_lowpass",
+    "type": "lowpass",
+    "input": "n12_highpass",
+    "frequency": {
+     "param": "inputLowPass"
+    }
+   },
+   {
+    "id": "n14_eq",
+    "type": "eq",
+    "input": "n13_lowpass",
+    "frequency": {
+     "param": "extEq1Freq"
+    },
+    "q": {
+     "param": "extEq1Q"
+    },
+    "gainDb": {
+     "param": "extEq1Gain"
+    }
+   },
+   {
+    "id": "n15_eq",
+    "type": "eq",
+    "input": "n14_eq",
+    "frequency": {
+     "param": "extEq2Freq"
+    },
+    "q": {
+     "param": "extEq2Q"
+    },
+    "gainDb": {
+     "param": "extEq2Gain"
+    }
+   },
+   {
+    "id": "n16_eq",
+    "type": "eq",
+    "input": "n15_eq",
+    "frequency": {
+     "param": "extEq3Freq"
+    },
+    "q": {
+     "param": "extEq3Q"
+    },
+    "gainDb": {
+     "param": "extEq3Gain"
+    }
+   },
+   {
+    "id": "n17_eq",
+    "type": "eq",
+    "input": "n16_eq",
+    "frequency": {
+     "param": "extEq4Freq"
+    },
+    "q": {
+     "param": "extEq4Q"
+    },
+    "gainDb": {
+     "param": "extEq4Gain"
+    }
+   },
+   {
+    "id": "n18_eq",
+    "type": "eq",
+    "input": "n17_eq",
+    "frequency": {
+     "param": "extEq5Freq"
+    },
+    "q": {
+     "param": "extEq5Q"
+    },
+    "gainDb": {
+     "param": "extEq5Gain"
+    }
+   },
+   {
+    "id": "n19_eq",
+    "type": "eq",
+    "input": "n18_eq",
+    "frequency": {
+     "param": "extEq6Freq"
+    },
+    "q": {
+     "param": "extEq6Q"
+    },
+    "gainDb": {
+     "param": "extEq6Gain"
+    }
+   },
+   {
+    "id": "n20_compressor",
+    "type": "compressor",
+    "input": "n19_eq",
+    "thresholdDb": {
+     "param": "compThreshold"
+    },
+    "ratio": {
+     "param": "compRatio"
+    },
+    "attackMs": {
+     "param": "compAttack"
+    },
+    "releaseMs": {
+     "param": "compRelease"
+    },
+    "kneeDb": {
+     "param": "compKnee"
+    },
+    "makeupDb": {
+     "param": "compMakeup"
+    }
+   },
+   {
+    "id": "n21_delay",
+    "type": "delay",
+    "input": "n20_compressor",
+    "timeMs": {
+     "param": "echoTime"
+    },
+    "feedback": {
+     "param": "echoFeedback",
+     "scale": 0.01
+    },
+    "maxDelayMs": 8000,
+    "dampingHz": {
+     "param": "echoDamping"
+    }
+   },
+   {
+    "id": "n22_mix",
+    "type": "mix",
+    "inputs": [
+     "n20_compressor",
+     "n21_delay"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "echoMix",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n23_allpass",
+    "type": "allpass",
+    "input": "n22_mix",
+    "timeMs": {
+     "param": "diffTime"
+    },
+    "feedback": {
+     "param": "diffFeedback",
+     "scale": 0.01
+    },
+    "maxDelayMs": 8000
+   },
+   {
+    "id": "n24_mix",
+    "type": "mix",
+    "inputs": [
+     "n22_mix",
+     "n23_allpass"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "diffMix",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n25_allpass",
+    "type": "allpass",
+    "input": "n24_mix",
+    "timeMs": {
+     "param": "widthTime"
+    },
+    "feedback": {
+     "param": "widthFeedback",
+     "scale": 0.01
+    },
+    "maxDelayMs": 8000
+   },
+   {
+    "id": "n26_mix",
+    "type": "mix",
+    "inputs": [
+     "n24_mix",
+     "n25_allpass"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "widthMix",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n27_eq",
+    "type": "eq",
+    "input": "n26_mix",
+    "frequency": {
+     "param": "ext2Eq1Freq"
+    },
+    "q": {
+     "param": "ext2Eq1Q"
+    },
+    "gainDb": {
+     "param": "ext2Eq1Gain"
+    }
+   },
+   {
+    "id": "n28_eq",
+    "type": "eq",
+    "input": "n27_eq",
+    "frequency": {
+     "param": "ext2Eq2Freq"
+    },
+    "q": {
+     "param": "ext2Eq2Q"
+    },
+    "gainDb": {
+     "param": "ext2Eq2Gain"
+    }
+   },
+   {
+    "id": "n29_eq",
+    "type": "eq",
+    "input": "n28_eq",
+    "frequency": {
+     "param": "ext2Eq3Freq"
+    },
+    "q": {
+     "param": "ext2Eq3Q"
+    },
+    "gainDb": {
+     "param": "ext2Eq3Gain"
+    }
+   },
+   {
+    "id": "n30_eq",
+    "type": "eq",
+    "input": "n29_eq",
+    "frequency": {
+     "param": "ext2Eq4Freq"
+    },
+    "q": {
+     "param": "ext2Eq4Q"
+    },
+    "gainDb": {
+     "param": "ext2Eq4Gain"
+    }
+   },
+   {
+    "id": "n31_compressor",
+    "type": "compressor",
+    "input": "n30_eq",
+    "thresholdDb": {
+     "param": "comp2Threshold"
+    },
+    "ratio": {
+     "param": "comp2Ratio"
+    },
+    "attackMs": {
+     "param": "comp2Attack"
+    },
+    "releaseMs": {
+     "param": "comp2Release"
+    },
+    "kneeDb": {
+     "param": "comp2Knee"
+    },
+    "makeupDb": {
+     "param": "comp2Makeup"
+    }
+   },
+   {
+    "id": "n32_delay",
+    "type": "delay",
+    "input": "n31_compressor",
+    "timeMs": {
+     "param": "echo2Time"
+    },
+    "feedback": {
+     "param": "echo2Feedback",
+     "scale": 0.01
+    },
+    "maxDelayMs": 8000,
+    "dampingHz": {
+     "param": "echo2Damping"
+    }
+   },
+   {
+    "id": "n33_mix",
+    "type": "mix",
+    "inputs": [
+     "n31_compressor",
+     "n32_delay"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "echo2Mix",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n34_allpass",
+    "type": "allpass",
+    "input": "n33_mix",
+    "timeMs": {
+     "param": "diff2Time"
+    },
+    "feedback": {
+     "param": "diff2Feedback",
+     "scale": 0.01
+    },
+    "maxDelayMs": 8000
+   },
+   {
+    "id": "n35_mix",
+    "type": "mix",
+    "inputs": [
+     "n33_mix",
+     "n34_allpass"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "diff2Mix",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n36_limiter",
+    "type": "limiter",
+    "input": "n35_mix",
+    "thresholdDb": {
+     "param": "limitThreshold"
+    },
+    "ratio": 3.0,
+    "attackMs": 10,
+    "releaseMs": 150,
+    "kneeDb": 6,
+    "makeupDb": 0
+   },
+   {
+    "id": "n37_gain",
+    "type": "gain",
+    "input": "n36_limiter",
+    "gain": {
+     "param": "outputGain",
+     "scale": 0.01
+    }
+   },
+   {
+    "id": "n38_gain",
+    "type": "gain",
+    "input": "n37_gain",
+    "gain": {
+     "param": "outputTrim",
+     "scale": 0.01
+    }
+   },
+   {
+    "id": "dp_body",
+    "type": "eq",
+    "input": "n38_gain",
+    "frequency": 220,
+    "q": 0.8,
+    "gainDb": {
+     "param": "dpBodyGain"
+    }
+   },
+   {
+    "id": "dp_air",
+    "type": "eq",
+    "input": "dp_body",
+    "frequency": 10000,
+    "q": 0.7,
+    "gainDb": {
+     "param": "dpAirGain"
+    }
+   },
+   {
+    "id": "dp_ceiling",
+    "type": "limiter",
+    "input": "dp_air",
+    "thresholdDb": {
+     "param": "dpCeilDb"
+    },
+    "ratio": 20.0,
+    "attackMs": 1.0,
+    "releaseMs": 90.0,
+    "kneeDb": 1.0,
+    "makeupDb": 0.0
+   },
+   {
+    "id": "d2_safety",
+    "type": "limiter",
+    "input": "dp_ceiling",
+    "thresholdDb": -1.5,
+    "ratio": 20.0,
+    "attackMs": 1,
+    "releaseMs": 80,
+    "kneeDb": 1.5,
+    "makeupDb": 0
+   }
+  ],
+  "output": "d2_safety"
+ }
+}

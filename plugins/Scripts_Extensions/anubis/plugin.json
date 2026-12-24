@@ -1,0 +1,460 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.battle-axe.anubis",
+ "version": "2.0.2",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Anubis",
+  "pt-BR": "Anubis"
+ },
+ "description": {
+  "en": "One-click tiny export prep: token naming, quality and scale, dated folders, file-size estimate, batch qualities and export history. Independent implementation for AUREA; not affiliated with Battle Axe.",
+  "pt-BR": "One-click tiny export prep: token naming, quality and scale, dated folders, file-size estimate, batch qualities and export history. Independent implementation for AUREA; not affiliated with Battle Axe."
+ },
+ "category": "Battle Axe",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Anubis",
+    "icon": "speed",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "anubisExportBtn",
+      "type": "button",
+      "label": "Export Tiny MP4",
+      "onClick": "anubisExport",
+      "style": "primary"
+     },
+     {
+      "id": "anubisOutName",
+      "type": "text",
+      "label": "Output Name",
+      "default": "",
+      "placeholder": "",
+      "multiline": false,
+      "maxLength": 2000
+     },
+     {
+      "id": "anubisStatus",
+      "type": "label",
+      "text": "Set quality, then Export."
+     },
+     {
+      "id": "anubisTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "anubisTabOut",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "anubisTpl",
+          "type": "text",
+          "label": "Name Template",
+          "default": "$prj_$comp_$date",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "anubisTokens",
+          "type": "label",
+          "text": "Tokens: $prj $comp $fps $res $date $q $app"
+         },
+         {
+          "id": "anubisQuality",
+          "type": "choice",
+          "label": "MP4 Quality",
+          "options": [
+           "Low",
+           "Med",
+           "High"
+          ],
+          "default": 1
+         },
+         {
+          "id": "anubisAllQualities",
+          "type": "toggle",
+          "label": "Export All Qualities",
+          "default": false
+         },
+         {
+          "id": "anubisFormat",
+          "type": "choice",
+          "label": "Format",
+          "options": [
+           "MP4",
+           "MOV",
+           "WebM",
+           "GIF"
+          ],
+          "default": 0
+         },
+         {
+          "id": "anubisScale",
+          "type": "slider",
+          "label": "Scale",
+          "default": 100,
+          "min": 10,
+          "max": 100,
+          "unit": "%",
+          "step": 1
+         },
+         {
+          "id": "anubisFolder",
+          "type": "text",
+          "label": "Export Folder",
+          "default": "Exports",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "anubisDated",
+          "type": "toggle",
+          "label": "Dated Subfolder",
+          "default": true
+         },
+         {
+          "id": "anubisDeleteOrig",
+          "type": "toggle",
+          "label": "Delete Original Render",
+          "default": false
+         },
+         {
+          "id": "anubisRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "anubisPreviewBtn",
+            "type": "button",
+            "label": "Preview + Estimate",
+            "onClick": "anubisPreview",
+            "style": "secondary"
+           },
+           {
+            "id": "anubisCopyBtn",
+            "type": "button",
+            "label": "Copy Name",
+            "onClick": "anubisCopyName",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "anubisSnap",
+          "type": "image",
+          "label": "Preview",
+          "aspect": 1.777
+         }
+        ],
+        "label": "Output"
+       },
+       {
+        "id": "anubisTabHist",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "anubisHistory",
+          "type": "list",
+          "label": "Recent Exports",
+          "items": []
+         },
+         {
+          "id": "anubisClearBtn",
+          "type": "button",
+          "label": "Clear History",
+          "onClick": "anubisClearHistory",
+          "style": "secondary"
+         }
+        ],
+        "label": "History"
+       },
+       {
+        "id": "anubisTabRender",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "anubisOutputModule",
+          "type": "choice",
+          "label": "Output Module",
+          "options": [
+           "Lossless",
+           "ProRes 422",
+           "ProRes 4444",
+           "H.264",
+           "PNG Sequence"
+          ],
+          "default": 0
+         },
+         {
+          "id": "anubisRenderSettings",
+          "type": "choice",
+          "label": "Render Settings",
+          "options": [
+           "Best Settings",
+           "Draft Settings",
+           "Current Settings"
+          ],
+          "default": 0
+         },
+         {
+          "id": "anubisRowR1",
+          "type": "row",
+          "children": [
+           {
+            "id": "anubisReloadBtn",
+            "type": "button",
+            "label": "Reload Templates",
+            "onClick": "anubisReload",
+            "style": "secondary"
+           },
+           {
+            "id": "anubisBgBtn",
+            "type": "button",
+            "label": "Background Render (queue)",
+            "onClick": "anubisBackground",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "anubisBackground",
+          "type": "toggle",
+          "label": "Background Render",
+          "default": false
+         },
+         {
+          "id": "anubisOpenFolder",
+          "type": "toggle",
+          "label": "Open Render Folder After",
+          "default": true
+         },
+         {
+          "id": "anubisSendTo",
+          "type": "choice",
+          "label": "Send To App After",
+          "options": [
+           "None",
+           "After Effects",
+           "Premiere Pro",
+           "Photoshop",
+           "Animate"
+          ],
+          "default": 0
+         },
+         {
+          "id": "anubisPathMode",
+          "type": "choice",
+          "label": "Export Path Mode",
+          "options": [
+           "Defined Folder",
+           "Relative to Project"
+          ],
+          "default": 0
+         },
+         {
+          "id": "anubisRelPath",
+          "type": "text",
+          "label": "Relative Path",
+          "default": "./Exports",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 2000
+         }
+        ],
+        "label": "Render Settings"
+       },
+       {
+        "id": "anubisTabQuality",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "anubisResizeWidth",
+          "type": "ruler",
+          "label": "Resize to Width (0 = off)",
+          "default": 0,
+          "unit": "px",
+          "step": 10,
+          "min": 0,
+          "max": 7680
+         },
+         {
+          "id": "anubisCrf",
+          "type": "slider",
+          "label": "Custom Quality (CRF, lower = better)",
+          "default": 20,
+          "min": 0,
+          "max": 51,
+          "unit": "",
+          "step": 1
+         },
+         {
+          "id": "anubisCustomQuality",
+          "type": "toggle",
+          "label": "Use Custom Quality",
+          "default": false
+         },
+         {
+          "id": "anubisAudio",
+          "type": "toggle",
+          "label": "Include Audio",
+          "default": true
+         },
+         {
+          "id": "anubisAudioBitrate",
+          "type": "ruler",
+          "label": "Audio Bitrate",
+          "default": 192,
+          "unit": "kbps",
+          "step": 32,
+          "min": 64,
+          "max": 320
+         },
+         {
+          "id": "anubisRowR2",
+          "type": "row",
+          "children": [
+           {
+            "id": "anubisEstimateBtn",
+            "type": "button",
+            "label": "Estimate With Options",
+            "onClick": "anubisEstimate2",
+            "style": "primary"
+           },
+           {
+            "id": "anubisTokensBtn",
+            "type": "button",
+            "label": "Show Naming Tokens",
+            "onClick": "anubisShowTokens",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "anubisTokenList",
+          "type": "list",
+          "label": "Naming Tokens",
+          "items": [],
+          "onSelect": "anubisTokenPicked"
+         }
+        ],
+        "label": "Quality & Resize"
+       },
+       {
+        "id": "anubisTabBatch",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "anubisRecompress",
+          "type": "text",
+          "label": "File to Recompress",
+          "default": "",
+          "placeholder": "drag-drop name, e.g. clip.mov",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "anubisRowR3",
+          "type": "row",
+          "children": [
+           {
+            "id": "anubisRecompressBtn",
+            "type": "button",
+            "label": "Queue Recompress",
+            "onClick": "anubisQueueRecompress",
+            "style": "secondary"
+           },
+           {
+            "id": "anubisBatchBtn",
+            "type": "button",
+            "label": "Batch Selected Layers",
+            "onClick": "anubisBatch",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "anubisKbarBtn",
+          "type": "button",
+          "label": "Render With Panel Settings (KBar-style)",
+          "onClick": "anubisExport",
+          "style": "secondary"
+         },
+         {
+          "id": "anubisPresetName",
+          "type": "text",
+          "label": "Settings Preset Name",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "anubisRowR4",
+          "type": "row",
+          "children": [
+           {
+            "id": "anubisSavePresetBtn",
+            "type": "button",
+            "label": "Save Settings Preset",
+            "onClick": "anubisSavePreset",
+            "style": "secondary"
+           },
+           {
+            "id": "anubisDelPresetBtn",
+            "type": "button",
+            "label": "Delete Picked Preset",
+            "onClick": "anubisDeletePreset",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "anubisPresets",
+          "type": "list",
+          "label": "Settings Presets",
+          "items": [],
+          "onSelect": "anubisLoadPreset"
+         }
+        ],
+        "label": "Batch & Recompress"
+       }
+      ]
+     }
+    ],
+    "onOpen": "anubisOpen"
+   }
+  ],
+  "actions": [
+   {
+    "id": "openMenu",
+    "title": "Anubis",
+    "icon": "speed",
+    "placement": "editor.menu",
+    "panel": "main"
+   },
+   {
+    "id": "openToolbar",
+    "title": "Anubis",
+    "icon": "speed",
+    "placement": "layer.toolbar",
+    "panel": "main"
+   }
+  ]
+ }
+}

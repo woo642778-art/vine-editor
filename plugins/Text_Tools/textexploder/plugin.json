@@ -1,0 +1,383 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.txfx.textexploder",
+ "version": "3.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "TextExploder",
+  "pt-BR": "TextExploder"
+ },
+ "description": {
+  "en": "Splits a text layer into characters, words or lines as separate layers, placement preserved. Independent AUREA counterpart of \"TextExploder\", written from scratch. Not affiliated with or endorsed by its author.",
+  "pt-BR": "Splits a text layer into characters, words or lines as separate layers, placement preserved. Equivalente independente de \"TextExploder\" para o AUREA, escrito do zero. Sem vinculo com o autor original."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "teMain",
+    "title": "TextExploder",
+    "icon": "layers",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "teExB",
+      "type": "button",
+      "label": "Explode",
+      "onClick": "teExplode",
+      "style": "primary"
+     },
+     {
+      "id": "teSec",
+      "type": "section",
+      "collapsed": false,
+      "children": [
+       {
+        "id": "teMode",
+        "type": "choice",
+        "label": "Split Into",
+        "options": [
+         "Characters",
+         "Words",
+         "Lines",
+         "Custom Delimiter"
+        ],
+        "default": 0
+       },
+       {
+        "id": "teDelim",
+        "type": "text",
+        "label": "Delimiter",
+        "default": "",
+        "placeholder": "for Custom: e.g. , or |"
+       },
+       {
+        "id": "teMeasure",
+        "type": "choice",
+        "label": "Placement",
+        "options": [
+         "Rendered Pixels (exact)",
+         "Estimate (fast)"
+        ],
+        "default": 0
+       },
+       {
+        "id": "teR1",
+        "type": "row",
+        "children": [
+         {
+          "id": "teKeep",
+          "type": "toggle",
+          "label": "Keep Original (hidden)",
+          "default": true
+         },
+         {
+          "id": "teNull",
+          "type": "toggle",
+          "label": "Parent To A Null",
+          "default": false
+         }
+        ]
+       },
+       {
+        "id": "teNameByText",
+        "type": "toggle",
+        "label": "Name Layers By Their Text",
+        "default": true
+       },
+       {
+        "id": "teR2",
+        "type": "row",
+        "children": [
+         {
+          "id": "teUnB",
+          "type": "button",
+          "label": "Undo Explode",
+          "onClick": "teUndo",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "teStatus",
+        "type": "label",
+        "text": "Point text: each piece keeps the layer's font, size, colour, effects and transform."
+       }
+      ],
+      "label": "TextExploder"
+     },
+     {
+      "id": "teSec2",
+      "type": "section",
+      "collapsed": false,
+      "children": [
+       {
+        "id": "teOrder",
+        "type": "choice",
+        "label": "Piece Order",
+        "options": [
+         "Layer Order",
+         "Reverse",
+         "Left To Right",
+         "Top To Bottom"
+        ],
+        "default": 0
+       },
+       {
+        "id": "teR3",
+        "type": "row",
+        "children": [
+         {
+          "id": "teStaggerF",
+          "type": "ruler",
+          "label": "Stagger",
+          "default": 2,
+          "unit": "f",
+          "step": 1
+         },
+         {
+          "id": "teDurF",
+          "type": "ruler",
+          "label": "Duration",
+          "default": 12,
+          "unit": "f",
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "teStyle",
+        "type": "choice",
+        "label": "Animate Style",
+        "options": [
+         "Fade",
+         "Rise Up",
+         "Slide In",
+         "Pop Scale"
+        ],
+        "default": 1
+       },
+       {
+        "id": "teR4",
+        "type": "row",
+        "children": [
+         {
+          "id": "teStagB",
+          "type": "button",
+          "label": "Stagger Selected",
+          "onClick": "teStagger",
+          "style": "secondary"
+         },
+         {
+          "id": "teAnimB",
+          "type": "button",
+          "label": "Animate Selected",
+          "onClick": "teAnimate",
+          "style": "secondary"
+         }
+        ]
+       }
+      ],
+      "label": "After Explode"
+     },
+     {
+      "id": "v3Studio",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "v3Note",
+        "type": "label",
+        "text": "After exploding: scatter pieces or stagger their timing."
+       },
+       {
+        "id": "v3RowPreset",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3PresetName",
+          "type": "text",
+          "label": "Panel Preset Name",
+          "default": "My Preset",
+          "placeholder": "Preset name",
+          "multiline": false,
+          "maxLength": 200
+         },
+         {
+          "id": "v3Scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected layers",
+           "All layers"
+          ],
+          "default": 0
+         }
+        ]
+       },
+       {
+        "id": "v3RowPresetBtns",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3SaveBtn",
+          "type": "button",
+          "label": "Save Panel Preset",
+          "onClick": "v3SavePreset",
+          "style": "secondary"
+         },
+         {
+          "id": "v3LoadBtn",
+          "type": "button",
+          "label": "Load Panel Preset",
+          "onClick": "v3LoadPreset",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "v3RowPanelBtns",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3ResetBtn",
+          "type": "button",
+          "label": "Reset Panel",
+          "onClick": "v3ResetPanel",
+          "style": "secondary"
+         },
+         {
+          "id": "v3CopyBtn",
+          "type": "button",
+          "label": "Copy Settings (JSON)",
+          "onClick": "v3CopySettings",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "v3Mode",
+        "type": "choice",
+        "label": "Scatter Direction",
+        "options": [
+         "Both Axes",
+         "Horizontal",
+         "Vertical"
+        ],
+        "default": 0
+       },
+       {
+        "id": "v3RowAmt",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3Amount",
+          "type": "ruler",
+          "label": "Scatter Amount",
+          "default": 90,
+          "unit": "px",
+          "step": 0
+         },
+         {
+          "id": "v3Duration",
+          "type": "ruler",
+          "label": "Duration",
+          "default": 0.8,
+          "unit": "s",
+          "step": 0
+         }
+        ]
+       },
+       {
+        "id": "v3RowStagger",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3Stagger",
+          "type": "ruler",
+          "label": "Stagger",
+          "default": 2,
+          "unit": "frames",
+          "step": 0
+         },
+         {
+          "id": "v3Seed",
+          "type": "ruler",
+          "label": "Random Seed",
+          "default": 1,
+          "unit": "",
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "v3Keyframes",
+        "type": "toggle",
+        "label": "Keyframe The Change",
+        "default": true
+       },
+       {
+        "id": "v3Prefix",
+        "type": "text",
+        "label": "Piece Prefix",
+        "default": "",
+        "placeholder": "Optional prefix",
+        "multiline": false,
+        "maxLength": 200
+       },
+       {
+        "id": "v3BtnA",
+        "type": "button",
+        "label": "Scatter Pieces (seeded)",
+        "onClick": "v3ActionA",
+        "style": "primary"
+       },
+       {
+        "id": "v3BtnB",
+        "type": "button",
+        "label": "Stagger Pieces In Time",
+        "onClick": "v3ActionB",
+        "style": "secondary"
+       },
+       {
+        "id": "v3SummaryBtn",
+        "type": "button",
+        "label": "Add Summary Layer",
+        "onClick": "v3Summary",
+        "style": "secondary"
+       },
+       {
+        "id": "v3Status",
+        "type": "label",
+        "text": "Ready."
+       }
+      ],
+      "label": "Exploder Studio"
+     }
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "id": "txOpen",
+    "title": "TextExploder",
+    "placement": "editor.menu",
+    "panel": "teMain"
+   },
+   {
+    "id": "txBarA",
+    "title": "TextExploder",
+    "placement": "layer.toolbar",
+    "icon": "layers",
+    "panel": "teMain"
+   }
+  ]
+ },
+ "category": "Scripts & Extensions",
+ "permissions": {
+  "clipboard": true
+ }
+}

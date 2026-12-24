@@ -1,0 +1,354 @@
+// ---- aurea-plugins shared helpers (prepended to every pass) ----
+// Colour: linear RGB, premultiplied alpha in/out; fx_straight/fx_out convert.
+vec2 fx_px(vec2 q_uv) { return q_uv * aurea.region.zw; }
+vec2 fx_uv(vec2 q_px) { return q_px / max(aurea.region.zw, vec2(1.0)); }
+vec4 fx_src(vec2 q_uv) { return textureLod(aurea_source, q_uv, 0.0); }
+vec4 fx_straight(vec4 q_c) { return aurea_unpremultiply(q_c); }
+vec4 fx_out(vec4 q_c) { return aurea_premultiply(vec4(max(q_c.rgb, vec3(0.0)), clamp(q_c.a, 0.0, 1.0))); }
+float fx_luma(vec3 q_c) { return aurea_luma(max(q_c, vec3(0.0))); }
+vec3 fx_srgb(vec3 q_c) { return aurea_linear_to_srgb(max(q_c, vec3(0.0))); }
+vec3 fx_lin(vec3 q_c) { return aurea_srgb_to_linear(max(q_c, vec3(0.0))); }
+float fx_hash(vec2 q_p) { return aurea_hash(q_p); }
+float fx_hash1(float q_p) { return aurea_hash(vec2(q_p, q_p * 1.37 + 11.1)); }
+vec2 fx_hash2(vec2 q_p) { return aurea_hash2(q_p); }
+float fx_noise(vec2 q_p) { return aurea_noise(q_p); }
+float fx_fbm(vec2 q_p, int q_oct) { return aurea_fbm(q_p, q_oct); }
+vec2 fx_rot(vec2 q_v, float q_a) { float q_c = cos(q_a); float q_s = sin(q_a); return vec2(q_c * q_v.x - q_s * q_v.y, q_s * q_v.x + q_c * q_v.y); }
+// AE direction convention: 0 = up, clockwise, y down.
+vec2 fx_dir(float q_a) { return vec2(sin(q_a), -cos(q_a)); }
+float fx_inlayer(vec2 q_uv) {
+    vec2 q_l = aurea_layer_uv(q_uv);
+    return step(0.0, q_l.x) * step(q_l.x, 1.0) * step(0.0, q_l.y) * step(q_l.y, 1.0);
+}
+vec3 fx_rgb2hsv(vec3 q_c) {
+    vec4 q_K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+    vec4 q_p = mix(vec4(q_c.bg, q_K.wz), vec4(q_c.gb, q_K.xy), step(q_c.b, q_c.g));
+    vec4 q_q = mix(vec4(q_p.xyw, q_c.r), vec4(q_c.r, q_p.yzx), step(q_p.x, q_c.r));
+    float q_d = q_q.x - min(q_q.w, q_q.y);
+    return vec3(abs(q_q.z + (q_q.w - q_q.y) / (6.0 * q_d + 1e-6)), q_d / (q_q.x + 1e-6), q_q.x);
+}
+vec3 fx_hsv2rgb(vec3 q_c) {
+    vec3 q_p = abs(fract(q_c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+    return q_c.z * mix(vec3(1.0), clamp(q_p - 1.0, 0.0, 1.0), q_c.y);
+}
+// Blend modes on straight-alpha linear colours. 0 Normal 1 Add 2 Multiply
+// 3 Screen 4 Overlay 5 Soft Light 6 Hard Light 7 Darken 8 Lighten
+// 9 Difference 10 Exclusion 11 Subtract
+vec3 fx_blend(vec3 q_base, vec3 q_top, float q_mode) {
+    int q_m = int(floor(q_mode + 0.5));
+    if (q_m == 1) return q_base + q_top;
+    if (q_m == 2) return q_base * q_top;
+    if (q_m == 3) return q_base + q_top - q_base * q_top;
+    if (q_m == 4) return mix(2.0 * q_base * q_top, 1.0 - 2.0 * (1.0 - q_base) * (1.0 - q_top), step(0.5, q_base));
+    if (q_m == 5) return mix(q_base - (1.0 - 2.0 * q_top) * q_base * (1.0 - q_base),
+                             q_base + (2.0 * q_top - 1.0) * (sqrt(max(q_base, 0.0)) - q_base), step(0.5, q_top));
+    if (q_m == 6) return mix(2.0 * q_base * q_top, 1.0 - 2.0 * (1.0 - q_base) * (1.0 - q_top), step(0.5, q_top));
+    if (q_m == 7) return min(q_base, q_top);
+    if (q_m == 8) return max(q_base, q_top);
+    if (q_m == 9) return abs(q_base - q_top);
+    if (q_m == 10) return q_base + q_top - 2.0 * q_base * q_top;
+    if (q_m == 11) return max(q_base - q_top, 0.0);
+    return q_top;
+}
+vec4 fx_composite(vec4 q_top, vec4 q_bot, float q_mode) {
+    vec4 q_t = fx_straight(q_top); vec4 q_b = fx_straight(q_bot);
+    vec3 q_mixed = mix(q_t.rgb, fx_blend(q_b.rgb, q_t.rgb, q_mode), q_b.a);
+    float q_al = q_t.a + q_b.a * (1.0 - q_t.a);
+    return vec4(q_mixed * q_t.a + q_b.rgb * q_b.a * (1.0 - q_t.a), q_al);
+}
+// Golden-angle disc blur of the source, radius in layer px. q_taps <= 64.
+vec4 fx_blur_src(vec2 q_uv, float q_radius_px, int q_taps) {
+    if (q_radius_px < 0.5) return fx_src(q_uv);
+    vec4 q_sum = vec4(0.0); float q_wsum = 0.0;
+    for (int q_i = 0; q_i < 64; ++q_i) {
+        if (q_i >= q_taps) break;
+        float q_t = (float(q_i) + 0.5) / float(q_taps);
+        float q_a = float(q_i) * 2.39996323;
+        float q_r = q_radius_px * sqrt(max(q_t, 0.0));
+        float q_w = exp(-2.2 * q_t);
+        q_sum += fx_src(q_uv + fx_uv(vec2(cos(q_a), sin(q_a)) * q_r)) * q_w;
+        q_wsum += q_w;
+    }
+    return q_sum / max(q_wsum, 1e-5);
+}
+// Same disc blur for an arbitrary sampler (previous pass).
+vec4 fx_blur_tex(sampler2D q_s, vec2 q_uv, float q_radius_px, int q_taps) {
+    if (q_radius_px < 0.5) return textureLod(q_s, q_uv, 0.0);
+    vec4 q_sum = vec4(0.0); float q_wsum = 0.0;
+    for (int q_i = 0; q_i < 64; ++q_i) {
+        if (q_i >= q_taps) break;
+        float q_t = (float(q_i) + 0.5) / float(q_taps);
+        float q_a = float(q_i) * 2.39996323;
+        float q_r = q_radius_px * sqrt(max(q_t, 0.0));
+        float q_w = exp(-2.2 * q_t);
+        q_sum += textureLod(q_s, q_uv + fx_uv(vec2(cos(q_a), sin(q_a)) * q_r), 0.0) * q_w;
+        q_wsum += q_w;
+    }
+    return q_sum / max(q_wsum, 1e-5);
+}
+// Soft thresholded highlights (premultiplied), for glow/flare passes.
+vec4 fx_bright(vec4 q_c, float q_thresh, float q_soft) {
+    float q_l = fx_luma(q_c.rgb);
+    float q_k = smoothstep(q_thresh, q_thresh + max(q_soft, 0.001), q_l);
+    return q_c * q_k;
+}
+float fx_voronoi(vec2 q_p, out vec2 q_id, out float q_edge) {
+    vec2 q_i = floor(q_p); vec2 q_f = fract(q_p);
+    float q_f1 = 8.0; float q_f2 = 8.0; vec2 q_best = vec2(0.0);
+    for (int q_y = -1; q_y <= 1; ++q_y) {
+        for (int q_x = -1; q_x <= 1; ++q_x) {
+            vec2 q_g = vec2(float(q_x), float(q_y));
+            vec2 q_o = fx_hash2(q_i + q_g);
+            vec2 q_r = q_g + q_o - q_f;
+            float q_d = dot(q_r, q_r);
+            if (q_d < q_f1) { q_f2 = q_f1; q_f1 = q_d; q_best = q_i + q_g; }
+            else if (q_d < q_f2) { q_f2 = q_d; }
+        }
+    }
+    q_id = q_best;
+    q_edge = sqrt(q_f2) - sqrt(q_f1);
+    return sqrt(q_f1);
+}
+
+// ---- P0 flare engine helpers (own maths) ----
+float fl_hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float fl_vnoise(vec2 p){
+  vec2 i=floor(p); vec2 f=fract(p); vec2 u=f*f*(3.0-2.0*f);
+  return mix(mix(fl_hash(i),fl_hash(i+vec2(1.0,0.0)),u.x),
+             mix(fl_hash(i+vec2(0.0,1.0)),fl_hash(i+vec2(1.0,1.0)),u.x),u.y);
+}
+float fl_fbm(vec2 p){
+  float s=0.0; float a=0.55;
+  for(int i=0;i<4;i++){ s+=a*fl_vnoise(p); p=p*2.17+vec2(13.7,7.9); a*=0.5; }
+  return s;
+}
+float fl_noise1(float t,float fl_seed){
+  float i=floor(t); float f=fract(t); float u=f*f*(3.0-2.0*f);
+  return mix(fl_hash(vec2(i,fl_seed)),fl_hash(vec2(i+1.0,fl_seed)),u);
+}
+vec3 fl_spectral(float t){
+  return 0.55+0.45*cos(6.2831853*(t*vec3(1.0,1.0,1.0)+vec3(0.00,0.33,0.67)));
+}
+vec3 fl_sat(vec3 c,float f){ float l=fx_luma(c); return max(mix(vec3(l),c,f),vec3(0.0)); }
+vec3 fl_hue(vec3 c,float sh){
+  vec3 hsv=fx_rgb2hsv(max(c,vec3(0.0))); hsv.x=fract(hsv.x+sh);
+  hsv.z=max(hsv.z,0.35); return fx_hsv2rgb(hsv);
+}
+vec3 fl_coat(vec3 base,float hueSh,float satF){
+  vec3 c=fl_hue(base,hueSh);
+  return fl_sat(c,satF)*1.15;
+}
+float fl_poly(vec2 p,float r,float sides,float rot){
+  vec2 q=fx_rot(p,-rot);
+  float seg=6.2831853/max(sides,3.0);
+  float a=mod(atan(q.y,q.x),seg)-seg*0.5;
+  return length(q)*cos(a)-r*cos(seg*0.5);
+}
+float fl_chan(vec4 c,float fl_mode){
+  int m=int(floor(fl_mode+0.5));
+  if(m==1) return c.r; if(m==2) return c.g; if(m==3) return c.b;
+  if(m==4) return c.a; return fx_luma(c.rgb);
+}
+vec3 fl_temp(vec3 c,float warm){
+  return c*vec3(1.0+warm*0.30,1.0+warm*0.06,1.0-warm*0.30);
+}
+float fl_ease(float t,float curve,float mod_){
+  t=clamp(t,0.0,1.0);
+  int m=int(floor(curve+0.5));
+  float s=t*t*(3.0-2.0*t);
+  float r=s;
+  if(m==0) r=t;
+  else if(m==2) r=t*t;
+  else if(m==3) r=1.0-(1.0-t)*(1.0-t);
+  else if(m==4) r=t*t*t*(t*(t*6.0-15.0)+10.0);
+  else if(m==5) r=s+sin(t*3.14159)*0.06*(1.0-t);
+  else if(m==6) r=s+sin(t*12.0)*0.05*(1.0-t)*(1.0-t);
+  return clamp(mix(r,s,clamp(mod_-0.8,0.0,0.6)),0.0,1.0);
+}
+// BCC+ Streaks — P0 flare rebuild (own maths): soft-knee brightpass + synthetic
+// light splat, HDR core, multi-scale bloom, anamorphic streak gather, aperture
+// ghost train + mirrored ghosts, rainbow halo, lit dirt/scratches, occlusion +
+// edge fade. Vendor character: BCC+ streaks.
+
+vec4 aurea_main(vec2 uv){
+
+  // profile bases (vendor character), then every param applied below
+  vec2 vPos=vec2(0.68,0.30); vec2 vPivot=vec2(0.5,0.5); vec2 vPosOff=vec2(0.0);
+  vec2 vMaskCenter=vec2(0.5,0.5); vec2 vSecPoint=vec2(0.3,0.65); float vSecPointAmt=0.0;
+  vec3 cCore=vec3(1.0,0.88,0.70); vec3 cGhost=vec3(0.45,0.70,1.0);
+  vec3 cStreak=vec3(0.55,0.75,1.0); vec3 cHalo=vec3(0.65,0.80,1.0);
+  vec3 cGlow=vec3(1.0,0.90,0.75); vec3 cRay=vec3(1.0,0.85,0.60);
+  vec3 cStar=vec3(1.0,0.95,0.85); vec3 cEdge=vec3(1.0,0.75,0.45);
+  vec3 cSec1=vec3(0.35,0.85,0.65); vec3 cSec2=vec3(0.95,0.45,0.85);
+  vec3 cSec3=vec3(1.0,0.55,0.30); vec3 cFlash=vec3(1.0,0.95,0.85);
+  vec3 cOrb=vec3(0.55,0.75,1.0); vec3 cTint=vec3(1.0);
+  vec3 cShadow=vec3(0.05,0.08,0.16); vec3 cHigh=vec3(1.0,0.92,0.80);
+  vec3 cMid=vec3(0.55,0.60,0.70); vec3 cBg=vec3(0.02,0.03,0.06);
+  vec3 cGuide=vec3(1.0,0.82,0.20); vec3 cMask=vec3(0.0,1.0,0.0);
+  float vBright=1.0; float vScale=1.0; float vAspect=1.0;
+  float vScaleX=1.0; float vScaleY=1.0; float vSoft=0.5;
+  float vThr=0.55; float vThrSoft=0.35;
+  float vStreak=1.0; float vStreakLen=340.0; float vStreakWid=3.2;
+  float vStreakAng=0.0; float vStreakFall=0.55; float vVertLen=0.0;
+  float vSecond=0.45; float vStreakCnt=1.0; float vStreakType=0.0; float vBothDir=1.0;
+  float vGhost=0.25; float vGhostCnt=7.0; float vGhostSize=1.0;
+  float vGhostSpread=1.0; float vGhostSoft=0.5; float vGhostSat=1.0; float vGhostY=1.0;
+  float vHalo=0.35; float vHaloRad=300.0; float vHaloWid=1.0; float vHaloSoft=0.4;
+  float vCore=1.0; float vCoreSize=46.0;
+  float vGlow=0.85; float vGlowRad=90.0; float vGlowSoft=0.5; float vGlowTintAmt=0.35;
+  float vFinGlowRad=60.0; float vFinGlowThr=0.0;
+  float vRays=0.0; float vRaysLen=420.0; float vRaysCnt=24.0;
+  float vRaysAng=0.0; float vRaysSharp=1.0;
+  float vSpike=0.1; float vSpikeCnt=6.0; float vSpikeLen=340.0;
+  float vDirt=0.12; float vDirtSize=1.0;
+  float vChroma=0.5; float vChromaPx=0.0; float vChromaAng=0.0;
+  float vFlick=0.0; float vFlickSpd=6.0; float vFlickRand=0.5; float vFlickType=0.0;
+  float vPulse=0.0; float vPulseSpd=1.0; float vPulsePhase=0.0;
+  float vAnimAmt=0.0; float vAnimSpd=1.0; float vAnimPhase=0.0; float vLoopDur=0.0; float vLoopAnim=0.0;
+  float vSeed=3.7; float vQuality=1.0; float vRot=0.0; float vWarm=0.0;
+  float vFlareSat=1.05; float vHueCycle=0.0; float vSpin=0.0; float vShimmer=0.0;
+  float vNoise=0.0; float vNoiseScale=1.0;
+  float vVeil=0.45; float vCaustic=0.16; float vFan=0.14; float vSpiral=0.10;
+  float vOrb=0.30; float vRainbow=0.3; float vDisc=0.34; float vEllipse=0.18;
+  float vBands=0.30; float vEdgeStreak=0.20; float vDiffract=0.30; float vScratch=0.25;
+  float vSecGhost=0.40; float vTintAmt=0.0; float vUseColor=1.0; float vTintBg=0.0;
+  float vOccAmt=0.55; float vOccThr=0.45; float vOccSoft=0.35; float vOccChan=0.0; float vOccInvert=0.0;
+  float vEdgeFade=280.0; float vLayerEdgeFade=0.0; float vEdgeAmt=0.0; float vEdgeWid=12.0;
+  float vTransPct=0.0; float vTransReverse=0.0; float vTransDir=0.0;
+  float vEaseCurve=1.0; float vEaseMod=1.0; float vTiles=1.0; float vTransDolly=0.0;
+  float vMotionBlur=0.0; float vFlash=0.65; float vAnimMode=1.0;
+  float vSrcMix=1.0; float vSrcBright=1.0; float vSrcSat=1.0; float vSrcDark=0.0; float vSrcBrightMix=0.0;
+  float vDepth=1.0; float vDepthZ=1.0; float vParallax=0.4; float vStreakXform=1.0;
+  float vOval=1.0; float vBarrel=0.0; float vSqueeze=1.0; float vWidthScale=1.0;
+  float vLensVar=0.0; float vModeVar=0.0; float vVariantHue=0.0; float vIrisSides=6.0;
+  float vIrisRot=0.0; float vFlareBlur=0.0; float vHoldout=0.0; float vFlareSize=170.0;
+  float vTrackMod=1.0; float vTrackThr=0.35; float vManual=0.0; float vTrackColor=0.0;
+  float vLinear=0.0; float vGlowUnder=0.0; float vExpand=0.0; float vSubpixel=0.0;
+  float vSectionGate=1.0; float vHotSpeed=1.0; float vStreakAlpha=0.0;
+  float vColorMode=1.0; float vColorPreset=0.0; float vPosMode=0.0; float vFlip=0.0;
+  float vEdgeMode=0.0; float vBorderMode=0.0; float vCurveOn=0.0; float vGradOn=0.0;
+  float vTrackLayerOn=0.0; float vFlareBlend=-1.0;
+  float vMaskSize=0.75; float vMaskFeather=0.35; float vMaskOpacity=1.0;
+  float vMaskChoke=0.0; float vMaskLo=0.0; float vMaskHi=1.0; float vMaskRange=0.5;
+  float vMaskTol=0.25; float vMaskAngle=0.0; float vMaskBlend=1.0;
+  float vMaskSizeX=1.0; float vMaskSizeY=1.0; float vMaskUse=0.0; float vMaskInvert=0.0;
+  float vMaskShape=0.0; float vMaskChan=0.0; float vMaskCombine=0.0; float vMaskMode=0.0;
+  float vAlphaGain=1.0; float vAlphaGamma=1.0; float vAlphaChoke=0.0;
+  float vPremultFix=0.0; float vPreserveAlpha=0.0; float vAlphaFrom=0.0; float vAlphaMix=1.0;
+  float vOpacityEnum=1.0;
+  float vDetailRad=3.0; float vDetailThr=0.0;
+  float vGrain=0.0; float vGrainSize=1.5; float vGrainChroma=0.0; float vGrainSpeed=24.0; float vGrainAnim=1.0;
+  float vVig=0.0; float vVigRad=0.85; float vVigSoft=0.5; float vVigRound=0.5;
+  float vPosterLevels=12.0; float vPosterMix=0.0; float vPixelSize=6.0; float vPixelMix=0.0;
+  float vOrigMix=0.0; float vEffectMix=1.0; float vOpacity=1.0; float vBlendAmt=1.0;
+  float vBlendMode=0.0; float vRenderMode=0.0; float vViewMode=0.0;
+  float vCompareMode=0.0; float vComparePos=0.5; float vGpuMode=0.0; float vOutputGain=1.0;
+  float vBgOpacity=0.85; float vBgBright=1.0; float vBgMode=0.0;
+  float vRevealBright=1.0; float vRevealSat=1.0; float vRevealScale=1.0; float vRevealOpacity=1.0;
+  float vCrop=0.0; float vGuideOn=0.0; float vGuideOpacity=0.75;
+
+  vCompareMode=0.0;
+  if(xCompareMode>-0.5&&xCompareMode<0.5) vCompareMode=0.0;
+  if(xCompareMode>0.5&&xCompareMode<1.5) vCompareMode=1.0;
+  if(xCompareMode>1.5&&xCompareMode<2.5) vCompareMode=2.0;
+  vComparePos=(xComparePos*0.01);
+  vViewMode=0.0;
+  if(viewMode>-0.5&&viewMode<0.5) vViewMode=0.0;
+  if(viewMode>0.5&&viewMode<1.5) vViewMode=2.0;
+  vFlareBlend=-1.0;
+  if(blend>-0.5&&blend<0.5) vFlareBlend=-1.0;
+  if(blend>0.5&&blend<1.5) vFlareBlend=3.0;
+  vBright*=(brightness*0.01)*1.0;
+  vStreakLen=(horizontalStreaks);
+  vVertLen=(verticalStreaks);
+  cSec1=mix(cSec1,glowColor.rgb,0.85);
+  vTintAmt=max(vTintAmt,(tintAmt*0.01));
+  vStreakAng=(streakAngle);
+  vStreakFall=(streakFalloff*0.01);
+  vStreakWid=max(streakSoftness,0.4);
+  vSecond*=(diagonalAmt*0.01)*1.0;
+  vCore*=(coreGlow*0.01)*1.0;
+  vMaskRange=(mattePosition*0.01);
+  vMaskRange=(matteRange*0.01);
+  vMaskFeather=max(vMaskFeather,clamp((matteBlur)*0.01,0.0,1.0));
+  vAlphaFrom=max(vAlphaFrom,(glowFromAlpha*0.01));
+  vBright*=mix(1.0,clamp(1.0+(ccBrightness*0.01),0.0,4.0),0.65);
+  vWarm+=(ccTemperature*0.01);
+  vOrigMix=max(vOrigMix,(mixOriginal*0.01));
+  vGpuMode=gpuRendering;
+  vMaskMode=xMatteMode;
+  vMaskCenter=xMatteCenter;
+  vMaskSize=(xMatteRadius*0.01);
+  vMaskFeather=max(vMaskFeather,(xMatteFeather*0.01));
+  vMaskLo=(xMatteLumaLo*0.01);
+  vMaskHi=(xMatteLumaHi*0.01);
+  cMask=xMatteChroma.rgb;
+  vMaskTol=(xMatteChromaTol*0.01);
+  vMaskTol=(xMatteChromaSoft*0.01);
+  vMaskInvert=max(vMaskInvert,xMatteInvert);
+  vDetailRad=(xDetailRadius);
+  vGlow*=(xGlowAmt*0.01)*1.0;
+  vGlowRad=(xGlowRadius);
+  vEaseMod*=mix(1.0,clamp(xGlowThresh/60.0,0.0,4.0),0.5);
+  vEaseMod*=mix(1.0,clamp(xGlowSoft/40.0,0.0,4.0),0.5);
+  cGlow=xGlowColor.rgb;
+  vGlowTintAmt=(xGlowTintAmt*0.01);
+  vGlow*=mix(1.0,clamp(1.0+(xHalation*0.01),0.0,4.0),0.65);
+  vAnimSpd*=clamp(xAnimSpeed/1.0,0.0,4.0);
+  vAnimPhase+=xAnimPhase;
+  vPulse=max(vPulse,(xPulseAmt*0.01));
+  vPulseSpd=xPulseSpeed;
+  vFlick=max(vFlick,(xFlickerAmt*0.01));
+  vSeed+=xSeed*0.6180339;
+  vGrain=max(vGrain,(xGrainAmt*0.01));
+  vGrainSize=max((xGrainSize),0.4);
+  vGrainChroma=(xGrainChroma*0.01);
+  vDetailRad=(xVigRadius*3.0);
+  vBlendMode=0.0;
+  if(xBlendMode>-0.5&&xBlendMode<0.5) vBlendMode=0.0;
+  if(xBlendMode>0.5&&xBlendMode<1.5) vBlendMode=1.0;
+  if(xBlendMode>1.5&&xBlendMode<2.5) vBlendMode=2.0;
+  if(xBlendMode>2.5&&xBlendMode<3.5) vBlendMode=3.0;
+  if(xBlendMode>3.5&&xBlendMode<4.5) vBlendMode=4.0;
+  if(xBlendMode>4.5&&xBlendMode<5.5) vBlendMode=5.0;
+  if(xBlendMode>5.5&&xBlendMode<6.5) vBlendMode=6.0;
+  if(xBlendMode>6.5&&xBlendMode<7.5) vBlendMode=7.0;
+  if(xBlendMode>7.5&&xBlendMode<8.5) vBlendMode=8.0;
+  if(xBlendMode>8.5&&xBlendMode<9.5) vBlendMode=9.0;
+  if(xBlendMode>9.5&&xBlendMode<10.5) vBlendMode=10.0;
+  if(xBlendMode>10.5&&xBlendMode<11.5) vBlendMode=11.0;
+  vBlendAmt*=(xBlendAmt*0.01);
+  vOpacity*=(xOpacity*0.01);
+  vAlphaGain*=(xAlphaScale*0.01);
+  // Soft-knee brightpass BEFORE any blur/gather: highlights keep HDR
+  // energy instead of being diluted by a normalised disc, and the knee
+  // is wide so mid highlights still feed bloom/streaks/ghosts.
+  vec4 srcP=fx_src(uv);
+  vec4 srcS=fx_straight(srcP);
+  float lum=fx_luma(srcS.rgb)*clamp(srcS.a,0.0,1.0);
+  float thrLin=pow(clamp(vThr,0.02,1.15),2.2)*1.18;
+  float knee=0.045+vThrSoft*0.15;
+  float w=smoothstep(thrLin-knee,thrLin+knee,lum);
+  float hdr=0.32+lum*1.45;
+  vec3 bright=srcS.rgb*w*hdr*clamp(srcS.a,0.0,1.0);
+  float brightA=lum*w;
+  // Synthetic light splat: the generated flare's own source, so bloom,
+  // anamorphic streak gather and mirrored ghosts emanate from the light
+  // even over a dark plate. sqrt brightness: pass 2 applies the rest.
+  float splat=0.55;
+  if(splat>0.001){
+    vec2 pPx=fx_px(uv);
+    vec2 posPx=fx_px(vPos+vPosOff);
+    vec2 d=pPx-posPx;
+    float asp=aurea.region.z/max(aurea.region.w,1.0);
+    float resS=clamp(aurea.region.w/1080.0,0.45,1.6);
+    float rCore=max(vCoreSize*0.42*vScale*resS,3.0);
+    float coreG=exp(-dot(d,d)/(rCore*rCore));
+    float haloG=exp(-length(d)/max(68.0*vScale*resS,8.0));
+    vec3 fl_tint=fl_sat(cCore,1.05);
+    float inten=splat*sqrt(max(vBright,0.0))*vCore;
+    bright+=fl_tint*(coreG*2.2+haloG*0.15)*inten;
+    brightA+=coreG*inten;
+  }
+  return vec4(max(bright,vec3(0.0)),clamp(brightA,0.0,4.0));
+}
