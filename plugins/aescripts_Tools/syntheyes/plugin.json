@@ -1,0 +1,244 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.boris-fx.syntheyes",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "SynthEyes",
+  "pt-BR": "SynthEyes"
+ },
+ "description": {
+  "en": "3D camera/object tracking stand-in: manual tracker points, focal/FOV solve estimate, ground-plane grid, attach and solve JSON export. Automatic feature tracking is not available in AUREA. Independent counterpart of the Boris FX tool \"SynthEyes\" for AUREA, written from scratch. Not affiliated with or endorsed by Boris FX.",
+  "pt-BR": "3D camera/object tracking stand-in: manual tracker points, focal/FOV solve estimate, ground-plane grid, attach and solve JSON export. Automatic feature tracking is not available in AUREA. Independent counterpart of the Boris FX tool \"SynthEyes\" for AUREA, written from scratch. Not affiliated with or endorsed by Boris FX."
+ },
+ "category": "Boris FX",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "SynthEyes",
+    "icon": "camera",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Create Trackers",
+      "onClick": "seCreate",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. 3D camera/object tracking stand-in: manual tracker points, focal/FOV solve estimate, ground-plane grid, attach and solve JSON export. Automatic feature tracking is not available in"
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Solve",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "seNote",
+          "type": "label",
+          "text": "3D camera tracking stand-in: tracker points + focal/ground-plane solve estimate. No feature tracking in AUREA."
+         },
+         {
+          "id": "sePoints",
+          "type": "slider",
+          "label": "Tracker Points",
+          "min": 4,
+          "max": 40,
+          "default": 14,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "seFov",
+          "type": "slider",
+          "label": "Camera FOV (deg)",
+          "min": 18,
+          "max": 140,
+          "default": 54,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "seSpread",
+          "type": "slider",
+          "label": "Point Spread (%)",
+          "min": 10,
+          "max": 120,
+          "default": 72,
+          "step": 2,
+          "unit": "%"
+         },
+         {
+          "id": "seCreateB",
+          "type": "button",
+          "label": "Create Trackers",
+          "onClick": "seCreate",
+          "style": "primary"
+         },
+         {
+          "id": "seSolveB",
+          "type": "button",
+          "label": "Solve Camera",
+          "onClick": "seSolve"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Scene",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "seGroundB",
+          "type": "button",
+          "label": "Add Ground Plane Grid",
+          "onClick": "seGround"
+         },
+         {
+          "id": "seAttachB",
+          "type": "button",
+          "label": "Attach Selected To Solve",
+          "onClick": "seAttach"
+         },
+         {
+          "id": "seSmooth",
+          "type": "slider",
+          "label": "Track Smoothing (%)",
+          "min": 0,
+          "max": 100,
+          "default": 35,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "seSmoothB",
+          "type": "button",
+          "label": "Smooth Trackers",
+          "onClick": "seSmoothApply"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Data",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "seExportB",
+          "type": "button",
+          "label": "Copy Solve JSON",
+          "onClick": "seExport"
+         },
+         {
+          "id": "seCsv",
+          "type": "text",
+          "label": "Import Trackers CSV",
+          "default": "trk1,420,610\ntrk2,1180,590",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "seImportB",
+          "type": "button",
+          "label": "Import Trackers",
+          "onClick": "seImport"
+         },
+         {
+          "id": "seClearB",
+          "type": "button",
+          "label": "Clear SynthEyes Layers",
+          "onClick": "seClear"
+         },
+         {
+          "id": "seAuditB",
+          "type": "button",
+          "label": "Audit Solve",
+          "onClick": "seAudit"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "gmPresetSel",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Wide FOV",
+           "Tele FOV",
+           "Many Trackers",
+           "Few Trackers",
+           "Ground Plane",
+           "Attach Object",
+           "Smooth Tracks",
+           "CSV Import",
+           "Export Solve",
+           "Tight Spread",
+           "Wide Spread",
+           "Audit Ready",
+           "Solve Check"
+          ],
+          "default": 0
+         },
+         {
+          "id": "gmPresetBtn",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "gmApplyPreset"
+         },
+         {
+          "id": "gmPresetNote",
+          "type": "label",
+          "text": "Presets set this panel's controls; then run the main action. Settings also persist via Save/Load."
+         },
+         {
+          "id": "gmSaveBtn",
+          "type": "button",
+          "label": "Save Settings",
+          "onClick": "gmSaveSettings"
+         },
+         {
+          "id": "gmLoadBtn",
+          "type": "button",
+          "label": "Load Settings",
+          "onClick": "gmLoadSettings"
+         },
+         {
+          "id": "gmInfoBtn",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

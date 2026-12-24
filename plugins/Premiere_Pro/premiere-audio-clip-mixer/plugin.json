@@ -1,0 +1,290 @@
+{
+ "aureaPlugin": 3,
+ "id": "community.premiere-resolve.premiere-audio-clip-mixer",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Premiere Audio Clip Mixer",
+  "pt-BR": "Premiere Audio Clip Mixer"
+ },
+ "description": {
+  "en": "Audio Clip Mixer panel: per-clip volume, pan, channel trims, mute, fades, speed, trims, EQ, compression, reverb and an effect slot applied to selected audio layers. Independent counterpart of the Adobe Premiere Pro tool \"Audio Clip Mixer\" for AUREA, written from scratch; honest approximation where AUREA DSP differs. Not affiliated with or endorsed by Adobe.",
+  "pt-BR": "Audio Clip Mixer panel: per-clip volume, pan, channel trims, mute, fades, speed, trims, EQ, compression, reverb and an effect slot applied to selected audio layers. Equivalente independente da ferramenta \"Audio Clip Mixer\" do Adobe Premiere Pro para o AUREA, escrito do zero. Sem vinculo com a Adobe."
+ },
+ "category": "Premiere Pro",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": {
+     "en": "Premiere Audio Clip Mixer",
+     "pt-BR": "Premiere Audio Clip Mixer"
+    },
+    "icon": "waveform",
+    "placement": [
+     "editor.panel",
+     "home.tab"
+    ],
+    "onOpen": "onOpen",
+    "controls": [
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Premiere Audio Clip Mixer"
+     },
+     {
+      "id": "volume",
+      "type": "slider",
+      "label": "Clip Volume (dB)",
+      "min": -48,
+      "max": 24,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "pan",
+      "type": "slider",
+      "label": "Clip Pan",
+      "min": -100,
+      "max": 100,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "leftTrim",
+      "type": "slider",
+      "label": "Left Trim (dB)",
+      "min": -24,
+      "max": 24,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "rightTrim",
+      "type": "slider",
+      "label": "Right Trim (dB)",
+      "min": -24,
+      "max": 24,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "muteClip",
+      "type": "toggle",
+      "label": "Mute Clip",
+      "default": false
+     },
+     {
+      "id": "fadeIn",
+      "type": "slider",
+      "label": "Fade In (s)",
+      "min": 0,
+      "max": 10,
+      "step": 0,
+      "default": 0.5
+     },
+     {
+      "id": "fadeOut",
+      "type": "slider",
+      "label": "Fade Out (s)",
+      "min": 0,
+      "max": 10,
+      "step": 0,
+      "default": 0.5
+     },
+     {
+      "id": "speed",
+      "type": "slider",
+      "label": "Speed / Stretch (%)",
+      "min": 25,
+      "max": 400,
+      "step": 0,
+      "default": 100
+     },
+     {
+      "id": "trimIn",
+      "type": "slider",
+      "label": "Trim In Offset (s)",
+      "min": -5,
+      "max": 5,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "trimOut",
+      "type": "slider",
+      "label": "Trim Out Offset (s)",
+      "min": -5,
+      "max": 5,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "effectSlot",
+      "type": "choice",
+      "label": "Effect Slot",
+      "options": [
+       "None",
+       "DeNoise",
+       "Graphic EQ 10-Band",
+       "Studio Reverb",
+       "Analog Delay",
+       "Dynamics"
+      ],
+      "default": 0
+     },
+     {
+      "id": "effectAmount",
+      "type": "slider",
+      "label": "Effect Amount (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 50
+     },
+     {
+      "id": "eqLow",
+      "type": "slider",
+      "label": "EQ Low (dB)",
+      "min": -18,
+      "max": 18,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "eqMid",
+      "type": "slider",
+      "label": "EQ Mid (dB)",
+      "min": -18,
+      "max": 18,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "eqHigh",
+      "type": "slider",
+      "label": "EQ High (dB)",
+      "min": -18,
+      "max": 18,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "compThreshold",
+      "type": "slider",
+      "label": "Comp Threshold (dB)",
+      "min": -48,
+      "max": 0,
+      "step": 0,
+      "default": -18
+     },
+     {
+      "id": "compRatio",
+      "type": "slider",
+      "label": "Comp Ratio",
+      "min": 1,
+      "max": 20,
+      "step": 0,
+      "default": 3
+     },
+     {
+      "id": "reverbAmt",
+      "type": "slider",
+      "label": "Reverb Amount (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 18
+     },
+     {
+      "id": "keyframeMode",
+      "type": "choice",
+      "label": "Keyframe Mode",
+      "options": [
+       "Off",
+       "Volume",
+       "Pan",
+       "Effect Amount"
+      ],
+      "default": 1
+     },
+     {
+      "id": "normalizeClip",
+      "type": "toggle",
+      "label": "Normalize Clip",
+      "default": false
+     },
+     {
+      "id": "normalizeTarget",
+      "type": "slider",
+      "label": "Normalize Target (dB)",
+      "min": -24,
+      "max": 0,
+      "step": 0,
+      "default": -3
+     },
+     {
+      "id": "dcOffset",
+      "type": "toggle",
+      "label": "Remove DC Offset",
+      "default": false
+     },
+     {
+      "id": "widthAmt",
+      "type": "slider",
+      "label": "Stereo Width (%)",
+      "min": 0,
+      "max": 200,
+      "step": 0,
+      "default": 100
+     },
+     {
+      "id": "applyClip",
+      "type": "button",
+      "label": "Apply to Selected Clips",
+      "onClick": "applyClip"
+     },
+     {
+      "id": "addFadeMarkers",
+      "type": "button",
+      "label": "Add Fade Markers",
+      "onClick": "addFadeMarkers"
+     },
+     {
+      "id": "listClips",
+      "type": "button",
+      "label": "List Audio Clips",
+      "onClick": "listClips"
+     },
+     {
+      "id": "resetClip",
+      "type": "button",
+      "label": "Reset",
+      "onClick": "resetClip"
+     },
+     {
+      "id": "showReport",
+      "type": "button",
+      "label": "Show Report",
+      "onClick": "showReport"
+     },
+     {
+      "id": "report",
+      "type": "list",
+      "label": "Report",
+      "items": []
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Premiere Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ],
+  "actions": []
+ }
+}

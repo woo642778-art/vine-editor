@@ -1,0 +1,335 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.premiere-resolve.resolve-surface-tracker",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve Surface Tracker",
+  "pt-BR": "Resolve Surface Tracker"
+ },
+ "description": {
+  "en": "Resolve Surface Tracker: surface tracker panel: corner-pin style nulls and mesh warp keys for screens, signs and walls (manual approximation). Independent counterpart of the Blackmagic Design DaVinci Resolve tool \"Surface Tracker\" for AUREA, written from scratch. Not affiliated with or endorsed by Blackmagic Design.",
+  "pt-BR": "Resolve Surface Tracker: surface tracker panel: corner-pin style nulls and mesh warp keys for screens, signs and walls (manual approximation). Independent counterpart of the Blackmagic Design DaVinci Resolve tool \"Surface Tracker\" for AUREA, written from scratch. Not affiliated with or endorsed by Blackmagic Design."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "category": "DaVinci Resolve",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "rvMain",
+    "title": "Resolve Surface Tracker",
+    "icon": "sparkles",
+    "placement": [
+     "editor.panel"
+    ],
+    "onOpen": "rvInit",
+    "controls": [
+     {
+      "id": "rvTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "rvTabMain",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "rvSearch",
+          "type": "text",
+          "label": "Search presets",
+          "default": "",
+          "placeholder": "type to filter"
+         },
+         {
+          "id": "rvList",
+          "type": "list",
+          "label": "Presets",
+          "items": [],
+          "onSelect": "rvPick"
+         },
+         {
+          "id": "rvCurrent",
+          "type": "label",
+          "text": "Preset"
+         },
+         {
+          "id": "rvInfo",
+          "type": "label",
+          "text": "Preset info"
+         },
+         {
+          "id": "rvReadout",
+          "type": "label",
+          "text": "Readout"
+         },
+         {
+          "id": "rvRow0",
+          "type": "row",
+          "children": [
+           {
+            "id": "surfW",
+            "type": "slider",
+            "label": "Surface Width (%)",
+            "min": 5,
+            "max": 100,
+            "default": 56,
+            "step": 1,
+            "unit": "%",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "surfH",
+            "type": "slider",
+            "label": "Surface Height (%)",
+            "min": 5,
+            "max": 100,
+            "default": 38,
+            "step": 1,
+            "unit": "%",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "surfPersp",
+            "type": "slider",
+            "label": "Perspective (%)",
+            "min": -60,
+            "max": 60,
+            "default": 14,
+            "step": 1,
+            "unit": "%",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "surfDriftX",
+            "type": "slider",
+            "label": "Drift X (px/s)",
+            "min": -200,
+            "max": 200,
+            "default": 10,
+            "step": 1,
+            "unit": "px",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow2",
+          "type": "row",
+          "children": [
+           {
+            "id": "surfDriftY",
+            "type": "slider",
+            "label": "Drift Y (px/s)",
+            "min": -200,
+            "max": 200,
+            "default": 4,
+            "step": 1,
+            "unit": "px",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "surfRot",
+            "type": "slider",
+            "label": "Rotation (deg)",
+            "min": -45,
+            "max": 45,
+            "default": 3,
+            "step": 0.1,
+            "unit": "deg",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow3",
+          "type": "row",
+          "children": [
+           {
+            "id": "surfZoom",
+            "type": "slider",
+            "label": "Zoom Change (%)",
+            "min": -60,
+            "max": 120,
+            "default": 8,
+            "step": 0.5,
+            "unit": "%",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "surfMesh",
+            "type": "slider",
+            "label": "Mesh Density",
+            "min": 2,
+            "max": 24,
+            "default": 8,
+            "step": 1,
+            "unit": "",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow4",
+          "type": "row",
+          "children": [
+           {
+            "id": "surfSmooth",
+            "type": "slider",
+            "label": "Smoothing (%)",
+            "min": 0,
+            "max": 100,
+            "default": 68,
+            "step": 1,
+            "unit": "%",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "surfDur",
+            "type": "slider",
+            "label": "Duration (s)",
+            "min": 0.5,
+            "max": 60,
+            "default": 6,
+            "step": 0.1,
+            "unit": "s",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow5",
+          "type": "row",
+          "children": [
+           {
+            "id": "surfKeys",
+            "type": "slider",
+            "label": "Keyframes",
+            "min": 2,
+            "max": 120,
+            "default": 25,
+            "step": 1,
+            "unit": "",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "surfSeed",
+            "type": "slider",
+            "label": "Seed",
+            "min": 0,
+            "max": 999,
+            "default": 5,
+            "step": 1,
+            "unit": "",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvApplyB",
+            "type": "button",
+            "label": "Apply",
+            "onClick": "rvApply",
+            "style": "primary"
+           },
+           {
+            "id": "rvReadB",
+            "type": "button",
+            "label": "Readout",
+            "onClick": "rvReadout",
+            "style": "secondary"
+           },
+           {
+            "id": "rvRandB",
+            "type": "button",
+            "label": "Random Preset",
+            "onClick": "rvRandom",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow2",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvCopyB",
+            "type": "button",
+            "label": "Copy Settings",
+            "onClick": "rvCopy",
+            "style": "secondary"
+           },
+           {
+            "id": "rvDetailsB",
+            "type": "button",
+            "label": "Details / Limits",
+            "onClick": "rvDetails",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow3",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvSaveB",
+            "type": "button",
+            "label": "Save Settings",
+            "onClick": "rvSave",
+            "style": "secondary"
+           },
+           {
+            "id": "rvLoadB",
+            "type": "button",
+            "label": "Load Settings",
+            "onClick": "rvLoad",
+            "style": "secondary"
+           },
+           {
+            "id": "rvResetB",
+            "type": "button",
+            "label": "Reset",
+            "onClick": "rvReset",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvLimit",
+          "type": "label",
+          "text": "Corner/mesh keys are generated from settings; panels cannot track image features automatically."
+         },
+         {
+          "id": "status",
+          "type": "label",
+          "text": "Ready"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Resolve Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ]
+ }
+}

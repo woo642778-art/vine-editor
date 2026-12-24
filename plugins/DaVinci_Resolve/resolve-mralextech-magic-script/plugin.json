@@ -1,0 +1,437 @@
+{
+ "aureaPlugin": 3,
+ "id": "community.premiere-resolve-plugins.mralextech-magic-script",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve MrAlexTech Magic Script",
+  "pt-BR": "Resolve MrAlexTech Magic Script"
+ },
+ "description": {
+  "en": "Magic Script-style automation panel: script templates, run modes, storyboard passes and safe execution settings for Resolve workflows. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the MrAlexTech tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by MrAlexTech or Blackmagic Design.",
+  "pt-BR": "Magic Script-style automation panel: script templates, run modes, storyboard passes and safe execution settings for Resolve workflows. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the MrAlexTech tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by MrAlexTech or Blackmagic Design."
+ },
+ "category": "DaVinci Resolve",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": {
+     "en": "Resolve MrAlexTech Magic Script",
+     "pt-BR": "Resolve MrAlexTech Magic Script"
+    },
+    "icon": "sliders",
+    "placement": [
+     "editor.panel",
+     "home.tab"
+    ],
+    "onOpen": "onOpen",
+    "controls": [
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Resolve MrAlexTech Magic Script"
+     },
+     {
+      "id": "targetScope",
+      "type": "choice",
+      "label": "Target Layers",
+      "options": [
+       "Selected Layers",
+       "All Layers",
+       "Audio Layers"
+      ],
+      "default": 1
+     },
+     {
+      "id": "companionFx",
+      "type": "choice",
+      "label": "Companion AUREA Effect",
+      "options": [
+       "Resolve Insydium MeshTools",
+       "Resolve Community Cryptomatte Fusion",
+       "Resolve KartaVR 360 Viewer",
+       "Resolve Krokodove Shape",
+       "Resolve Krokodove Text",
+       "Resolve Krokodove Gradient"
+      ],
+      "default": 0
+     },
+     {
+      "id": "applyAmount",
+      "type": "slider",
+      "label": "Companion Amount (%)",
+      "min": 0,
+      "max": 200,
+      "step": 0,
+      "default": 85
+     },
+     {
+      "id": "applyMix",
+      "type": "slider",
+      "label": "Companion Mix (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 100
+     },
+     {
+      "id": "namingPrefix",
+      "type": "text",
+      "label": "Naming Prefix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "namingSuffix",
+      "type": "text",
+      "label": "Naming Suffix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "renameMode",
+      "type": "choice",
+      "label": "Rename Mode",
+      "options": [
+       "Do Not Rename",
+       "Prefix And Suffix",
+       "Prefix Numbered"
+      ],
+      "default": 0
+     },
+     {
+      "id": "startFrame",
+      "type": "slider",
+      "label": "Start Frame",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "durationFrames",
+      "type": "slider",
+      "label": "Duration (frames, 0 keeps)",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "fpsChoice",
+      "type": "choice",
+      "label": "Frame Rate",
+      "options": [
+       "23.976",
+       "24",
+       "25",
+       "29.97",
+       "30",
+       "50",
+       "59.94",
+       "60"
+      ],
+      "default": 3
+     },
+     {
+      "id": "resolutionChoice",
+      "type": "choice",
+      "label": "Resolution",
+      "options": [
+       "Timeline",
+       "1920x1080",
+       "3840x2160",
+       "1080x1920",
+       "1080x1080",
+       "4096x2160"
+      ],
+      "default": 0
+     },
+     {
+      "id": "overwriteExisting",
+      "type": "toggle",
+      "label": "Overwrite Existing",
+      "default": false
+     },
+     {
+      "id": "backupFirst",
+      "type": "toggle",
+      "label": "Backup First (report)",
+      "default": true
+     },
+     {
+      "id": "logLevel",
+      "type": "choice",
+      "label": "Log Level",
+      "options": [
+       "Quiet",
+       "Normal",
+       "Verbose"
+      ],
+      "default": 1
+     },
+     {
+      "id": "scriptName",
+      "type": "text",
+      "label": "Script Name",
+      "default": "My Tool",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "scriptLanguage",
+      "type": "choice",
+      "label": "Language",
+      "options": [
+       "Lua Style",
+       "Python Style",
+       "JavaScript Panel"
+      ],
+      "default": 0
+     },
+     {
+      "id": "runMode",
+      "type": "choice",
+      "label": "Run Mode",
+      "options": [
+       "Run Once",
+       "Run On Selection",
+       "Batch All Layers",
+       "Storyboard Pass"
+      ],
+      "default": 0
+     },
+     {
+      "id": "panelCount",
+      "type": "slider",
+      "label": "Storyboard Panels",
+      "min": 1,
+      "max": 120,
+      "step": 0,
+      "default": 12
+     },
+     {
+      "id": "panelDuration",
+      "type": "slider",
+      "label": "Panel Duration (s)",
+      "min": 0.2,
+      "max": 20,
+      "step": 0,
+      "default": 2.5
+     },
+     {
+      "id": "shotScale",
+      "type": "choice",
+      "label": "Shot Scale Guide",
+      "options": [
+       "Wide",
+       "Medium",
+       "Close Up",
+       "Mixed"
+      ],
+      "default": 1
+     },
+     {
+      "id": "cameraMove",
+      "type": "choice",
+      "label": "Camera Move Guide",
+      "options": [
+       "Static",
+       "Pan",
+       "Tilt",
+       "Dolly",
+       "Handheld"
+      ],
+      "default": 0
+     },
+     {
+      "id": "annotateFrames",
+      "type": "toggle",
+      "label": "Annotate Frames",
+      "default": true
+     },
+     {
+      "id": "exportPdf",
+      "type": "toggle",
+      "label": "Export Storyboard PDF",
+      "default": false
+     },
+     {
+      "id": "safeOnError",
+      "type": "toggle",
+      "label": "Stop On First Error",
+      "default": true
+     },
+     {
+      "id": "verboseLog",
+      "type": "toggle",
+      "label": "Verbose Log",
+      "default": false
+     },
+     {
+      "id": "saveBeforeRun",
+      "type": "toggle",
+      "label": "Save Before Run",
+      "default": true
+     },
+     {
+      "id": "seedValue",
+      "type": "slider",
+      "label": "Random Seed",
+      "min": 0,
+      "max": 9999,
+      "step": 0,
+      "default": 3
+     },
+     {
+      "id": "templateName",
+      "type": "text",
+      "label": "Template",
+      "default": "Default",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "automationGoal",
+      "type": "choice",
+      "label": "Automation Goal",
+      "options": [
+       "Titles",
+       "Captions",
+       "Markers",
+       "Rename Clips",
+       "Storyboard",
+       "Export Prep"
+      ],
+      "default": 0
+     },
+     {
+      "id": "clipCountLimit",
+      "type": "slider",
+      "label": "Clip Count Limit",
+      "min": 1,
+      "max": 5000,
+      "step": 0,
+      "default": 100
+     },
+     {
+      "id": "markerColour",
+      "type": "choice",
+      "label": "Marker Colour",
+      "options": [
+       "Blue",
+       "Green",
+       "Yellow",
+       "Red"
+      ],
+      "default": 0
+     },
+     {
+      "id": "markerEverySec",
+      "type": "slider",
+      "label": "Marker Every (s)",
+      "min": 0.5,
+      "max": 120,
+      "step": 0,
+      "default": 5
+     },
+     {
+      "id": "renamePattern",
+      "type": "text",
+      "label": "Rename Pattern",
+      "default": "Clip_",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "startIndex",
+      "type": "slider",
+      "label": "Start Index",
+      "min": 0,
+      "max": 9999,
+      "step": 0,
+      "default": 1
+     },
+     {
+      "id": "skipEmptyClips",
+      "type": "toggle",
+      "label": "Skip Empty Clips",
+      "default": true
+     },
+     {
+      "id": "confirmBeforeRun",
+      "type": "toggle",
+      "label": "Confirm Before Run",
+      "default": true
+     },
+     {
+      "id": "presetA",
+      "type": "button",
+      "label": "Preset: Balanced",
+      "onClick": "presetA"
+     },
+     {
+      "id": "presetB",
+      "type": "button",
+      "label": "Preset: Strong",
+      "onClick": "presetB"
+     },
+     {
+      "id": "presetC",
+      "type": "button",
+      "label": "Preset: Subtle",
+      "onClick": "presetC"
+     },
+     {
+      "id": "applySelectedBtn",
+      "type": "button",
+      "label": "Apply To Selected",
+      "onClick": "applySelected"
+     },
+     {
+      "id": "applyAllBtn",
+      "type": "button",
+      "label": "Apply To All Layers",
+      "onClick": "applyAll"
+     },
+     {
+      "id": "previewBtn",
+      "type": "button",
+      "label": "Preview Plan",
+      "onClick": "previewPanel"
+     },
+     {
+      "id": "reportBtn",
+      "type": "button",
+      "label": "Show Report",
+      "onClick": "showReport"
+     },
+     {
+      "id": "resetBtn",
+      "type": "button",
+      "label": "Reset Panel",
+      "onClick": "resetPanel"
+     },
+     {
+      "id": "report",
+      "type": "list",
+      "label": "Report",
+      "items": []
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Resolve Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ],
+  "actions": []
+ }
+}

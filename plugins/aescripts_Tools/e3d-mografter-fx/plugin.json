@@ -1,0 +1,309 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra-missing3.e3d-mografter-fx",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "E3D Mografter FX",
+  "pt-BR": "E3D Mografter FX"
+ },
+ "description": {
+  "en": "MoGraph-style cloner/fracture/MoText for Element 3D workflows: clone selected layers, fracture into pieces, animate with an effector null. Independent counterpart of the Fremox tool \"E3D Mografter FX\" for AUREA, written from scratch. Not affiliated with or endorsed by Fremox.",
+  "pt-BR": "MoGraph-style cloner/fracture/MoText for Element 3D workflows: clone selected layers, fracture into pieces, animate with an effector null. Independent counterpart of the Fremox tool \"E3D Mografter FX\" for AUREA, written from scratch. Not affiliated with or endorsed by Fremox."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "E3D Mografter FX",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Build Cloner / Fracture / MoText",
+      "onClick": "buildMografter",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Build Cloner / Fracture / MoText is the main action; options are in the tabs below."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Main",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "generator",
+          "type": "choice",
+          "label": "Generator",
+          "options": [
+           "Cloner Linear",
+           "Cloner Grid",
+           "Cloner Radial",
+           "Cloner Object",
+           "Fracture",
+           "MoText"
+          ],
+          "default": 1
+         },
+         {
+          "id": "countX",
+          "type": "slider",
+          "label": "Clones X",
+          "min": 1,
+          "max": 30,
+          "default": 6,
+          "step": 1
+         },
+         {
+          "id": "countY",
+          "type": "slider",
+          "label": "Clones Y",
+          "min": 1,
+          "max": 30,
+          "default": 4,
+          "step": 1
+         },
+         {
+          "id": "spacing",
+          "type": "slider",
+          "label": "Spacing (px)",
+          "min": 10,
+          "max": 800,
+          "default": 190,
+          "step": 1
+         },
+         {
+          "id": "radius",
+          "type": "slider",
+          "label": "Radial Radius (px)",
+          "min": 40,
+          "max": 1200,
+          "default": 380,
+          "step": 1
+         },
+         {
+          "id": "effector",
+          "type": "slider",
+          "label": "Effector Strength (%)",
+          "min": 0,
+          "max": 300,
+          "default": 120,
+          "step": 1
+         },
+         {
+          "id": "falloff",
+          "type": "slider",
+          "label": "Effector Falloff (%)",
+          "min": 0,
+          "max": 100,
+          "default": 65,
+          "step": 1
+         },
+         {
+          "id": "explode",
+          "type": "slider",
+          "label": "Fracture Explode (px)",
+          "min": 0,
+          "max": 1200,
+          "default": 260,
+          "step": 1
+         },
+         {
+          "id": "motext",
+          "type": "text",
+          "label": "MoText Text",
+          "default": "MOGRAPH",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "textSize",
+          "type": "slider",
+          "label": "MoText Size",
+          "min": 12,
+          "max": 300,
+          "default": 96,
+          "step": 1
+         },
+         {
+          "id": "cloneColor",
+          "type": "color",
+          "label": "Clone Tint",
+          "default": "#FFD27A"
+         },
+         {
+          "id": "stagger",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 0,
+          "max": 90,
+          "default": 3,
+          "step": 1
+         },
+         {
+          "id": "dur",
+          "type": "slider",
+          "label": "Animate (sec)",
+          "min": 0.1,
+          "max": 6,
+          "default": 1.1,
+          "step": 0.1
+         },
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Clone Source",
+          "options": [
+           "Selected Layers",
+           "All Layers"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn0",
+          "type": "button",
+          "label": "Build Cloner / Fracture / MoText",
+          "onClick": "buildMografter",
+          "style": "primary"
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Add Effector Null",
+          "onClick": "effectorMografter"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Animate Clones In",
+          "onClick": "animMografter"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Explode Fracture",
+          "onClick": "explodeMografter"
+         },
+         {
+          "id": "note",
+          "type": "label",
+          "text": "Workflow stand-in using duplicated layers; Element 3D itself is not required or emulated."
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo",
+           "Subtle",
+           "Bold",
+           "Soft Glow",
+           "Neon Night",
+           "Vintage Print",
+           "Clean Studio",
+           "High Energy",
+           "Dreamy",
+           "Mono Drama",
+           "Warm Sunset",
+           "Cool Tech",
+           "Maximum"
+          ],
+          "default": 1
+         },
+         {
+          "id": "applyPresetBtn",
+          "type": "button",
+          "label": "Apply Preset (runs main action)",
+          "onClick": "applyPresetX"
+         },
+         {
+          "id": "saveBtn",
+          "type": "button",
+          "label": "Save Current Settings",
+          "onClick": "saveSettingsX"
+         },
+         {
+          "id": "loadBtn",
+          "type": "button",
+          "label": "Load & Apply Saved Settings",
+          "onClick": "loadSettingsX"
+         },
+         {
+          "id": "presetNote",
+          "type": "label",
+          "text": "14 presets: Default, Promo, Subtle, Bold, Soft Glow, Neon Night, Vintage Print, Clean Studio, High Energy, Dreamy, Mono Drama, Warm Sunset, Cool Tech, Maximum. Presets run the main action with preset values."
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Tools",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "infoBtn",
+          "type": "button",
+          "label": "Comp / Selection Info",
+          "onClick": "infoX"
+         },
+         {
+          "id": "reportBtn",
+          "type": "button",
+          "label": "Copy Settings Report",
+          "onClick": "reportX"
+         },
+         {
+          "id": "selectAllBtn",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "selectAllX"
+         },
+         {
+          "id": "deselectBtn",
+          "type": "button",
+          "label": "Deselect All",
+          "onClick": "deselectX"
+         },
+         {
+          "id": "toolNote",
+          "type": "label",
+          "text": "Workflow stand-in using duplicated layers; Element 3D itself is not required or emulated."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

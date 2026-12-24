@@ -1,0 +1,414 @@
+{
+ "aureaPlugin": 3,
+ "id": "community.premiere-resolve-plugins.frame-io-panel",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve Frame.io Panel",
+  "pt-BR": "Resolve Frame.io Panel"
+ },
+ "description": {
+  "en": "Frame.io-style review panel: version upload settings, comment markers, watermark, expiry and approval gates. No upload runs in AUREA; this prepares settings and reports. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the Frame.io tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by Frame.io or Blackmagic Design.",
+  "pt-BR": "Frame.io-style review panel: version upload settings, comment markers, watermark, expiry and approval gates. No upload runs in AUREA; this prepares settings and reports. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the Frame.io tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by Frame.io or Blackmagic Design."
+ },
+ "category": "DaVinci Resolve",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": {
+     "en": "Resolve Frame.io Panel",
+     "pt-BR": "Resolve Frame.io Panel"
+    },
+    "icon": "sliders",
+    "placement": [
+     "editor.panel",
+     "home.tab"
+    ],
+    "onOpen": "onOpen",
+    "controls": [
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Resolve Frame.io Panel"
+     },
+     {
+      "id": "targetScope",
+      "type": "choice",
+      "label": "Target Layers",
+      "options": [
+       "Selected Layers",
+       "All Layers",
+       "Audio Layers"
+      ],
+      "default": 1
+     },
+     {
+      "id": "companionFx",
+      "type": "choice",
+      "label": "Companion AUREA Effect",
+      "options": [
+       "Resolve MotionVFX mCallout",
+       "Resolve MotionVFX mInfographic",
+       "Resolve MotionVFX mSocial",
+       "Resolve MotionVFX mSports",
+       "Resolve MotionVFX mBroadcast"
+      ],
+      "default": 0
+     },
+     {
+      "id": "applyAmount",
+      "type": "slider",
+      "label": "Companion Amount (%)",
+      "min": 0,
+      "max": 200,
+      "step": 0,
+      "default": 85
+     },
+     {
+      "id": "applyMix",
+      "type": "slider",
+      "label": "Companion Mix (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 100
+     },
+     {
+      "id": "namingPrefix",
+      "type": "text",
+      "label": "Naming Prefix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "namingSuffix",
+      "type": "text",
+      "label": "Naming Suffix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "renameMode",
+      "type": "choice",
+      "label": "Rename Mode",
+      "options": [
+       "Do Not Rename",
+       "Prefix And Suffix",
+       "Prefix Numbered"
+      ],
+      "default": 0
+     },
+     {
+      "id": "startFrame",
+      "type": "slider",
+      "label": "Start Frame",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "durationFrames",
+      "type": "slider",
+      "label": "Duration (frames, 0 keeps)",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "fpsChoice",
+      "type": "choice",
+      "label": "Frame Rate",
+      "options": [
+       "23.976",
+       "24",
+       "25",
+       "29.97",
+       "30",
+       "50",
+       "59.94",
+       "60"
+      ],
+      "default": 3
+     },
+     {
+      "id": "resolutionChoice",
+      "type": "choice",
+      "label": "Resolution",
+      "options": [
+       "Timeline",
+       "1920x1080",
+       "3840x2160",
+       "1080x1920",
+       "1080x1080",
+       "4096x2160"
+      ],
+      "default": 0
+     },
+     {
+      "id": "overwriteExisting",
+      "type": "toggle",
+      "label": "Overwrite Existing",
+      "default": false
+     },
+     {
+      "id": "backupFirst",
+      "type": "toggle",
+      "label": "Backup First (report)",
+      "default": true
+     },
+     {
+      "id": "logLevel",
+      "type": "choice",
+      "label": "Log Level",
+      "options": [
+       "Quiet",
+       "Normal",
+       "Verbose"
+      ],
+      "default": 1
+     },
+     {
+      "id": "projectName",
+      "type": "text",
+      "label": "Review Project",
+      "default": "Client Review",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "versionLabel",
+      "type": "text",
+      "label": "Version Label",
+      "default": "v1",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "uploadQuality",
+      "type": "choice",
+      "label": "Upload Quality",
+      "options": [
+       "Proxy 720p",
+       "1080p",
+       "4K",
+       "Source"
+      ],
+      "default": 1
+     },
+     {
+      "id": "watermark",
+      "type": "toggle",
+      "label": "Watermark",
+      "default": false
+     },
+     {
+      "id": "burnTimecode",
+      "type": "toggle",
+      "label": "Burn Timecode",
+      "default": true
+     },
+     {
+      "id": "commentImport",
+      "type": "toggle",
+      "label": "Import Comments As Markers",
+      "default": true
+     },
+     {
+      "id": "commentColour",
+      "type": "choice",
+      "label": "Marker Colour",
+      "options": [
+       "Blue",
+       "Green",
+       "Yellow",
+       "Red",
+       "Purple"
+      ],
+      "default": 0
+     },
+     {
+      "id": "notifyReviewers",
+      "type": "toggle",
+      "label": "Notify Reviewers",
+      "default": false
+     },
+     {
+      "id": "expiryDays",
+      "type": "slider",
+      "label": "Link Expiry (days)",
+      "min": 1,
+      "max": 365,
+      "step": 0,
+      "default": 14
+     },
+     {
+      "id": "downloadAllowed",
+      "type": "toggle",
+      "label": "Allow Downloads",
+      "default": false
+     },
+     {
+      "id": "passwordProtect",
+      "type": "toggle",
+      "label": "Password Protect Link",
+      "default": false
+     },
+     {
+      "id": "autoVersion",
+      "type": "toggle",
+      "label": "Auto Increment Version",
+      "default": true
+     },
+     {
+      "id": "includeSubtitles",
+      "type": "toggle",
+      "label": "Include Subtitles",
+      "default": false
+     },
+     {
+      "id": "approvalGate",
+      "type": "choice",
+      "label": "Approval Gate",
+      "options": [
+       "None",
+       "Producer",
+       "Client",
+       "Legal"
+      ],
+      "default": 0
+     },
+     {
+      "id": "reviewerCount",
+      "type": "slider",
+      "label": "Reviewer Count",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 3
+     },
+     {
+      "id": "commentStatusFilter",
+      "type": "choice",
+      "label": "Comment Filter",
+      "options": [
+       "All",
+       "Open",
+       "Resolved",
+       "Mine"
+      ],
+      "default": 0
+     },
+     {
+      "id": "markerDuration",
+      "type": "slider",
+      "label": "Marker Duration (frames)",
+      "min": 1,
+      "max": 240,
+      "step": 0,
+      "default": 12
+     },
+     {
+      "id": "includeAnnotations",
+      "type": "toggle",
+      "label": "Include Annotations",
+      "default": true
+     },
+     {
+      "id": "sideBySideCompare",
+      "type": "toggle",
+      "label": "Side By Side Compare",
+      "default": false
+     },
+     {
+      "id": "autoUploadOnRender",
+      "type": "toggle",
+      "label": "Auto Upload On Render",
+      "default": false
+     },
+     {
+      "id": "emailTemplate",
+      "type": "text",
+      "label": "Email Template",
+      "default": "New version ready",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "archiveAfterApproval",
+      "type": "toggle",
+      "label": "Archive After Approval",
+      "default": false
+     },
+     {
+      "id": "presetA",
+      "type": "button",
+      "label": "Preset: Balanced",
+      "onClick": "presetA"
+     },
+     {
+      "id": "presetB",
+      "type": "button",
+      "label": "Preset: Strong",
+      "onClick": "presetB"
+     },
+     {
+      "id": "presetC",
+      "type": "button",
+      "label": "Preset: Subtle",
+      "onClick": "presetC"
+     },
+     {
+      "id": "applySelectedBtn",
+      "type": "button",
+      "label": "Apply To Selected",
+      "onClick": "applySelected"
+     },
+     {
+      "id": "applyAllBtn",
+      "type": "button",
+      "label": "Apply To All Layers",
+      "onClick": "applyAll"
+     },
+     {
+      "id": "previewBtn",
+      "type": "button",
+      "label": "Preview Plan",
+      "onClick": "previewPanel"
+     },
+     {
+      "id": "reportBtn",
+      "type": "button",
+      "label": "Show Report",
+      "onClick": "showReport"
+     },
+     {
+      "id": "resetBtn",
+      "type": "button",
+      "label": "Reset Panel",
+      "onClick": "resetPanel"
+     },
+     {
+      "id": "report",
+      "type": "list",
+      "label": "Report",
+      "items": []
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Resolve Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ],
+  "actions": []
+ }
+}

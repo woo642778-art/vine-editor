@@ -1,0 +1,361 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.ae-gpt",
+ "version": "1.0.2",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "AE GPT",
+  "pt-BR": "AE GPT"
+ },
+ "description": {
+  "en": "Prompt builder for AI-assisted AE tasks: brief, constraints, script starter, captions and motion-expression application. No language model runs in-panel: prompts/scripts are copied out, local actions apply directly. Independent counterpart of \"AE GPT\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Prompt builder for AI-assisted AE tasks: brief, constraints, script starter, captions and motion-expression application. No language model runs in-panel: prompts/scripts are copied out, local actions apply directly. Independent counterpart of \"AE GPT\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "AE Native",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "AE GPT",
+    "icon": "sparkles",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Build Prompt (Copy)",
+      "onClick": "f12_promptBuild",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Prompt builder for AI-assisted AE tasks: brief, constraints, script starter, captions and motion-expression application. No language model runs in-panel: prompts/scripts are copied out, local actions apply directly."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Ask",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Task",
+          "default": "Animate the title in",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Creativity (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Assistant",
+          "options": [
+           "Standard",
+           "Detailed",
+           "Minimal",
+           "Experimental"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Brand Safe",
+          "default": true
+         },
+         {
+          "id": "dataText",
+          "type": "text",
+          "label": "Prompt / Brief",
+          "default": "Animate the title in with a confident ease, then settle",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "styleText",
+          "type": "text",
+          "label": "Style / Constraints",
+          "default": "clean, brand-safe, 2 seconds",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "modeChoice",
+          "type": "choice",
+          "label": "Mode",
+          "options": [
+           "Standard",
+           "Detailed",
+           "Minimal",
+           "Experimental"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Build Prompt (Copy)",
+          "onClick": "f1_promptBuild"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Place Placeholder + Prompt",
+          "onClick": "f2_promptPlaceholder"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Script & Captions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Generate Script Starter",
+          "onClick": "f3_scriptGen"
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Create Captions From Text",
+          "onClick": "f4_captions"
+         },
+         {
+          "id": "textSize",
+          "type": "slider",
+          "label": "Caption Size (px)",
+          "min": 14,
+          "max": 120,
+          "default": 40,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "colorPick",
+          "type": "color",
+          "label": "Caption Colour",
+          "default": "#FFFFFF"
+         },
+         {
+          "id": "duration",
+          "type": "slider",
+          "label": "Seconds Per Line",
+          "min": 0.5,
+          "max": 20,
+          "default": 3,
+          "step": 0.1,
+          "unit": "s"
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Copy Library",
+          "onClick": "f5_libraryList"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Apply",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "propChoice",
+          "type": "choice",
+          "label": "Property",
+          "options": [
+           "Position",
+           "Scale",
+           "Rotation",
+           "Opacity"
+          ],
+          "default": 0
+         },
+         {
+          "id": "speed",
+          "type": "slider",
+          "label": "Motion Speed",
+          "min": 0.1,
+          "max": 10,
+          "default": 2,
+          "step": 0.1,
+          "unit": ""
+         },
+         {
+          "id": "threshold",
+          "type": "slider",
+          "label": "Decay / Ease",
+          "min": 0,
+          "max": 10,
+          "default": 3,
+          "step": 0.1,
+          "unit": ""
+         },
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Apply Motion Expression",
+          "onClick": "f6_applyExpr"
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Ease Selected Keyframes",
+          "onClick": "f7_easeKeys"
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f8_audit"
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "Prompt Pro",
+           "Script Starter",
+           "Caption Draft",
+           "Image Brief",
+           "Video Brief",
+           "Style Explore",
+           "Brand Safe",
+           "Fast Draft",
+           "Detailed Spec",
+           "Minimal Ask",
+           "Experimental",
+           "Storyboard",
+           "Voiceover Script",
+           "Social Cut"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f9_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f10_report"
+         },
+         {
+          "id": "btn11",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f11_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,247 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.keentools.geotracker",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "GeoTracker",
+  "pt-BR": "GeoTracker"
+ },
+ "description": {
+  "en": "Geometry-based object/head tracking stand-in: manual track-point nulls, approximate camera solve, attach, ground grid, smoothing and CSV track data. No 3D model tracking runs in AUREA. Independent counterpart of the KeenTools tool \"GeoTracker\" for AUREA, written from scratch. Not affiliated with or endorsed by KeenTools.",
+  "pt-BR": "Geometry-based object/head tracking stand-in: manual track-point nulls, approximate camera solve, attach, ground grid, smoothing and CSV track data. No 3D model tracking runs in AUREA. Independent counterpart of the KeenTools tool \"GeoTracker\" for AUREA, written from scratch. Not affiliated with or endorsed by KeenTools."
+ },
+ "category": "KeenTools",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "GeoTracker",
+    "icon": "camera",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Create Track Points",
+      "onClick": "geoCreate",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Geometry-based object/head tracking stand-in: manual track-point nulls, approximate camera solve, attach, ground grid, smoothing and CSV track data. No 3D model tracking runs in AU"
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Track",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "geoNote",
+          "type": "label",
+          "text": "Geometry tracking stand-in: manual track points + solved camera null. No 3D model tracking in AUREA."
+         },
+         {
+          "id": "geoObject",
+          "type": "choice",
+          "label": "Object Type",
+          "options": [
+           "Head",
+           "Face",
+           "Product Box",
+           "Car",
+           "Custom Nulls"
+          ],
+          "default": 0
+         },
+         {
+          "id": "geoPoints",
+          "type": "slider",
+          "label": "Track Points",
+          "min": 3,
+          "max": 24,
+          "default": 8,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "geoRadius",
+          "type": "slider",
+          "label": "Point Spread (px)",
+          "min": 40,
+          "max": 900,
+          "default": 260,
+          "step": 10,
+          "unit": "px"
+         },
+         {
+          "id": "geoCreateB",
+          "type": "button",
+          "label": "Create Track Points",
+          "onClick": "geoCreate",
+          "style": "primary"
+         },
+         {
+          "id": "geoSolveB",
+          "type": "button",
+          "label": "Solve Camera (Approx)",
+          "onClick": "geoSolve"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Attach",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "geoAttachB",
+          "type": "button",
+          "label": "Attach Selected To Track",
+          "onClick": "geoAttach"
+         },
+         {
+          "id": "geoGridB",
+          "type": "button",
+          "label": "Add Ground Grid",
+          "onClick": "geoGrid"
+         },
+         {
+          "id": "geoSmooth",
+          "type": "slider",
+          "label": "Smooth Amount (%)",
+          "min": 0,
+          "max": 100,
+          "default": 40,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "geoSmoothB",
+          "type": "button",
+          "label": "Smooth Track Keys",
+          "onClick": "geoSmoothApply"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Data",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "geoExportB",
+          "type": "button",
+          "label": "Copy Track Data (CSV)",
+          "onClick": "geoExport"
+         },
+         {
+          "id": "geoCsv",
+          "type": "text",
+          "label": "Import CSV (name,x,y)",
+          "default": "pt1,960,540\npt2,820,430",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "geoImportB",
+          "type": "button",
+          "label": "Import Track Points",
+          "onClick": "geoImport"
+         },
+         {
+          "id": "geoClearB",
+          "type": "button",
+          "label": "Clear GeoTracker Layers",
+          "onClick": "geoClear"
+         },
+         {
+          "id": "geoAuditB",
+          "type": "button",
+          "label": "Audit Track",
+          "onClick": "geoAudit"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "gmPresetSel",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Head Track",
+           "Face Track",
+           "Product Box",
+           "Car Track",
+           "Many Points",
+           "Few Points",
+           "Wide Spread",
+           "Tight Spread",
+           "Smooth Heavy",
+           "Grid Align",
+           "CSV Import",
+           "Attach Logo",
+           "Audit Ready"
+          ],
+          "default": 0
+         },
+         {
+          "id": "gmPresetBtn",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "gmApplyPreset"
+         },
+         {
+          "id": "gmPresetNote",
+          "type": "label",
+          "text": "Presets set this panel's controls; then run the main action. Settings also persist via Save/Load."
+         },
+         {
+          "id": "gmSaveBtn",
+          "type": "button",
+          "label": "Save Settings",
+          "onClick": "gmSaveSettings"
+         },
+         {
+          "id": "gmLoadBtn",
+          "type": "button",
+          "label": "Load Settings",
+          "onClick": "gmLoadSettings"
+         },
+         {
+          "id": "gmInfoBtn",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

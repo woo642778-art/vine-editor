@@ -1,0 +1,405 @@
+{
+ "aureaPlugin": 3,
+ "id": "community.premiere-resolve-plugins.premiere-lutcalc",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Premiere LUTCalc",
+  "pt-BR": "Premiere LUTCalc"
+ },
+ "description": {
+  "en": "LUT creation calculator: camera gamma and gamut conversions, exposure tweaks and LUT export sizes for Premiere colour workflows. AUREA has no network, cloud AI or file encoder, so this panel builds settings, queues, manifests and cue markers as an honest approximation, not the original service. Independent counterpart of the LUTCalc tool LUTCalc for AUREA. Not affiliated with or endorsed by LUTCalc.",
+  "pt-BR": "LUT creation calculator: camera gamma and gamut conversions, exposure tweaks and LUT export sizes for Premiere colour workflows. AUREA has no network, cloud AI or file encoder, so this panel builds settings, queues, manifests and cue markers as an honest approximation, not the original service. Independent counterpart of the LUTCalc tool LUTCalc for AUREA. Not affiliated with or endorsed by LUTCalc."
+ },
+ "category": "Premiere Pro",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": {
+     "en": "Premiere LUTCalc",
+     "pt-BR": "Premiere LUTCalc"
+    },
+    "icon": "waveform",
+    "placement": [
+     "editor.panel",
+     "home.tab"
+    ],
+    "onOpen": "onOpen",
+    "controls": [
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Premiere LUTCalc"
+     },
+     {
+      "id": "codec",
+      "type": "choice",
+      "label": "Codec",
+      "options": [
+       "H.264",
+       "H.265",
+       "ProRes 422",
+       "ProRes 4444",
+       "DNxHR",
+       "Image Sequence",
+       "EXR"
+      ],
+      "default": 0
+     },
+     {
+      "id": "resolution",
+      "type": "choice",
+      "label": "Resolution",
+      "options": [
+       "1920x1080",
+       "3840x2160",
+       "1280x720",
+       "4096x2160",
+       "Sequence"
+      ],
+      "default": 0
+     },
+     {
+      "id": "frameRate",
+      "type": "choice",
+      "label": "Frame Rate",
+      "options": [
+       "23.976",
+       "25",
+       "29.97",
+       "50",
+       "59.94",
+       "Sequence"
+      ],
+      "default": 5
+     },
+     {
+      "id": "bitrateMbps",
+      "type": "slider",
+      "label": "Bitrate (Mbps)",
+      "min": 1,
+      "max": 400,
+      "step": 0,
+      "default": 45
+     },
+     {
+      "id": "passes",
+      "type": "slider",
+      "label": "Encoding Passes",
+      "min": 1,
+      "max": 3,
+      "step": 0,
+      "default": 2
+     },
+     {
+      "id": "audioCodec",
+      "type": "choice",
+      "label": "Audio Codec",
+      "options": [
+       "AAC",
+       "PCM",
+       "AC3",
+       "None"
+      ],
+      "default": 0
+     },
+     {
+      "id": "audioBitrate",
+      "type": "slider",
+      "label": "Audio Bitrate (kbps)",
+      "min": 64,
+      "max": 512,
+      "step": 0,
+      "default": 320
+     },
+     {
+      "id": "colourSpace",
+      "type": "choice",
+      "label": "Colour Space",
+      "options": [
+       "Rec.709",
+       "Rec.2020",
+       "P3",
+       "Log",
+       "ACES"
+      ],
+      "default": 0
+     },
+     {
+      "id": "alphaChannel",
+      "type": "toggle",
+      "label": "Alpha Channel",
+      "default": false
+     },
+     {
+      "id": "renderQueue",
+      "type": "toggle",
+      "label": "Add To Render Queue",
+      "default": true
+     },
+     {
+      "id": "proxyMode",
+      "type": "choice",
+      "label": "Proxy Mode",
+      "options": [
+       "Off",
+       "Create Proxies",
+       "Use Proxies"
+      ],
+      "default": 0
+     },
+     {
+      "id": "handleFrames",
+      "type": "slider",
+      "label": "Handle Frames",
+      "min": 0,
+      "max": 250,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "metadataEmbed",
+      "type": "toggle",
+      "label": "Embed Metadata",
+      "default": true
+     },
+     {
+      "id": "markerEvery",
+      "type": "slider",
+      "label": "Chapter Marker Every (s)",
+      "min": 1,
+      "max": 600,
+      "step": 0,
+      "default": 60
+     },
+     {
+      "id": "verifyOutput",
+      "type": "toggle",
+      "label": "Verify Output",
+      "default": true
+     },
+     {
+      "id": "outputFolder",
+      "type": "text",
+      "label": "Output Folder",
+      "default": "Exports",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "feat1",
+      "type": "toggle",
+      "label": "Camera profiles",
+      "default": true
+     },
+     {
+      "id": "feat2",
+      "type": "slider",
+      "label": "Gamma conversion (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 61
+     },
+     {
+      "id": "feat3",
+      "type": "choice",
+      "label": "Gamut conversion",
+      "options": [
+       "Off",
+       "Low",
+       "Medium",
+       "High",
+       "Auto"
+      ],
+      "default": 3
+     },
+     {
+      "id": "feat4",
+      "type": "toggle",
+      "label": "Exposure tweak",
+      "default": true
+     },
+     {
+      "id": "feat5",
+      "type": "slider",
+      "label": "LUT size (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 70
+     },
+     {
+      "id": "feat6",
+      "type": "choice",
+      "label": "Export formats",
+      "options": [
+       "Off",
+       "Low",
+       "Medium",
+       "High",
+       "Auto"
+      ],
+      "default": 3
+     },
+     {
+      "id": "feat7",
+      "type": "toggle",
+      "label": "Preview notes",
+      "default": true
+     },
+     {
+      "id": "feat8",
+      "type": "slider",
+      "label": "Batch LUTs (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 79
+     },
+     {
+      "id": "projectName",
+      "type": "text",
+      "label": "Project Name",
+      "default": "My Premiere Project",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "sequenceName",
+      "type": "text",
+      "label": "Sequence Name",
+      "default": "Main Sequence",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "targetDuration",
+      "type": "slider",
+      "label": "Target Duration (s)",
+      "min": 5,
+      "max": 7200,
+      "step": 0,
+      "default": 300
+     },
+     {
+      "id": "qualityLevel",
+      "type": "choice",
+      "label": "Quality Level",
+      "options": [
+       "Draft",
+       "Standard",
+       "High",
+       "Master"
+      ],
+      "default": 2
+     },
+     {
+      "id": "namingPattern",
+      "type": "text",
+      "label": "Naming Pattern",
+      "default": "project_sequence_v01",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "markerColour",
+      "type": "choice",
+      "label": "Marker Colour",
+      "options": [
+       "Green",
+       "Red",
+       "Orange",
+       "Blue",
+       "Purple"
+      ],
+      "default": 0
+     },
+     {
+      "id": "applyScope2",
+      "type": "choice",
+      "label": "Scope",
+      "options": [
+       "Selected Layers",
+       "All Layers",
+       "Sequence Plan Only"
+      ],
+      "default": 1
+     },
+     {
+      "id": "operatorNotes",
+      "type": "text",
+      "label": "Operator Notes",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "primaryAction",
+      "type": "button",
+      "label": "Build Export Queue",
+      "onClick": "primaryAction"
+     },
+     {
+      "id": "queueAction",
+      "type": "button",
+      "label": "Queue Renders",
+      "onClick": "queueAction"
+     },
+     {
+      "id": "validateAction",
+      "type": "button",
+      "label": "Validate Settings",
+      "onClick": "validateAction"
+     },
+     {
+      "id": "presetA",
+      "type": "button",
+      "label": "Preset A: Full",
+      "onClick": "presetA"
+     },
+     {
+      "id": "presetB",
+      "type": "button",
+      "label": "Preset B: Light",
+      "onClick": "presetB"
+     },
+     {
+      "id": "listLayers",
+      "type": "button",
+      "label": "List Layers",
+      "onClick": "listLayers"
+     },
+     {
+      "id": "showReport",
+      "type": "button",
+      "label": "Show Report",
+      "onClick": "showReport"
+     },
+     {
+      "id": "resetPanel",
+      "type": "button",
+      "label": "Reset",
+      "onClick": "resetPanel"
+     },
+     {
+      "id": "report",
+      "type": "list",
+      "label": "Report",
+      "items": []
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Premiere Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ],
+  "actions": []
+ }
+}

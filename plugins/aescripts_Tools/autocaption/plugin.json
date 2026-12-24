@@ -1,0 +1,287 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.aescripts.autocaption",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "AutoCaption",
+  "pt-BR": "AutoCaption"
+ },
+ "description": {
+  "en": "Whisper-style captions approximated from a pasted transcript: filler removal, profanity masking, reading-speed timing, word highlighting and SRT/WebVTT export. Speech recognition itself is not available in AUREA. Independent counterpart of the aescripts tool \"AutoCaption\" for AUREA, written from scratch. Not affiliated with or endorsed by aescripts.",
+  "pt-BR": "Whisper-style captions approximated from a pasted transcript: filler removal, profanity masking, reading-speed timing, word highlighting and SRT/WebVTT export. Speech recognition itself is not available in AUREA. Independent counterpart of the aescripts tool \"AutoCaption\" for AUREA, written from scratch. Not affiliated with or endorsed by aescripts."
+ },
+ "category": "aescripts",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "AutoCaption",
+    "icon": "text",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Build Captions",
+      "onClick": "acBuild",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Whisper-style captions approximated from a pasted transcript: filler removal, profanity masking, reading-speed timing, word highlighting and SRT/WebVTT export. Speech recognition i"
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Caption",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "acNote",
+          "type": "label",
+          "text": "Paste transcript (Whisper/ASR is not available in AUREA); captions are timed and styled here."
+         },
+         {
+          "id": "acText",
+          "type": "text",
+          "label": "Transcript",
+          "default": "Um, welcome back everyone. Today we test automatic captions with word highlighting.",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "acLang",
+          "type": "choice",
+          "label": "Language",
+          "options": [
+           "English",
+           "Korean",
+           "Japanese",
+           "Spanish",
+           "Hindi",
+           "Arabic",
+           "Portuguese",
+           "German",
+           "French",
+           "Chinese"
+          ],
+          "default": 0
+         },
+         {
+          "id": "acMaxChars",
+          "type": "slider",
+          "label": "Max Chars Per Caption",
+          "min": 10,
+          "max": 90,
+          "default": 38,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "acWpm",
+          "type": "slider",
+          "label": "Reading Speed (wpm)",
+          "min": 60,
+          "max": 320,
+          "default": 165,
+          "step": 5,
+          "unit": ""
+         },
+         {
+          "id": "acRemoveFillers",
+          "type": "toggle",
+          "label": "Remove Fillers (um/uh)",
+          "default": true
+         },
+         {
+          "id": "acMaskProfanity",
+          "type": "toggle",
+          "label": "Mask Profanity",
+          "default": false
+         },
+         {
+          "id": "acBuildB",
+          "type": "button",
+          "label": "Build Captions",
+          "onClick": "acBuild",
+          "style": "primary"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Style",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "acStyle",
+          "type": "choice",
+          "label": "Style",
+          "options": [
+           "Word Highlight",
+           "Karaoke Sweep",
+           "Pop Words",
+           "Clean Lines",
+           "Bold Social"
+          ],
+          "default": 0
+         },
+         {
+          "id": "acSize",
+          "type": "slider",
+          "label": "Font Size",
+          "min": 18,
+          "max": 160,
+          "default": 56,
+          "step": 1,
+          "unit": "px"
+         },
+         {
+          "id": "acCol",
+          "type": "color",
+          "label": "Text Colour",
+          "default": "#FFFFFF"
+         },
+         {
+          "id": "acHi",
+          "type": "color",
+          "label": "Highlight Colour",
+          "default": "#FFE600"
+         },
+         {
+          "id": "acY",
+          "type": "slider",
+          "label": "Position Y (%)",
+          "min": 5,
+          "max": 98,
+          "default": 86,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "acUpper",
+          "type": "toggle",
+          "label": "ALL CAPS",
+          "default": false
+         },
+         {
+          "id": "acRestyleB",
+          "type": "button",
+          "label": "Restyle Captions",
+          "onClick": "acRestyle"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Export",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "acSrtB",
+          "type": "button",
+          "label": "Copy SRT",
+          "onClick": "acExportSrt"
+         },
+         {
+          "id": "acVttB",
+          "type": "button",
+          "label": "Copy WebVTT",
+          "onClick": "acExportVtt"
+         },
+         {
+          "id": "acClearB",
+          "type": "button",
+          "label": "Clear Captions",
+          "onClick": "acClear"
+         },
+         {
+          "id": "acAuditB",
+          "type": "button",
+          "label": "Audit Captions",
+          "onClick": "acAudit"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "gmPresetSel",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Word Highlight",
+           "Karaoke Sweep",
+           "Pop Words",
+           "Clean Lines",
+           "Bold Social",
+           "All Caps Shorts",
+           "Korean Clean",
+           "Large Access",
+           "Fast Social",
+           "Slow Lecture",
+           "Yellow Highlight",
+           "Minimal",
+           "Documentary"
+          ],
+          "default": 0
+         },
+         {
+          "id": "gmPresetBtn",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "gmApplyPreset"
+         },
+         {
+          "id": "gmPresetNote",
+          "type": "label",
+          "text": "Presets set this panel's controls; then run the main action. Settings also persist via Save/Load."
+         },
+         {
+          "id": "gmSaveBtn",
+          "type": "button",
+          "label": "Save Settings",
+          "onClick": "gmSaveSettings"
+         },
+         {
+          "id": "gmLoadBtn",
+          "type": "button",
+          "label": "Load Settings",
+          "onClick": "gmLoadSettings"
+         },
+         {
+          "id": "gmInfoBtn",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

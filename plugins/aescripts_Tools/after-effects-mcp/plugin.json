@@ -1,0 +1,407 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.after-effects-mcp",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "after-effects-mcp",
+  "pt-BR": "after-effects-mcp"
+ },
+ "description": {
+  "en": "MCP bridge planner for After Effects: generate tool-call JSON, script starters and run local audit/rename/queue actions. No MCP server runs in AUREA; JSON is copied to your MCP client/host. Independent counterpart of \"after-effects-mcp\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "MCP bridge planner for After Effects: generate tool-call JSON, script starters and run local audit/rename/queue actions. No MCP server runs in AUREA; JSON is copied to your MCP client/host. Independent counterpart of \"after-effects-mcp\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "after-effects-mcp",
+    "icon": "gear",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Generate MCP Tool Call (Copy)",
+      "onClick": "f12_mcpGen",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. MCP bridge planner for After Effects: generate tool-call JSON, script starters and run local audit/rename/queue actions. No MCP server runs in AUREA; JSON is copied to your MCP client/host."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Tool Call",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Automation",
+          "default": "Inspect comp and list layers",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Automation Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Mode",
+          "options": [
+           "Standard",
+           "Detailed",
+           "Minimal",
+           "Experimental"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Safe Mode",
+          "default": true
+         },
+         {
+          "id": "dataText",
+          "type": "text",
+          "label": "Describe The Automation",
+          "default": "Create a title layer and place markers on the beat",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "styleText",
+          "type": "text",
+          "label": "Arguments / Constraints",
+          "default": "comp=current, safe=true",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "modeChoice",
+          "type": "choice",
+          "label": "Mode",
+          "options": [
+           "Standard",
+           "Detailed",
+           "Minimal",
+           "Experimental"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Generate MCP Tool Call (Copy)",
+          "onClick": "f1_mcpGen"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Generate Script Starter",
+          "onClick": "f2_scriptGen"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Local Actions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f3_audit"
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Rename Layers",
+          "onClick": "f4_rename"
+         },
+         {
+          "id": "nameTpl",
+          "type": "text",
+          "label": "Name Pattern ({name} {n})",
+          "default": "{name}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "prefix",
+          "type": "text",
+          "label": "Prefix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "suffix",
+          "type": "text",
+          "label": "Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "startNum",
+          "type": "slider",
+          "label": "Start Number",
+          "min": 0,
+          "max": 999,
+          "default": 1,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "pad",
+          "type": "slider",
+          "label": "Padding",
+          "min": 1,
+          "max": 6,
+          "default": 2,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "caseChoice",
+          "type": "choice",
+          "label": "Case",
+          "options": [
+           "Keep",
+           "UPPER",
+           "lower",
+           "Title Case",
+           "snake_case"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Copy Render Queue",
+          "onClick": "f5_queueList"
+         },
+         {
+          "id": "formatChoice",
+          "type": "choice",
+          "label": "Format",
+          "options": [
+           "MP4 H.264",
+           "ProRes 422",
+           "ProRes 4444 + Alpha",
+           "PNG Sequence",
+           "WebM VP9 + Alpha",
+           "GIF"
+          ],
+          "default": 0
+         },
+         {
+          "id": "widthPx",
+          "type": "slider",
+          "label": "Width (px)",
+          "min": 16,
+          "max": 7680,
+          "default": 1920,
+          "step": 2,
+          "unit": "px"
+         },
+         {
+          "id": "heightPx",
+          "type": "slider",
+          "label": "Height (px)",
+          "min": 16,
+          "max": 4320,
+          "default": 1080,
+          "step": 2,
+          "unit": "px"
+         },
+         {
+          "id": "fps",
+          "type": "slider",
+          "label": "Frame Rate",
+          "min": 1,
+          "max": 120,
+          "default": 30,
+          "step": 1,
+          "unit": "fps"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Library",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Copy Library",
+          "onClick": "f6_libraryList"
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Copy Settings",
+          "onClick": "f7_report"
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Save Snapshot",
+          "onClick": "f8_snapshot"
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "after-effects-mcp Comp Inspector",
+           "after-effects-mcp Layer Creator",
+           "after-effects-mcp Batch Rename",
+           "after-effects-mcp Marker Placer",
+           "after-effects-mcp Text Updater",
+           "after-effects-mcp Render Queue",
+           "after-effects-mcp Expression Writer",
+           "after-effects-mcp Keyframe Tool",
+           "after-effects-mcp Project Audit",
+           "after-effects-mcp Template Fill",
+           "after-effects-mcp Caption Builder",
+           "after-effects-mcp Export Helper",
+           "after-effects-mcp Cleanup Bot",
+           "after-effects-mcp Full Automation"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f9_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f10_report"
+         },
+         {
+          "id": "btn11",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f11_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,268 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.premiere-resolve.resolve-meter",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve Meter",
+  "pt-BR": "Resolve Meter"
+ },
+ "description": {
+  "en": "Resolve Meter: loudness/peak meter panel: target calculations, headroom and normalization keyframes for selected audio layers. Independent counterpart of the Blackmagic Design DaVinci Resolve tool \"Meter\" for AUREA, written from scratch. Not affiliated with or endorsed by Blackmagic Design.",
+  "pt-BR": "Resolve Meter: loudness/peak meter panel: target calculations, headroom and normalization keyframes for selected audio layers. Independent counterpart of the Blackmagic Design DaVinci Resolve tool \"Meter\" for AUREA, written from scratch. Not affiliated with or endorsed by Blackmagic Design."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "category": "DaVinci Resolve",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "rvMain",
+    "title": "Resolve Meter",
+    "icon": "sparkles",
+    "placement": [
+     "editor.panel"
+    ],
+    "onOpen": "rvInit",
+    "controls": [
+     {
+      "id": "rvTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "rvTabMain",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "rvSearch",
+          "type": "text",
+          "label": "Search presets",
+          "default": "",
+          "placeholder": "type to filter"
+         },
+         {
+          "id": "rvList",
+          "type": "list",
+          "label": "Presets",
+          "items": [],
+          "onSelect": "rvPick"
+         },
+         {
+          "id": "rvCurrent",
+          "type": "label",
+          "text": "Preset"
+         },
+         {
+          "id": "rvInfo",
+          "type": "label",
+          "text": "Preset info"
+         },
+         {
+          "id": "rvReadout",
+          "type": "label",
+          "text": "Readout"
+         },
+         {
+          "id": "rvRow0",
+          "type": "row",
+          "children": [
+           {
+            "id": "metPeak",
+            "type": "slider",
+            "label": "Peak (dBFS)",
+            "min": -40,
+            "max": 0,
+            "default": -6,
+            "step": 0.1,
+            "unit": "dB",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "metLufs",
+            "type": "slider",
+            "label": "Integrated (LUFS)",
+            "min": -50,
+            "max": -5,
+            "default": -18,
+            "step": 0.1,
+            "unit": "LUFS",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "metTarget",
+            "type": "slider",
+            "label": "Target (LUFS)",
+            "min": -36,
+            "max": -8,
+            "default": -14,
+            "step": 0.1,
+            "unit": "LUFS",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "metCeiling",
+            "type": "slider",
+            "label": "Ceiling (dBTP)",
+            "min": -6,
+            "max": 0,
+            "default": -1,
+            "step": 0.1,
+            "unit": "dB",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow2",
+          "type": "row",
+          "children": [
+           {
+            "id": "metRange",
+            "type": "slider",
+            "label": "Loudness Range (LU)",
+            "min": 0,
+            "max": 30,
+            "default": 9,
+            "step": 0.1,
+            "unit": "LU",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "metDur",
+            "type": "slider",
+            "label": "Duration (s)",
+            "min": 0.5,
+            "max": 120,
+            "default": 15,
+            "step": 0.5,
+            "unit": "s",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow3",
+          "type": "row",
+          "children": [
+           {
+            "id": "metSeed",
+            "type": "slider",
+            "label": "Seed",
+            "min": 0,
+            "max": 999,
+            "default": 6,
+            "step": 1,
+            "unit": "",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvApplyB",
+            "type": "button",
+            "label": "Apply",
+            "onClick": "rvApply",
+            "style": "primary"
+           },
+           {
+            "id": "rvReadB",
+            "type": "button",
+            "label": "Readout",
+            "onClick": "rvReadout",
+            "style": "secondary"
+           },
+           {
+            "id": "rvRandB",
+            "type": "button",
+            "label": "Random Preset",
+            "onClick": "rvRandom",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow2",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvCopyB",
+            "type": "button",
+            "label": "Copy Settings",
+            "onClick": "rvCopy",
+            "style": "secondary"
+           },
+           {
+            "id": "rvDetailsB",
+            "type": "button",
+            "label": "Details / Limits",
+            "onClick": "rvDetails",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow3",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvSaveB",
+            "type": "button",
+            "label": "Save Settings",
+            "onClick": "rvSave",
+            "style": "secondary"
+           },
+           {
+            "id": "rvLoadB",
+            "type": "button",
+            "label": "Load Settings",
+            "onClick": "rvLoad",
+            "style": "secondary"
+           },
+           {
+            "id": "rvResetB",
+            "type": "button",
+            "label": "Reset",
+            "onClick": "rvReset",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvLimit",
+          "type": "label",
+          "text": "Levels are entered by you; the panel calculates gain change and writes level keyframes."
+         },
+         {
+          "id": "status",
+          "type": "label",
+          "text": "Ready"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Resolve Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ]
+ }
+}

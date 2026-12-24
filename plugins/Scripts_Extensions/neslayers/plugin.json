@@ -1,0 +1,603 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.nessu.neslayers",
+ "version": "2.0.2",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "NESLayers",
+  "pt-BR": "NESLayers"
+ },
+ "description": {
+  "en": "One-click trimmed adjustment, null, solid, shape and text layers plus cinematic borders, matched to the selected layer's duration. Independent implementation for AUREA; not affiliated with Nessu.",
+  "pt-BR": "One-click trimmed adjustment, null, solid, shape and text layers plus cinematic borders, matched to the selected layer's duration. Independent implementation for AUREA; not affiliated with Nessu."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "NESLayers",
+    "icon": "layers",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "nesRow1",
+      "type": "row",
+      "children": [
+       {
+        "id": "nesAdjBtn",
+        "type": "button",
+        "label": "Adjustment",
+        "onClick": "nesAdjustment",
+        "style": "primary"
+       },
+       {
+        "id": "nesNullBtn",
+        "type": "button",
+        "label": "Null",
+        "onClick": "nesNull",
+        "style": "primary"
+       },
+       {
+        "id": "nesSolidBtn",
+        "type": "button",
+        "label": "Solid",
+        "onClick": "nesSolid",
+        "style": "primary"
+       }
+      ]
+     },
+     {
+      "id": "nesRow2",
+      "type": "row",
+      "children": [
+       {
+        "id": "nesOneBtn",
+        "type": "button",
+        "label": "1-Frame Adjustment",
+        "onClick": "nesOneFrame",
+        "style": "secondary"
+       },
+       {
+        "id": "nesShapeBtn",
+        "type": "button",
+        "label": "Shape",
+        "onClick": "nesShape",
+        "style": "secondary"
+       },
+       {
+        "id": "nesTextBtn",
+        "type": "button",
+        "label": "Text",
+        "onClick": "nesTextLayer",
+        "style": "secondary"
+       }
+      ]
+     },
+     {
+      "id": "nesStatus",
+      "type": "label",
+      "text": "Select a layer, then tap a create button."
+     },
+     {
+      "id": "nesTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "nesTabBorder",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "nesRatio",
+          "type": "choice",
+          "label": "Aspect Ratio",
+          "options": [
+           "2.35:1",
+           "2.39:1",
+           "1.85:1",
+           "16:9",
+           "4:3",
+           "1:1",
+           "9:16"
+          ],
+          "default": 0
+         },
+         {
+          "id": "nesBorderColor",
+          "type": "color",
+          "label": "Border Color",
+          "default": "#000000"
+         },
+         {
+          "id": "nesRow3",
+          "type": "row",
+          "children": [
+           {
+            "id": "nesBorderBtn",
+            "type": "button",
+            "label": "Cinematic Borders",
+            "onClick": "nesBorders",
+            "style": "primary"
+           },
+           {
+            "id": "nesBorderOffBtn",
+            "type": "button",
+            "label": "Remove Borders",
+            "onClick": "nesRemoveBorders",
+            "style": "secondary"
+           }
+          ]
+         }
+        ],
+        "label": "Cinematic Borders"
+       },
+       {
+        "id": "nesTabSpan",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "nesSpan",
+          "type": "choice",
+          "label": "Match Duration Of",
+          "options": [
+           "Selected Layers",
+           "Whole Comp",
+           "Frames From Playhead"
+          ],
+          "default": 0
+         },
+         {
+          "id": "nesFrames",
+          "type": "ruler",
+          "label": "Frames (playhead mode)",
+          "default": 30,
+          "unit": "f",
+          "step": 1,
+          "min": 1,
+          "max": 10000
+         },
+         {
+          "id": "nesPlace",
+          "type": "choice",
+          "label": "Place",
+          "options": [
+           "Above Selection",
+           "Below Selection",
+           "Top of Stack",
+           "Bottom of Stack"
+          ],
+          "default": 0
+         },
+         {
+          "id": "nesCount",
+          "type": "ruler",
+          "label": "Count",
+          "default": 1,
+          "unit": "",
+          "step": 1,
+          "min": 1,
+          "max": 50
+         },
+         {
+          "id": "nesOffset",
+          "type": "ruler",
+          "label": "Stagger Offset",
+          "default": 0,
+          "unit": "f",
+          "step": 1,
+          "min": -600,
+          "max": 600
+         },
+         {
+          "id": "nesName",
+          "type": "text",
+          "label": "Layer Name",
+          "default": "",
+          "placeholder": "blank = default name",
+          "multiline": false,
+          "maxLength": 2000
+         }
+        ],
+        "label": "Duration & Placement"
+       },
+       {
+        "id": "nesTabLook",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "nesColor",
+          "type": "color",
+          "label": "Solid / Shape / Text Color",
+          "default": "#3A86FF"
+         },
+         {
+          "id": "nesEffect",
+          "type": "choice",
+          "label": "Adjustment Effect",
+          "options": [
+           "None",
+           "Gaussian Blur",
+           "Glow",
+           "Saturation",
+           "Exposure"
+          ],
+          "default": 0
+         },
+         {
+          "id": "nesShape",
+          "type": "choice",
+          "label": "Shape",
+          "options": [
+           "Rounded Square",
+           "Circle",
+           "Star",
+           "Hexagon",
+           "Triangle",
+           "Ring",
+           "Diamond",
+           "Capsule"
+          ],
+          "default": 0
+         },
+         {
+          "id": "nesText",
+          "type": "text",
+          "label": "Text",
+          "default": "Text",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "nesFontSize",
+          "type": "ruler",
+          "label": "Font Size",
+          "default": 72,
+          "unit": "px",
+          "step": 1,
+          "min": 8,
+          "max": 400
+         },
+         {
+          "id": "nesParent",
+          "type": "toggle",
+          "label": "Parent Selection to New Null",
+          "default": false
+         },
+         {
+          "id": "nes3d",
+          "type": "toggle",
+          "label": "3D Null",
+          "default": false
+         }
+        ],
+        "label": "Look"
+       },
+       {
+        "id": "nesTabMore",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "nesRow4",
+          "type": "row",
+          "children": [
+           {
+            "id": "nesCamBtn",
+            "type": "button",
+            "label": "Camera",
+            "onClick": "nesCamera",
+            "style": "secondary"
+           },
+           {
+            "id": "nesLightBtn",
+            "type": "button",
+            "label": "Light",
+            "onClick": "nesLight",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "nesLightType",
+          "type": "ruler",
+          "label": "Light Type (0-4)",
+          "default": 1,
+          "unit": "",
+          "step": 1,
+          "min": 0,
+          "max": 4
+         },
+         {
+          "id": "nesLightHelp",
+          "type": "label",
+          "text": "Light types: 0 parallel, 1 point, 2 spot, 3 ambient, 4 flare."
+         }
+        ],
+        "label": "Camera & Light"
+       },
+       {
+        "id": "nesTabPer",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "nesPerMode",
+          "type": "choice",
+          "label": "Create Mode",
+          "options": [
+           "One Layer (span)",
+           "One Per Selected Layer"
+          ],
+          "default": 0
+         },
+         {
+          "id": "nesNameTpl",
+          "type": "text",
+          "label": "Name Template",
+          "default": "{kind} {index}",
+          "placeholder": "{kind} {index} {comp} {date}",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "nesOpacity",
+          "type": "slider",
+          "label": "New Layer Opacity",
+          "default": 100,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "step": 1
+         },
+         {
+          "id": "nesBlend",
+          "type": "choice",
+          "label": "Blend Mode",
+          "options": [
+           "Normal",
+           "Screen",
+           "Multiply",
+           "Overlay",
+           "Add",
+           "Difference"
+          ],
+          "default": 0
+         },
+         {
+          "id": "nesSizePct",
+          "type": "slider",
+          "label": "Solid/Shape Size",
+          "default": 100,
+          "min": 5,
+          "max": 400,
+          "unit": "%",
+          "step": 1
+         },
+         {
+          "id": "nesOffsetX",
+          "type": "ruler",
+          "label": "Position Offset X",
+          "default": 0,
+          "unit": "px",
+          "step": 1,
+          "min": -4000,
+          "max": 4000
+         },
+         {
+          "id": "nesOffsetY",
+          "type": "ruler",
+          "label": "Position Offset Y",
+          "default": 0,
+          "unit": "px",
+          "step": 1,
+          "min": -4000,
+          "max": 4000
+         },
+         {
+          "id": "nesLock",
+          "type": "toggle",
+          "label": "Lock New Layers",
+          "default": false
+         },
+         {
+          "id": "nesGuide",
+          "type": "toggle",
+          "label": "Guide Layers",
+          "default": false
+         },
+         {
+          "id": "nesCreatePerBtn",
+          "type": "button",
+          "label": "Create Adjustment Per Selected",
+          "onClick": "nesPerAdjustment",
+          "style": "primary"
+         },
+         {
+          "id": "nesRowP1",
+          "type": "row",
+          "children": [
+           {
+            "id": "nesPerNullBtn",
+            "type": "button",
+            "label": "Null Per Selected",
+            "onClick": "nesPerNull",
+            "style": "secondary"
+           },
+           {
+            "id": "nesPerSolidBtn",
+            "type": "button",
+            "label": "Solid Per Selected",
+            "onClick": "nesPerSolid",
+            "style": "secondary"
+           }
+          ]
+         }
+        ],
+        "label": "Per-Layer & Naming"
+       },
+       {
+        "id": "nesTabBorder2",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "nesBorderOpacity",
+          "type": "slider",
+          "label": "Border Opacity",
+          "default": 100,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "step": 1
+         },
+         {
+          "id": "nesBorderExtra",
+          "type": "ruler",
+          "label": "Extra Border Thickness",
+          "default": 0,
+          "unit": "px",
+          "step": 1,
+          "min": 0,
+          "max": 500
+         },
+         {
+          "id": "nesBorderAnim",
+          "type": "toggle",
+          "label": "Animate Borders In (12f)",
+          "default": false
+         },
+         {
+          "id": "nesBorders2Btn",
+          "type": "button",
+          "label": "Add Borders With Options",
+          "onClick": "nesBorders2",
+          "style": "primary"
+         },
+         {
+          "id": "nesSafe",
+          "type": "choice",
+          "label": "Safe Area",
+          "options": [
+           "Title Safe 90%",
+           "Action Safe 93%",
+           "Center Cross",
+           "Rule of Thirds"
+          ],
+          "default": 0
+         },
+         {
+          "id": "nesRowP2",
+          "type": "row",
+          "children": [
+           {
+            "id": "nesSafeBtn",
+            "type": "button",
+            "label": "Add Safe-Area Guides",
+            "onClick": "nesSafeGuides",
+            "style": "secondary"
+           },
+           {
+            "id": "nesSafeOffBtn",
+            "type": "button",
+            "label": "Remove Guides",
+            "onClick": "nesRemoveGuides",
+            "style": "secondary"
+           }
+          ]
+         }
+        ],
+        "label": "Borders & Safe Areas"
+       },
+       {
+        "id": "nesTabPreset",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "nesPresetName",
+          "type": "text",
+          "label": "Preset Name",
+          "default": "",
+          "placeholder": "e.g. Edit Bay",
+          "multiline": false,
+          "maxLength": 2000
+         },
+         {
+          "id": "nesRowP3",
+          "type": "row",
+          "children": [
+           {
+            "id": "nesSavePresetBtn",
+            "type": "button",
+            "label": "Save Settings Preset",
+            "onClick": "nesSavePreset",
+            "style": "primary"
+           },
+           {
+            "id": "nesDelPresetBtn",
+            "type": "button",
+            "label": "Delete Picked",
+            "onClick": "nesDeletePreset",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "nesPresets",
+          "type": "list",
+          "label": "Saved Presets",
+          "items": [],
+          "onSelect": "nesLoadPreset"
+         },
+         {
+          "id": "nesSequenceBtn",
+          "type": "button",
+          "label": "Sequence Selected End-to-End",
+          "onClick": "nesSequence",
+          "style": "secondary"
+         },
+         {
+          "id": "nesSeqOverlap",
+          "type": "ruler",
+          "label": "Sequence Overlap",
+          "default": 0,
+          "unit": "f",
+          "step": 1,
+          "min": -120,
+          "max": 120
+         }
+        ],
+        "label": "Presets"
+       }
+      ]
+     }
+    ],
+    "onOpen": "nesOpen"
+   }
+  ],
+  "actions": [
+   {
+    "id": "openMenu",
+    "title": "NESLayers",
+    "icon": "layers",
+    "placement": "editor.menu",
+    "panel": "main"
+   },
+   {
+    "id": "openToolbar",
+    "title": "NESLayers",
+    "icon": "layers",
+    "placement": "layer.toolbar",
+    "panel": "main"
+   }
+  ]
+ }
+}

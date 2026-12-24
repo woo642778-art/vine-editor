@@ -1,0 +1,434 @@
+{
+ "aureaPlugin": 3,
+ "id": "community.premiere-resolve-plugins.firecut-panel",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve FireCut Panel",
+  "pt-BR": "Resolve FireCut Panel"
+ },
+ "description": {
+  "en": "FireCut-style AI editing panel: silence removal, captions, zooms and B-roll planning approximated as settings, reports and companion effects. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the FireCut tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by FireCut or Blackmagic Design.",
+  "pt-BR": "FireCut-style AI editing panel: silence removal, captions, zooms and B-roll planning approximated as settings, reports and companion effects. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the FireCut tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by FireCut or Blackmagic Design."
+ },
+ "category": "DaVinci Resolve",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": {
+     "en": "Resolve FireCut Panel",
+     "pt-BR": "Resolve FireCut Panel"
+    },
+    "icon": "sliders",
+    "placement": [
+     "editor.panel",
+     "home.tab"
+    ],
+    "onOpen": "onOpen",
+    "controls": [
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Resolve FireCut Panel"
+     },
+     {
+      "id": "targetScope",
+      "type": "choice",
+      "label": "Target Layers",
+      "options": [
+       "Selected Layers",
+       "All Layers",
+       "Audio Layers"
+      ],
+      "default": 1
+     },
+     {
+      "id": "companionFx",
+      "type": "choice",
+      "label": "Companion AUREA Effect",
+      "options": [
+       "Resolve Community Animated Subtitles",
+       "Resolve Community Cryptomatte Fusion",
+       "Resolve KartaVR 360 Viewer",
+       "Resolve Krokodove Shape",
+       "Resolve Krokodove Text",
+       "Resolve Krokodove Gradient"
+      ],
+      "default": 0
+     },
+     {
+      "id": "applyAmount",
+      "type": "slider",
+      "label": "Companion Amount (%)",
+      "min": 0,
+      "max": 200,
+      "step": 0,
+      "default": 85
+     },
+     {
+      "id": "applyMix",
+      "type": "slider",
+      "label": "Companion Mix (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 100
+     },
+     {
+      "id": "namingPrefix",
+      "type": "text",
+      "label": "Naming Prefix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "namingSuffix",
+      "type": "text",
+      "label": "Naming Suffix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "renameMode",
+      "type": "choice",
+      "label": "Rename Mode",
+      "options": [
+       "Do Not Rename",
+       "Prefix And Suffix",
+       "Prefix Numbered"
+      ],
+      "default": 0
+     },
+     {
+      "id": "startFrame",
+      "type": "slider",
+      "label": "Start Frame",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "durationFrames",
+      "type": "slider",
+      "label": "Duration (frames, 0 keeps)",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "fpsChoice",
+      "type": "choice",
+      "label": "Frame Rate",
+      "options": [
+       "23.976",
+       "24",
+       "25",
+       "29.97",
+       "30",
+       "50",
+       "59.94",
+       "60"
+      ],
+      "default": 3
+     },
+     {
+      "id": "resolutionChoice",
+      "type": "choice",
+      "label": "Resolution",
+      "options": [
+       "Timeline",
+       "1920x1080",
+       "3840x2160",
+       "1080x1920",
+       "1080x1080",
+       "4096x2160"
+      ],
+      "default": 0
+     },
+     {
+      "id": "overwriteExisting",
+      "type": "toggle",
+      "label": "Overwrite Existing",
+      "default": false
+     },
+     {
+      "id": "backupFirst",
+      "type": "toggle",
+      "label": "Backup First (report)",
+      "default": true
+     },
+     {
+      "id": "logLevel",
+      "type": "choice",
+      "label": "Log Level",
+      "options": [
+       "Quiet",
+       "Normal",
+       "Verbose"
+      ],
+      "default": 1
+     },
+     {
+      "id": "language",
+      "type": "choice",
+      "label": "Language",
+      "options": [
+       "English",
+       "Korean",
+       "Japanese",
+       "Spanish",
+       "German",
+       "French",
+       "Portuguese",
+       "Auto Detect"
+      ],
+      "default": 0
+     },
+     {
+      "id": "modelSize",
+      "type": "choice",
+      "label": "Recognition Model",
+      "options": [
+       "Tiny",
+       "Base",
+       "Small",
+       "Medium",
+       "Large"
+      ],
+      "default": 1
+     },
+     {
+      "id": "maxCharsPerLine",
+      "type": "slider",
+      "label": "Max Characters Per Line",
+      "min": 10,
+      "max": 90,
+      "step": 0,
+      "default": 42
+     },
+     {
+      "id": "maxLines",
+      "type": "slider",
+      "label": "Max Lines",
+      "min": 1,
+      "max": 4,
+      "step": 0,
+      "default": 2
+     },
+     {
+      "id": "minDuration",
+      "type": "slider",
+      "label": "Min Caption Duration (s)",
+      "min": 0.2,
+      "max": 5,
+      "step": 0,
+      "default": 1.2
+     },
+     {
+      "id": "maxDuration",
+      "type": "slider",
+      "label": "Max Caption Duration (s)",
+      "min": 1,
+      "max": 15,
+      "step": 0,
+      "default": 6
+     },
+     {
+      "id": "gapFrames",
+      "type": "slider",
+      "label": "Gap Between Captions (frames)",
+      "min": 0,
+      "max": 60,
+      "step": 0,
+      "default": 4
+     },
+     {
+      "id": "wordTiming",
+      "type": "toggle",
+      "label": "Word Level Timing",
+      "default": true
+     },
+     {
+      "id": "speakerLabels",
+      "type": "toggle",
+      "label": "Speaker Labels",
+      "default": false
+     },
+     {
+      "id": "punctuation",
+      "type": "toggle",
+      "label": "Restore Punctuation",
+      "default": true
+     },
+     {
+      "id": "capitalise",
+      "type": "toggle",
+      "label": "Capitalise Sentences",
+      "default": true
+     },
+     {
+      "id": "profanityFilter",
+      "type": "choice",
+      "label": "Profanity Filter",
+      "options": [
+       "Off",
+       "Mask",
+       "Remove",
+       "Beep Marker"
+      ],
+      "default": 0
+     },
+     {
+      "id": "captionStyle",
+      "type": "choice",
+      "label": "Caption Style",
+      "options": [
+       "Boxed",
+       "Outline",
+       "Karaoke",
+       "Social Bold",
+       "Minimal"
+      ],
+      "default": 0
+     },
+     {
+      "id": "safeMarginPct",
+      "type": "slider",
+      "label": "Safe Margin (%)",
+      "min": 0,
+      "max": 35,
+      "step": 0,
+      "default": 9
+     },
+     {
+      "id": "silenceThreshold",
+      "type": "slider",
+      "label": "Silence Threshold (dB)",
+      "min": -80,
+      "max": -6,
+      "step": 0,
+      "default": -42
+     },
+     {
+      "id": "silencePaddingMs",
+      "type": "slider",
+      "label": "Silence Padding (ms)",
+      "min": 0,
+      "max": 2000,
+      "step": 0,
+      "default": 180
+     },
+     {
+      "id": "fillerWords",
+      "type": "toggle",
+      "label": "Remove Filler Words",
+      "default": true
+     },
+     {
+      "id": "zoomOnCut",
+      "type": "slider",
+      "label": "Zoom Punch On Cut (%)",
+      "min": 0,
+      "max": 60,
+      "step": 0,
+      "default": 8
+     },
+     {
+      "id": "brollSuggestions",
+      "type": "toggle",
+      "label": "B-Roll Suggestions",
+      "default": false
+     },
+     {
+      "id": "exportSrt",
+      "type": "toggle",
+      "label": "Export SRT Plan",
+      "default": true
+     },
+     {
+      "id": "burnInCaptions",
+      "type": "toggle",
+      "label": "Burn In Captions",
+      "default": false
+     },
+     {
+      "id": "replacementText",
+      "type": "text",
+      "label": "Profanity Replacement",
+      "default": "***",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "presetA",
+      "type": "button",
+      "label": "Preset: Balanced",
+      "onClick": "presetA"
+     },
+     {
+      "id": "presetB",
+      "type": "button",
+      "label": "Preset: Strong",
+      "onClick": "presetB"
+     },
+     {
+      "id": "presetC",
+      "type": "button",
+      "label": "Preset: Subtle",
+      "onClick": "presetC"
+     },
+     {
+      "id": "applySelectedBtn",
+      "type": "button",
+      "label": "Apply To Selected",
+      "onClick": "applySelected"
+     },
+     {
+      "id": "applyAllBtn",
+      "type": "button",
+      "label": "Apply To All Layers",
+      "onClick": "applyAll"
+     },
+     {
+      "id": "previewBtn",
+      "type": "button",
+      "label": "Preview Plan",
+      "onClick": "previewPanel"
+     },
+     {
+      "id": "reportBtn",
+      "type": "button",
+      "label": "Show Report",
+      "onClick": "showReport"
+     },
+     {
+      "id": "resetBtn",
+      "type": "button",
+      "label": "Reset Panel",
+      "onClick": "resetPanel"
+     },
+     {
+      "id": "report",
+      "type": "list",
+      "label": "Report",
+      "items": []
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Resolve Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ],
+  "actions": []
+ }
+}

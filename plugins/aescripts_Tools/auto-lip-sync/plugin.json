@@ -1,0 +1,298 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.auto-lip-sync",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Auto Lip-Sync",
+  "pt-BR": "Auto Lip-Sync"
+ },
+ "description": {
+  "en": "Mouth auto-animates to voice amplitude or viseme timings: 9 mouth shapes, sensitivity/smoothing, baked keys or live expression rig. No speech recognition in AUREA. Independent counterpart of the mamoworld tool \"Auto Lip-Sync\" for AUREA, written from scratch. Not affiliated with or endorsed by mamoworld.",
+  "pt-BR": "Mouth auto-animates to voice amplitude or viseme timings: 9 mouth shapes, sensitivity/smoothing, baked keys or live expression rig. No speech recognition in AUREA. Equivalente independente da ferramenta \"Auto Lip-Sync\" da mamoworld para o AUREA, escrito do zero. Sem vinculo com mamoworld."
+ },
+ "category": "mamoworld",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Auto Lip-Sync",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Build Mouth Shapes",
+      "onClick": "alBuild",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Mouth auto-animates to voice amplitude or viseme timings: 9 mouth shapes, sensitivity/smoothing, baked keys or live expression rig. No speech recognition in AUREA."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Mouth Rig",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "alsize",
+          "type": "slider",
+          "label": "Mouth Size (%)",
+          "min": 100,
+          "max": 101,
+          "default": 101,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "alcolor",
+          "type": "color",
+          "label": "Mouth Colour",
+          "default": "#E2607A"
+         },
+         {
+          "id": "alhold",
+          "type": "slider",
+          "label": "Hold Frames",
+          "min": 2,
+          "max": 3,
+          "default": 3,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "alBuildB66",
+          "type": "button",
+          "label": "Build Mouth Shapes",
+          "onClick": "alBuild"
+         },
+         {
+          "id": "alTestB67",
+          "type": "button",
+          "label": "Viseme Test Cycle",
+          "onClick": "alTest"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Voice Data",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "aldata",
+          "type": "text",
+          "label": "Visemes (time,NAME per line)",
+          "default": "0.00,REST\n0.40,MBP\n0.62,AI\n0.90,E\n1.20,O\n1.55,REST",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 4000
+         },
+         {
+          "id": "alamp",
+          "type": "text",
+          "label": "Or Amplitude Values (0-1)",
+          "default": "0 0.1 0.5 0.9 0.6 0.2 0 0.4 0.8 0.3 0",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 4000
+         },
+         {
+          "id": "alfps",
+          "type": "slider",
+          "label": "Amplitude Samples / sec",
+          "min": 12,
+          "max": 13,
+          "default": 13,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "alsens",
+          "type": "slider",
+          "label": "Sensitivity (%)",
+          "min": 70,
+          "max": 71,
+          "default": 71,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "alsmooth",
+          "type": "slider",
+          "label": "Smoothing (%)",
+          "min": 40,
+          "max": 41,
+          "default": 41,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "alBakeB68",
+          "type": "button",
+          "label": "Bake Lip-Sync",
+          "onClick": "alBake"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Rig / Report",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "alExprB69",
+          "type": "button",
+          "label": "Wire Expression Rig",
+          "onClick": "alExpr"
+         },
+         {
+          "id": "alClearB70",
+          "type": "button",
+          "label": "Clear Expressions",
+          "onClick": "alClear"
+         },
+         {
+          "id": "alReportB71",
+          "type": "button",
+          "label": "Lip-Sync Report",
+          "onClick": "alReport"
+         }
+        ]
+       },
+       {
+        "id": "tabWorkflow",
+        "type": "section",
+        "label": "Workflow",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "wfStagger",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 4,
+          "max": 5,
+          "default": 5,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "wfGap",
+          "type": "slider",
+          "label": "Sequence Gap (frames)",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "emStaggerSelectedB72",
+          "type": "button",
+          "label": "Stagger Selected",
+          "onClick": "emStaggerSelected"
+         },
+         {
+          "id": "emSequenceSelectedB73",
+          "type": "button",
+          "label": "Sequence Selected",
+          "onClick": "emSequenceSelected"
+         },
+         {
+          "id": "emSelectAllLayersB74",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "emSelectAllLayers"
+         },
+         {
+          "id": "emHideSelectedB75",
+          "type": "button",
+          "label": "Hide Selected",
+          "onClick": "emHideSelected"
+         },
+         {
+          "id": "emShowAllLayersB76",
+          "type": "button",
+          "label": "Show All Layers",
+          "onClick": "emShowAllLayers"
+         },
+         {
+          "id": "emCopyLayerNamesB77",
+          "type": "button",
+          "label": "Copy Layer Names",
+          "onClick": "emCopyLayerNames"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets (14)",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo Look",
+           "Subtle",
+           "Bold",
+           "Extreme",
+           "Soft / Dreamy",
+           "Neon Night",
+           "Warm Film",
+           "Cool / Clean",
+           "Mono Print",
+           "Vintage",
+           "Clean Minimal",
+           "Dramatic",
+           "Playful Pop"
+          ],
+          "default": 0
+         },
+         {
+          "id": "emApplyPresetB78",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "emApplyPreset"
+         },
+         {
+          "id": "emDescribePresetB79",
+          "type": "button",
+          "label": "Describe / Copy Preset",
+          "onClick": "emDescribePreset"
+         },
+         {
+          "id": "emInfoB80",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

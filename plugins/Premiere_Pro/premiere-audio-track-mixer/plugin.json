@@ -1,0 +1,382 @@
+{
+ "aureaPlugin": 3,
+ "id": "community.premiere-resolve.premiere-audio-track-mixer",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Premiere Audio Track Mixer",
+  "pt-BR": "Premiere Audio Track Mixer"
+ },
+ "description": {
+  "en": "Audio Track Mixer panel: six track strips (name prefix, volume, pan, mute, solo), master volume/pan/limiter and automation mode, applied per audio layer as Premiere plugins. Independent counterpart of the Adobe Premiere Pro tool \"Audio Track Mixer\" for AUREA, written from scratch; honest approximation where AUREA DSP differs. Not affiliated with or endorsed by Adobe.",
+  "pt-BR": "Audio Track Mixer panel: six track strips (name prefix, volume, pan, mute, solo), master volume/pan/limiter and automation mode, applied per audio layer as Premiere plugins. Equivalente independente da ferramenta \"Audio Track Mixer\" do Adobe Premiere Pro para o AUREA, escrito do zero. Sem vinculo com a Adobe."
+ },
+ "category": "Premiere Pro",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": {
+     "en": "Premiere Audio Track Mixer",
+     "pt-BR": "Premiere Audio Track Mixer"
+    },
+    "icon": "waveform",
+    "placement": [
+     "editor.panel",
+     "home.tab"
+    ],
+    "onOpen": "onOpen",
+    "controls": [
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Premiere Audio Track Mixer"
+     },
+     {
+      "id": "masterVolume",
+      "type": "slider",
+      "label": "Master Volume (dB)",
+      "min": -48,
+      "max": 12,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "masterPan",
+      "type": "slider",
+      "label": "Master Pan",
+      "min": -100,
+      "max": 100,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "masterLimiter",
+      "type": "toggle",
+      "label": "Master Hard Limiter",
+      "default": true
+     },
+     {
+      "id": "masterCeiling",
+      "type": "slider",
+      "label": "Master Ceiling (dB)",
+      "min": -12,
+      "max": 0,
+      "step": 0,
+      "default": -1
+     },
+     {
+      "id": "automation",
+      "type": "choice",
+      "label": "Automation Mode",
+      "options": [
+       "Off",
+       "Read",
+       "Touch",
+       "Latch",
+       "Write"
+      ],
+      "default": 1
+     },
+     {
+      "id": "track1Name",
+      "type": "text",
+      "label": "Track 1 Name Prefix",
+      "default": "Dialogue",
+      "multiline": false,
+      "maxLength": 200,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track1Volume",
+      "type": "slider",
+      "label": "Track 1 Volume (dB)",
+      "min": -48,
+      "max": 12,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track1Pan",
+      "type": "slider",
+      "label": "Track 1 Pan",
+      "min": -100,
+      "max": 100,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track1Mute",
+      "type": "toggle",
+      "label": "Track 1 Mute",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track1Solo",
+      "type": "toggle",
+      "label": "Track 1 Solo",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track2Name",
+      "type": "text",
+      "label": "Track 2 Name Prefix",
+      "default": "Music",
+      "multiline": false,
+      "maxLength": 200,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track2Volume",
+      "type": "slider",
+      "label": "Track 2 Volume (dB)",
+      "min": -48,
+      "max": 12,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track2Pan",
+      "type": "slider",
+      "label": "Track 2 Pan",
+      "min": -100,
+      "max": 100,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track2Mute",
+      "type": "toggle",
+      "label": "Track 2 Mute",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track2Solo",
+      "type": "toggle",
+      "label": "Track 2 Solo",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track3Name",
+      "type": "text",
+      "label": "Track 3 Name Prefix",
+      "default": "SFX",
+      "multiline": false,
+      "maxLength": 200,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track3Volume",
+      "type": "slider",
+      "label": "Track 3 Volume (dB)",
+      "min": -48,
+      "max": 12,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track3Pan",
+      "type": "slider",
+      "label": "Track 3 Pan",
+      "min": -100,
+      "max": 100,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track3Mute",
+      "type": "toggle",
+      "label": "Track 3 Mute",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track3Solo",
+      "type": "toggle",
+      "label": "Track 3 Solo",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track4Name",
+      "type": "text",
+      "label": "Track 4 Name Prefix",
+      "default": "Ambience",
+      "multiline": false,
+      "maxLength": 200,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track4Volume",
+      "type": "slider",
+      "label": "Track 4 Volume (dB)",
+      "min": -48,
+      "max": 12,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track4Pan",
+      "type": "slider",
+      "label": "Track 4 Pan",
+      "min": -100,
+      "max": 100,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track4Mute",
+      "type": "toggle",
+      "label": "Track 4 Mute",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track4Solo",
+      "type": "toggle",
+      "label": "Track 4 Solo",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track5Name",
+      "type": "text",
+      "label": "Track 5 Name Prefix",
+      "default": "VO",
+      "multiline": false,
+      "maxLength": 200,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track5Volume",
+      "type": "slider",
+      "label": "Track 5 Volume (dB)",
+      "min": -48,
+      "max": 12,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track5Pan",
+      "type": "slider",
+      "label": "Track 5 Pan",
+      "min": -100,
+      "max": 100,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track5Mute",
+      "type": "toggle",
+      "label": "Track 5 Mute",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track5Solo",
+      "type": "toggle",
+      "label": "Track 5 Solo",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track6Name",
+      "type": "text",
+      "label": "Track 6 Name Prefix",
+      "default": "Mix",
+      "multiline": false,
+      "maxLength": 200,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track6Volume",
+      "type": "slider",
+      "label": "Track 6 Volume (dB)",
+      "min": -48,
+      "max": 12,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track6Pan",
+      "type": "slider",
+      "label": "Track 6 Pan",
+      "min": -100,
+      "max": 100,
+      "step": 0,
+      "default": 0,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track6Mute",
+      "type": "toggle",
+      "label": "Track 6 Mute",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "track6Solo",
+      "type": "toggle",
+      "label": "Track 6 Solo",
+      "default": false,
+      "onChange": "trackChanged"
+     },
+     {
+      "id": "applyMixer",
+      "type": "button",
+      "label": "Apply Mixer",
+      "onClick": "applyMixer"
+     },
+     {
+      "id": "clearSolo",
+      "type": "button",
+      "label": "Clear Solo/Mute",
+      "onClick": "clearSolo"
+     },
+     {
+      "id": "resetMixer",
+      "type": "button",
+      "label": "Reset Mixer",
+      "onClick": "resetMixer"
+     },
+     {
+      "id": "showReport",
+      "type": "button",
+      "label": "Show Report",
+      "onClick": "showReport"
+     },
+     {
+      "id": "report",
+      "type": "list",
+      "label": "Report",
+      "items": []
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Premiere Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ],
+  "actions": []
+ }
+}

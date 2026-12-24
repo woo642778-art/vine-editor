@@ -1,0 +1,327 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.aejuice-remove-silence",
+ "version": "1.0.2",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "AEJuice Remove Silence",
+  "pt-BR": "AEJuice Remove Silence"
+ },
+ "description": {
+  "en": "Marks silence ranges and compacts selected layers earlier to tighten talking-head edits, with an exportable edit list. Silence is not auto-detected: paste ranges from your editor/analysis; compaction shifts whole layers. Independent counterpart of \"AEJuice Remove Silence\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Marks silence ranges and compacts selected layers earlier to tighten talking-head edits, with an exportable edit list. Silence is not auto-detected: paste ranges from your editor/analysis; compaction shifts whole layers. Independent counterpart of \"AEJuice Remove Silence\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "AEJuice",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "AEJuice Remove Silence",
+    "icon": "waveform",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Mark Silence Ranges",
+      "onClick": "f12_cutRanges",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Marks silence ranges and compacts selected layers earlier to tighten talking-head edits, with an exportable edit list. Silence is not auto-detected: paste ranges from your editor/analysis; compaction shifts whole layers."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Silence Ranges",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Edit Label",
+          "default": "Silence {n}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Compaction (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Pace",
+          "options": [
+           "Tight",
+           "Natural",
+           "Gentle",
+           "Jump-Cut"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Keep Breaths",
+          "default": true
+         },
+         {
+          "id": "dataText",
+          "type": "text",
+          "label": "Silence Ranges (start-end per line)",
+          "default": "1.20-1.85\n4.00-4.60\n7.30-8.10",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "threshold",
+          "type": "slider",
+          "label": "Silence Threshold (dB)",
+          "min": -80,
+          "max": -10,
+          "default": -42,
+          "step": 1,
+          "unit": "dB"
+         },
+         {
+          "id": "duration",
+          "type": "slider",
+          "label": "Min Silence (s)",
+          "min": 0.05,
+          "max": 3,
+          "default": 0.35,
+          "step": 0.05,
+          "unit": "s"
+         },
+         {
+          "id": "colorPick",
+          "type": "color",
+          "label": "Cut Marker Colour",
+          "default": "#FF5533"
+         },
+         {
+          "id": "labelTpl",
+          "type": "text",
+          "label": "Marker Label ({n})",
+          "default": "Silence {n}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Mark Silence Ranges",
+          "onClick": "f1_cutRanges"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Compact Selected Layers",
+          "onClick": "f2_compactRanges"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Edit",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "gapFrames",
+          "type": "slider",
+          "label": "Keep Padding (frames)",
+          "min": 0,
+          "max": 30,
+          "default": 4,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Trim Selected To Playhead",
+          "onClick": "f3_trimLayers"
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Sequence Layers",
+          "onClick": "f4_sequence"
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f5_audit"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Report",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Copy Edit List",
+          "onClick": "f6_cutRanges"
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Copy Settings",
+          "onClick": "f7_report"
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Snapshot Before Edit",
+          "onClick": "f8_snapshot"
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "Podcast Tight",
+           "Interview Clean",
+           "Breath Keep",
+           "Jump-Cut Vlog",
+           "Lecture Trim",
+           "Aggressive Cut",
+           "Gentle Pause",
+           "YouTube Pace",
+           "Audiobook",
+           "Meeting Recap",
+           "Shorts Punch",
+           "Documentary",
+           "Radio Edit",
+           "Safe Margins"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f9_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f10_report"
+         },
+         {
+          "id": "btn11",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f11_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,435 @@
+{
+ "aureaPlugin": 3,
+ "id": "community.premiere-resolve-plugins.waves-panel",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve Waves Panel",
+  "pt-BR": "Resolve Waves Panel"
+ },
+ "description": {
+  "en": "Waves-style audio plugin panel: dialogue chain, EQ tilt, compression, width and loudness settings for Resolve mixes, approximated as a settings and report panel. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the Waves tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by Waves or Blackmagic Design.",
+  "pt-BR": "Waves-style audio plugin panel: dialogue chain, EQ tilt, compression, width and loudness settings for Resolve mixes, approximated as a settings and report panel. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the Waves tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by Waves or Blackmagic Design."
+ },
+ "category": "DaVinci Resolve",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": {
+     "en": "Resolve Waves Panel",
+     "pt-BR": "Resolve Waves Panel"
+    },
+    "icon": "sliders",
+    "placement": [
+     "editor.panel",
+     "home.tab"
+    ],
+    "onOpen": "onOpen",
+    "controls": [
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Resolve Waves Panel"
+     },
+     {
+      "id": "targetScope",
+      "type": "choice",
+      "label": "Target Layers",
+      "options": [
+       "Selected Layers",
+       "All Layers",
+       "Audio Layers"
+      ],
+      "default": 1
+     },
+     {
+      "id": "companionFx",
+      "type": "choice",
+      "label": "Companion AUREA Effect",
+      "options": [
+       "Resolve Krokodove Color",
+       "Resolve Vonk Color",
+       "Resolve MrAlexTech Magic Grade",
+       "Resolve MotionVFX mFilm",
+       "Resolve Colorist Foundry Filmverse"
+      ],
+      "default": 0
+     },
+     {
+      "id": "applyAmount",
+      "type": "slider",
+      "label": "Companion Amount (%)",
+      "min": 0,
+      "max": 200,
+      "step": 0,
+      "default": 85
+     },
+     {
+      "id": "applyMix",
+      "type": "slider",
+      "label": "Companion Mix (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 100
+     },
+     {
+      "id": "namingPrefix",
+      "type": "text",
+      "label": "Naming Prefix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "namingSuffix",
+      "type": "text",
+      "label": "Naming Suffix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "renameMode",
+      "type": "choice",
+      "label": "Rename Mode",
+      "options": [
+       "Do Not Rename",
+       "Prefix And Suffix",
+       "Prefix Numbered"
+      ],
+      "default": 0
+     },
+     {
+      "id": "startFrame",
+      "type": "slider",
+      "label": "Start Frame",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "durationFrames",
+      "type": "slider",
+      "label": "Duration (frames, 0 keeps)",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "fpsChoice",
+      "type": "choice",
+      "label": "Frame Rate",
+      "options": [
+       "23.976",
+       "24",
+       "25",
+       "29.97",
+       "30",
+       "50",
+       "59.94",
+       "60"
+      ],
+      "default": 3
+     },
+     {
+      "id": "resolutionChoice",
+      "type": "choice",
+      "label": "Resolution",
+      "options": [
+       "Timeline",
+       "1920x1080",
+       "3840x2160",
+       "1080x1920",
+       "1080x1080",
+       "4096x2160"
+      ],
+      "default": 0
+     },
+     {
+      "id": "overwriteExisting",
+      "type": "toggle",
+      "label": "Overwrite Existing",
+      "default": false
+     },
+     {
+      "id": "backupFirst",
+      "type": "toggle",
+      "label": "Backup First (report)",
+      "default": true
+     },
+     {
+      "id": "logLevel",
+      "type": "choice",
+      "label": "Log Level",
+      "options": [
+       "Quiet",
+       "Normal",
+       "Verbose"
+      ],
+      "default": 1
+     },
+     {
+      "id": "processMode",
+      "type": "choice",
+      "label": "Process Mode",
+      "options": [
+       "Dialogue",
+       "Music",
+       "Ambience",
+       "Full Mix"
+      ],
+      "default": 0
+     },
+     {
+      "id": "noiseReduction",
+      "type": "slider",
+      "label": "Noise Reduction (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 55
+     },
+     {
+      "id": "deHum",
+      "type": "slider",
+      "label": "De-Hum Amount (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 40
+     },
+     {
+      "id": "deEss",
+      "type": "slider",
+      "label": "De-Ess Amount (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 45
+     },
+     {
+      "id": "deReverb",
+      "type": "slider",
+      "label": "De-Reverb Amount (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 35
+     },
+     {
+      "id": "mouthDeClick",
+      "type": "slider",
+      "label": "Mouth De-Click (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 50
+     },
+     {
+      "id": "breathControl",
+      "type": "slider",
+      "label": "Breath Control (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 30
+     },
+     {
+      "id": "eqTilt",
+      "type": "slider",
+      "label": "EQ Tilt (dB)",
+      "min": -12,
+      "max": 12,
+      "step": 0,
+      "default": 1.5
+     },
+     {
+      "id": "compression",
+      "type": "slider",
+      "label": "Compression (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 40
+     },
+     {
+      "id": "loudnessTarget",
+      "type": "slider",
+      "label": "Loudness Target (LUFS)",
+      "min": -36,
+      "max": -8,
+      "step": 0,
+      "default": -16
+     },
+     {
+      "id": "truePeakCeiling",
+      "type": "slider",
+      "label": "True Peak Ceiling (dB)",
+      "min": -12,
+      "max": 0,
+      "step": 0,
+      "default": -1
+     },
+     {
+      "id": "stereoWidth",
+      "type": "slider",
+      "label": "Stereo Width (%)",
+      "min": 0,
+      "max": 200,
+      "step": 0,
+      "default": 100
+     },
+     {
+      "id": "learnNoise",
+      "type": "toggle",
+      "label": "Learn Noise Profile",
+      "default": true
+     },
+     {
+      "id": "renderInPlace",
+      "type": "toggle",
+      "label": "Render In Place",
+      "default": false
+     },
+     {
+      "id": "voiceLeveler",
+      "type": "slider",
+      "label": "Voice Leveler (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 55
+     },
+     {
+      "id": "plosiveControl",
+      "type": "slider",
+      "label": "Plosive Control (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 40
+     },
+     {
+      "id": "windNoise",
+      "type": "slider",
+      "label": "Wind Noise Reduction (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 35
+     },
+     {
+      "id": "roomToneMatch",
+      "type": "slider",
+      "label": "Room Tone Match (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 30
+     },
+     {
+      "id": "sibilanceFreq",
+      "type": "slider",
+      "label": "Sibilance Frequency (Hz)",
+      "min": 2000,
+      "max": 14000,
+      "step": 0,
+      "default": 6500
+     },
+     {
+      "id": "monitorMode",
+      "type": "choice",
+      "label": "Monitor Mode",
+      "options": [
+       "Processed",
+       "Original",
+       "Difference Approx"
+      ],
+      "default": 0
+     },
+     {
+      "id": "batchClips",
+      "type": "toggle",
+      "label": "Batch All Clips",
+      "default": false
+     },
+     {
+      "id": "presetName",
+      "type": "text",
+      "label": "Preset Name",
+      "default": "Dialogue Clean",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "presetA",
+      "type": "button",
+      "label": "Preset: Balanced",
+      "onClick": "presetA"
+     },
+     {
+      "id": "presetB",
+      "type": "button",
+      "label": "Preset: Strong",
+      "onClick": "presetB"
+     },
+     {
+      "id": "presetC",
+      "type": "button",
+      "label": "Preset: Subtle",
+      "onClick": "presetC"
+     },
+     {
+      "id": "applySelectedBtn",
+      "type": "button",
+      "label": "Apply To Selected",
+      "onClick": "applySelected"
+     },
+     {
+      "id": "applyAllBtn",
+      "type": "button",
+      "label": "Apply To All Layers",
+      "onClick": "applyAll"
+     },
+     {
+      "id": "previewBtn",
+      "type": "button",
+      "label": "Preview Plan",
+      "onClick": "previewPanel"
+     },
+     {
+      "id": "reportBtn",
+      "type": "button",
+      "label": "Show Report",
+      "onClick": "showReport"
+     },
+     {
+      "id": "resetBtn",
+      "type": "button",
+      "label": "Reset Panel",
+      "onClick": "resetPanel"
+     },
+     {
+      "id": "report",
+      "type": "list",
+      "label": "Report",
+      "items": []
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Resolve Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ],
+  "actions": []
+ }
+}

@@ -1,0 +1,388 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.easy-curve",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Easy Curve",
+  "pt-BR": "Easy Curve"
+ },
+ "description": {
+  "en": "Easing curve helper: apply temporal ease to keyframes or a curve expression with duration/decay control. Curves are ease values/expressions, not a visual graph editor. Independent counterpart of \"Easy Curve\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Easing curve helper: apply temporal ease to keyframes or a curve expression with duration/decay control. Curves are ease values/expressions, not a visual graph editor. Independent counterpart of \"Easy Curve\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Easy Curve",
+    "icon": "bolt",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Ease Keyframes",
+      "onClick": "f16_easeKeys",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Easing curve helper: apply temporal ease to keyframes or a curve expression with duration/decay control. Curves are ease values/expressions, not a visual graph editor."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Motion",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Curve Name",
+          "default": "Ease Out Expo",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Curve Strength (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Curve",
+          "options": [
+           "Ease Out",
+           "Ease In",
+           "Ease In-Out",
+           "Overshoot"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Apply To All Keys",
+          "default": true
+         },
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "propChoice",
+          "type": "choice",
+          "label": "Property",
+          "options": [
+           "Position",
+           "Scale",
+           "Rotation",
+           "Opacity"
+          ],
+          "default": 0
+         },
+         {
+          "id": "speed",
+          "type": "slider",
+          "label": "Speed / Frequency",
+          "min": 0.1,
+          "max": 12,
+          "default": 2,
+          "step": 0.1,
+          "unit": ""
+         },
+         {
+          "id": "threshold",
+          "type": "slider",
+          "label": "Decay / Influence (%)",
+          "min": 0,
+          "max": 100,
+          "default": 65,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "duration",
+          "type": "slider",
+          "label": "Duration (s)",
+          "min": 0.2,
+          "max": 20,
+          "default": 2,
+          "step": 0.1,
+          "unit": "s"
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Apply Motion Expression",
+          "onClick": "f1_applyExpr"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Apply Bounce",
+          "onClick": "f2_bounceExpr"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Apply Pendulum",
+          "onClick": "f3_pendulumExpr"
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Ease Keyframes",
+          "onClick": "f4_easeKeys"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Arrange",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "modeChoice",
+          "type": "choice",
+          "label": "Align To",
+          "options": [
+           "Left",
+           "Center X",
+           "Right",
+           "Top",
+           "Middle Y",
+           "Bottom"
+          ],
+          "default": 1
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Align Layers",
+          "onClick": "f5_alignLayers"
+         },
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Distribute Layers",
+          "onClick": "f6_distribute"
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Center Layers",
+          "onClick": "f7_centerLayers"
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Randomise Positions",
+          "onClick": "f8_randomize"
+         },
+         {
+          "id": "seedNum",
+          "type": "slider",
+          "label": "Random Seed",
+          "min": 0,
+          "max": 9999,
+          "default": 7,
+          "step": 1,
+          "unit": ""
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Timing",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "gapFrames",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 0,
+          "max": 90,
+          "default": 6,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "reverseToggle",
+          "type": "toggle",
+          "label": "Reverse Order",
+          "default": false
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Stagger Layers",
+          "onClick": "f9_stagger"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Sequence Layers",
+          "onClick": "f10_sequence"
+         },
+         {
+          "id": "btn11",
+          "type": "button",
+          "label": "Copy Settings",
+          "onClick": "f11_report"
+         },
+         {
+          "id": "pattern",
+          "type": "text",
+          "label": "Name Pattern",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "btn12",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f12_audit"
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "Easy Curve Snappy UI",
+           "Easy Curve Soft Ease",
+           "Easy Curve Bounce In",
+           "Easy Curve Pendulum Swing",
+           "Easy Curve Elastic Out",
+           "Easy Curve Stagger Wave",
+           "Easy Curve Align Grid",
+           "Easy Curve Distribute Even",
+           "Easy Curve Random Scatter",
+           "Easy Curve Beat Punch",
+           "Easy Curve Slow Drift",
+           "Easy Curve Overshoot",
+           "Easy Curve Gentle Float",
+           "Easy Curve Pro Polish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn13",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f13_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn14",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f14_report"
+         },
+         {
+          "id": "btn15",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f15_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

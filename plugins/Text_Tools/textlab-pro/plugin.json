@@ -1,0 +1,745 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.txfx.textlab-pro",
+ "version": "3.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Textlab Pro",
+  "pt-BR": "Textlab Pro"
+ },
+ "description": {
+  "en": "All-in-one text toolkit: safe-zone checks, batch fixes, styling and per-character colour. Independent AUREA counterpart of \"Textlab Pro\", written from scratch. Not affiliated with or endorsed by its author.",
+  "pt-BR": "All-in-one text toolkit: safe-zone checks, batch fixes, styling and per-character colour. Equivalente independente de \"Textlab Pro\" para o AUREA, escrito do zero. Sem vinculo com o autor original."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "tlMain",
+    "title": "Textlab Pro",
+    "icon": "text",
+    "placement": [
+     "editor.panel"
+    ],
+    "onOpen": "tlInit",
+    "controls": [
+     {
+      "id": "tlCkB",
+      "type": "button",
+      "label": "Check",
+      "onClick": "tlCheck",
+      "style": "primary"
+     },
+     {
+      "id": "tlTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tlTabS",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "tlR1",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlRatio",
+            "type": "choice",
+            "label": "Format",
+            "options": [
+             "9:16 (Reels, TikTok, Shorts)",
+             "16:9",
+             "1:1",
+             "4:5",
+             "2:3",
+             "3:4"
+            ],
+            "default": 0,
+            "onChange": "tlInit"
+           },
+           {
+            "id": "tlPlat",
+            "type": "choice",
+            "label": "Platform",
+            "options": [
+             "Custom",
+             "TikTok",
+             "Instagram Reels",
+             "YouTube Shorts",
+             "Title Safe (90 %)",
+             "Action Safe (93 %)"
+            ],
+            "default": 1,
+            "onChange": "tlPlatform"
+           }
+          ]
+         },
+         {
+          "id": "tlR2",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlTop",
+            "type": "ruler",
+            "label": "Top",
+            "default": 13,
+            "unit": "%",
+            "step": 0.5,
+            "min": 0,
+            "max": 45
+           },
+           {
+            "id": "tlBottom",
+            "type": "ruler",
+            "label": "Bottom",
+            "default": 22,
+            "unit": "%",
+            "step": 0.5,
+            "min": 0,
+            "max": 45
+           }
+          ]
+         },
+         {
+          "id": "tlR3",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlLeft",
+            "type": "ruler",
+            "label": "Left",
+            "default": 6,
+            "unit": "%",
+            "step": 0.5,
+            "min": 0,
+            "max": 45
+           },
+           {
+            "id": "tlRight",
+            "type": "ruler",
+            "label": "Right",
+            "default": 15,
+            "unit": "%",
+            "step": 0.5,
+            "min": 0,
+            "max": 45
+           }
+          ]
+         },
+         {
+          "id": "tlScope",
+          "type": "choice",
+          "label": "Apply To",
+          "options": [
+           "Selected Text Layers",
+           "All Text Layers"
+          ],
+          "default": 0
+         },
+         {
+          "id": "tlR4",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlFtB",
+            "type": "button",
+            "label": "Move Inside",
+            "onClick": "tlFit",
+            "style": "secondary"
+           },
+           {
+            "id": "tlGdB",
+            "type": "button",
+            "label": "Add Guide",
+            "onClick": "tlGuide",
+            "style": "secondary"
+           },
+           {
+            "id": "tlRgB",
+            "type": "button",
+            "label": "Remove Guides",
+            "onClick": "tlRemoveGuides",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "tlStatus",
+          "type": "label",
+          "text": "Safe area: -"
+         }
+        ],
+        "label": "Safe Zone"
+       },
+       {
+        "id": "tlTabT",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "tlR5",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlCase",
+            "type": "choice",
+            "label": "Case",
+            "options": [
+             "UPPER CASE",
+             "lower case",
+             "Title Case",
+             "Sentence case",
+             "tOGGLE cASE",
+             "Remove Line Breaks",
+             "Trim Extra Spaces"
+            ],
+            "default": 0
+           },
+           {
+            "id": "tlCsB",
+            "type": "button",
+            "label": "Convert",
+            "onClick": "tlCase",
+            "style": "primary"
+           }
+          ]
+         },
+         {
+          "id": "tlQfLb",
+          "type": "label",
+          "text": "Quick fixes work on the Apply To choice of the Safe Zone tab."
+         },
+         {
+          "id": "tlR6",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlRsB",
+            "type": "button",
+            "label": "Reset Scale (keep look)",
+            "onClick": "tlResetScale",
+            "style": "secondary"
+           },
+           {
+            "id": "tlMsB",
+            "type": "button",
+            "label": "Match Size To First",
+            "onClick": "tlMatchSize",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "tlR7",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlSize",
+            "type": "ruler",
+            "label": "Font Size",
+            "default": 72,
+            "unit": "px",
+            "step": 1,
+            "min": 1
+           },
+           {
+            "id": "tlSsB",
+            "type": "button",
+            "label": "Set",
+            "onClick": "tlSetSize",
+            "style": "secondary"
+           },
+           {
+            "id": "tlBgB",
+            "type": "button",
+            "label": "+10 %",
+            "onClick": "tlBigger",
+            "style": "secondary"
+           },
+           {
+            "id": "tlSmB",
+            "type": "button",
+            "label": "-10 %",
+            "onClick": "tlSmaller",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "tlR8",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlFwB",
+            "type": "button",
+            "label": "Fit To Width",
+            "onClick": "tlFitWidth",
+            "style": "primary"
+           },
+           {
+            "id": "tlFitMargin",
+            "type": "ruler",
+            "label": "Margin",
+            "default": 8,
+            "unit": "%",
+            "step": 1,
+            "min": 0,
+            "max": 40
+           }
+          ]
+         },
+         {
+          "id": "tlR9",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlFitSafe",
+            "type": "toggle",
+            "label": "Fit Into Safe Area",
+            "default": false
+           },
+           {
+            "id": "tlFitCenterY",
+            "type": "toggle",
+            "label": "Centre Vertically",
+            "default": false
+           }
+          ]
+         },
+         {
+          "id": "tlR10",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlCaB",
+            "type": "button",
+            "label": "Centre Anchor",
+            "onClick": "tlCenterAnchor",
+            "style": "secondary"
+           },
+           {
+            "id": "tlCcB",
+            "type": "button",
+            "label": "Centre In Comp",
+            "onClick": "tlCenterComp",
+            "style": "secondary"
+           }
+          ]
+         }
+        ],
+        "label": "Text"
+       },
+       {
+        "id": "tlTabA",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "tlR11",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlIn",
+            "type": "choice",
+            "label": "In",
+            "options": [
+             "None",
+             "Fade",
+             "Slide Up",
+             "Slide Down",
+             "Slide Left",
+             "Slide Right",
+             "Scale Up",
+             "Scale Down",
+             "Pop",
+             "Rotate In",
+             "Drop And Settle"
+            ],
+            "default": 2
+           },
+           {
+            "id": "tlOutA",
+            "type": "choice",
+            "label": "Out",
+            "options": [
+             "None",
+             "Fade",
+             "Slide Up",
+             "Slide Down",
+             "Slide Left",
+             "Slide Right",
+             "Scale Up",
+             "Scale Down",
+             "Pop",
+             "Rotate In",
+             "Drop And Settle"
+            ],
+            "default": 1
+           }
+          ]
+         },
+         {
+          "id": "tlR12",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlDur",
+            "type": "ruler",
+            "label": "Duration",
+            "default": 0.6,
+            "unit": "s",
+            "step": 0.05,
+            "min": 0.04
+           },
+           {
+            "id": "tlDist",
+            "type": "ruler",
+            "label": "Distance",
+            "default": 120,
+            "unit": "px",
+            "step": 5
+           }
+          ]
+         },
+         {
+          "id": "tlR13",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlEase",
+            "type": "choice",
+            "label": "Easing",
+            "options": [
+             "Ease Out",
+             "Ease In Out",
+             "Linear",
+             "Smooth"
+            ],
+            "default": 0
+           },
+           {
+            "id": "tlStag",
+            "type": "ruler",
+            "label": "Stagger Layers",
+            "default": 0,
+            "unit": "s",
+            "step": 0.05,
+            "min": 0
+           }
+          ]
+         },
+         {
+          "id": "tlR14",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlAnB",
+            "type": "button",
+            "label": "Animate",
+            "onClick": "tlAnimate",
+            "style": "primary"
+           },
+           {
+            "id": "tlRaB",
+            "type": "button",
+            "label": "Remove Animation",
+            "onClick": "tlRemoveAnim",
+            "style": "secondary"
+           }
+          ]
+         }
+        ],
+        "label": "Animate"
+       },
+       {
+        "id": "tlTabC",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "tlR15",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlCMode",
+            "type": "choice",
+            "label": "Mode",
+            "options": [
+             "Colorful (palette)",
+             "Gradient",
+             "Alternating",
+             "Random From Palette",
+             "Rainbow"
+            ],
+            "default": 0
+           },
+           {
+            "id": "tlCBy",
+            "type": "choice",
+            "label": "Per",
+            "options": [
+             "Character",
+             "Word",
+             "Line"
+            ],
+            "default": 0
+           }
+          ]
+         },
+         {
+          "id": "tlR16",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlC1",
+            "type": "color",
+            "label": "Color 1",
+            "default": "#FF5F6D"
+           },
+           {
+            "id": "tlC2",
+            "type": "color",
+            "label": "Color 2",
+            "default": "#FFC371"
+           },
+           {
+            "id": "tlC3",
+            "type": "color",
+            "label": "Color 3",
+            "default": "#47E5BC"
+           }
+          ]
+         },
+         {
+          "id": "tlCSeed",
+          "type": "ruler",
+          "label": "Seed",
+          "default": 1,
+          "unit": "",
+          "step": 1,
+          "min": 1
+         },
+         {
+          "id": "tlR17",
+          "type": "row",
+          "children": [
+           {
+            "id": "tlCoB",
+            "type": "button",
+            "label": "Apply Color Effect",
+            "onClick": "tlColor",
+            "style": "primary"
+           },
+           {
+            "id": "tlCfB",
+            "type": "button",
+            "label": "Fill With Color 1",
+            "onClick": "tlColorBake",
+            "style": "secondary"
+           }
+          ]
+         }
+        ],
+        "label": "Color"
+       }
+      ]
+     },
+     {
+      "id": "v3Studio",
+      "type": "section",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "v3Note",
+        "type": "label",
+        "text": "Batch text chores: centre, distribute or rename text layers."
+       },
+       {
+        "id": "v3RowPreset",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3PresetName",
+          "type": "text",
+          "label": "Panel Preset Name",
+          "default": "My Preset",
+          "placeholder": "Preset name",
+          "multiline": false,
+          "maxLength": 200
+         },
+         {
+          "id": "v3Scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected layers",
+           "All layers"
+          ],
+          "default": 0
+         }
+        ]
+       },
+       {
+        "id": "v3RowPresetBtns",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3SaveBtn",
+          "type": "button",
+          "label": "Save Panel Preset",
+          "onClick": "v3SavePreset",
+          "style": "secondary"
+         },
+         {
+          "id": "v3LoadBtn",
+          "type": "button",
+          "label": "Load Panel Preset",
+          "onClick": "v3LoadPreset",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "v3RowPanelBtns",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3ResetBtn",
+          "type": "button",
+          "label": "Reset Panel",
+          "onClick": "v3ResetPanel",
+          "style": "secondary"
+         },
+         {
+          "id": "v3CopyBtn",
+          "type": "button",
+          "label": "Copy Settings (JSON)",
+          "onClick": "v3CopySettings",
+          "style": "secondary"
+         }
+        ]
+       },
+       {
+        "id": "v3Mode",
+        "type": "choice",
+        "label": "Distribute Axis",
+        "options": [
+         "Vertical",
+         "Horizontal"
+        ],
+        "default": 0
+       },
+       {
+        "id": "v3RowAmt",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3Amount",
+          "type": "ruler",
+          "label": "Line Spacing",
+          "default": 64,
+          "unit": "px",
+          "step": 0
+         },
+         {
+          "id": "v3Duration",
+          "type": "ruler",
+          "label": "Duration",
+          "default": 0.8,
+          "unit": "s",
+          "step": 0
+         }
+        ]
+       },
+       {
+        "id": "v3RowStagger",
+        "type": "row",
+        "children": [
+         {
+          "id": "v3Stagger",
+          "type": "ruler",
+          "label": "Stagger",
+          "default": 2,
+          "unit": "frames",
+          "step": 0
+         },
+         {
+          "id": "v3Seed",
+          "type": "ruler",
+          "label": "Random Seed",
+          "default": 1,
+          "unit": "",
+          "step": 1
+         }
+        ]
+       },
+       {
+        "id": "v3Keyframes",
+        "type": "toggle",
+        "label": "Keyframe The Change",
+        "default": true
+       },
+       {
+        "id": "v3Prefix",
+        "type": "text",
+        "label": "Text Name Prefix",
+        "default": "",
+        "placeholder": "Optional prefix",
+        "multiline": false,
+        "maxLength": 200
+       },
+       {
+        "id": "v3BtnA",
+        "type": "button",
+        "label": "Centre Text In Comp",
+        "onClick": "v3ActionA",
+        "style": "primary"
+       },
+       {
+        "id": "v3BtnB",
+        "type": "button",
+        "label": "Distribute Lines Evenly",
+        "onClick": "v3ActionB",
+        "style": "secondary"
+       },
+       {
+        "id": "v3SummaryBtn",
+        "type": "button",
+        "label": "Add Summary Layer",
+        "onClick": "v3Summary",
+        "style": "secondary"
+       },
+       {
+        "id": "v3Status",
+        "type": "label",
+        "text": "Ready."
+       }
+      ],
+      "label": "Textlab Studio"
+     }
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "id": "tlOpen",
+    "title": "Textlab Pro",
+    "placement": "editor.menu",
+    "panel": "tlMain"
+   },
+   {
+    "id": "tlBarA",
+    "title": "Textlab Pro",
+    "placement": "layer.toolbar",
+    "icon": "text",
+    "panel": "tlMain"
+   }
+  ]
+ },
+ "category": "Scripts & Extensions",
+ "permissions": {
+  "clipboard": true
+ }
+}

@@ -1,0 +1,3279 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.premiere-resolve-plugins.premiere-izotope-rx-connect",
+ "version": "1.0.8",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Premiere iZotope RX Connect",
+  "pt-BR": "Premiere iZotope RX Connect"
+ },
+ "description": {
+  "en": "Send-to-RX style speech repair chain: de-noise, de-click, de-ess, dereverb approximation, EQ, dynamics and loudness safety. Classical DSP approximation in AUREA audio; no AI model runs on device. Independent counterpart of the iZotope tool iZotope RX Connect for AUREA. Not affiliated with or endorsed by iZotope.",
+  "pt-BR": "Send-to-RX style speech repair chain: de-noise, de-click, de-ess, dereverb approximation, EQ, dynamics and loudness safety. Classical DSP approximation in AUREA audio; no AI model runs on device. Independent counterpart of the iZotope tool iZotope RX Connect for AUREA. Not affiliated with or endorsed by iZotope."
+ },
+ "category": "Premiere Pro",
+ "kind": "audio",
+ "params": [
+  {
+   "id": "enhanceAmount",
+   "type": "float",
+   "label": "Enhance Amount (%)",
+   "default": 80,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "voiceType",
+   "type": "enum",
+   "label": "Voice Type",
+   "options": [
+    "Dialogue",
+    "Podcast",
+    "Interview",
+    "Voice Over",
+    "Field Recording"
+   ],
+   "default": 0
+  },
+  {
+   "id": "noiseReduction",
+   "type": "float",
+   "label": "Noise Reduction (%)",
+   "default": 55,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "noiseFloorFreq",
+   "type": "float",
+   "label": "Noise Floor Frequency (Hz)",
+   "default": 9000,
+   "min": 2000,
+   "max": 18000
+  },
+  {
+   "id": "clickReduction",
+   "type": "float",
+   "label": "Click Reduction (%)",
+   "default": 40,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "humReduction",
+   "type": "float",
+   "label": "Hum Reduction (%)",
+   "default": 35,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "humFreq",
+   "type": "float",
+   "label": "Hum Frequency (Hz)",
+   "default": 60,
+   "min": 40,
+   "max": 120
+  },
+  {
+   "id": "dereverbAmt",
+   "type": "float",
+   "label": "Dereverb Amount (%)",
+   "default": 30,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "dereverbTime",
+   "type": "float",
+   "label": "Dereverb Time (ms)",
+   "default": 160,
+   "min": 20,
+   "max": 800
+  },
+  {
+   "id": "deessAmount",
+   "type": "float",
+   "label": "De-Ess Amount (%)",
+   "default": 45,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "deessFreq",
+   "type": "float",
+   "label": "De-Ess Frequency (Hz)",
+   "default": 6500,
+   "min": 3000,
+   "max": 14000
+  },
+  {
+   "id": "rumbleFreq",
+   "type": "float",
+   "label": "Rumble Cut (Hz)",
+   "default": 75,
+   "min": 20,
+   "max": 400
+  },
+  {
+   "id": "bodyFreq",
+   "type": "float",
+   "label": "Body Frequency (Hz)",
+   "default": 220,
+   "min": 20,
+   "max": 20000
+  },
+  {
+   "id": "bodyQ",
+   "type": "float",
+   "label": "Body Q",
+   "default": 0.9,
+   "min": 0.1,
+   "max": 18
+  },
+  {
+   "id": "bodyGain",
+   "type": "float",
+   "label": "Body Gain (dB)",
+   "default": 1.5,
+   "min": -30,
+   "max": 30
+  },
+  {
+   "id": "warmthFreq",
+   "type": "float",
+   "label": "Warmth Frequency (Hz)",
+   "default": 450,
+   "min": 20,
+   "max": 20000
+  },
+  {
+   "id": "warmthQ",
+   "type": "float",
+   "label": "Warmth Q",
+   "default": 0.9,
+   "min": 0.1,
+   "max": 18
+  },
+  {
+   "id": "warmthGain",
+   "type": "float",
+   "label": "Warmth Gain (dB)",
+   "default": 1.0,
+   "min": -30,
+   "max": 30
+  },
+  {
+   "id": "clarityFreq",
+   "type": "float",
+   "label": "Clarity Frequency (Hz)",
+   "default": 2800,
+   "min": 20,
+   "max": 20000
+  },
+  {
+   "id": "clarityQ",
+   "type": "float",
+   "label": "Clarity Q",
+   "default": 0.9,
+   "min": 0.1,
+   "max": 18
+  },
+  {
+   "id": "clarityGain",
+   "type": "float",
+   "label": "Clarity Gain (dB)",
+   "default": 2.5,
+   "min": -30,
+   "max": 30
+  },
+  {
+   "id": "presenceFreq",
+   "type": "float",
+   "label": "Presence Frequency (Hz)",
+   "default": 5200,
+   "min": 20,
+   "max": 20000
+  },
+  {
+   "id": "presenceQ",
+   "type": "float",
+   "label": "Presence Q",
+   "default": 0.9,
+   "min": 0.1,
+   "max": 18
+  },
+  {
+   "id": "presenceGain",
+   "type": "float",
+   "label": "Presence Gain (dB)",
+   "default": 2.0,
+   "min": -30,
+   "max": 30
+  },
+  {
+   "id": "airFreq",
+   "type": "float",
+   "label": "Air Frequency (Hz)",
+   "default": 11000,
+   "min": 20,
+   "max": 20000
+  },
+  {
+   "id": "airQ",
+   "type": "float",
+   "label": "Air Q",
+   "default": 0.9,
+   "min": 0.1,
+   "max": 18
+  },
+  {
+   "id": "airGain",
+   "type": "float",
+   "label": "Air Gain (dB)",
+   "default": 1.5,
+   "min": -30,
+   "max": 30
+  },
+  {
+   "id": "voiceCompThreshold",
+   "type": "float",
+   "label": "Voice Comp Threshold (dB)",
+   "default": -18,
+   "min": -60,
+   "max": 0
+  },
+  {
+   "id": "voiceCompRatio",
+   "type": "float",
+   "label": "Voice Comp Ratio",
+   "default": 3.0,
+   "min": 1,
+   "max": 20
+  },
+  {
+   "id": "voiceCompAttack",
+   "type": "float",
+   "label": "Voice Comp Attack (ms)",
+   "default": 8,
+   "min": 0.1,
+   "max": 500
+  },
+  {
+   "id": "voiceCompRelease",
+   "type": "float",
+   "label": "Voice Comp Release (ms)",
+   "default": 160,
+   "min": 10,
+   "max": 2000
+  },
+  {
+   "id": "voiceCompKnee",
+   "type": "float",
+   "label": "Voice Comp Knee (dB)",
+   "default": 8,
+   "min": 0,
+   "max": 24
+  },
+  {
+   "id": "voiceCompMakeup",
+   "type": "float",
+   "label": "Voice Comp Makeup Gain (dB)",
+   "default": 3,
+   "min": -12,
+   "max": 24
+  },
+  {
+   "id": "gateThreshold",
+   "type": "float",
+   "label": "Noise Gate Threshold (dB)",
+   "default": -42,
+   "min": -60,
+   "max": 0
+  },
+  {
+   "id": "gateRatio",
+   "type": "float",
+   "label": "Noise Gate Ratio",
+   "default": 4.0,
+   "min": 1,
+   "max": 20
+  },
+  {
+   "id": "gateAttack",
+   "type": "float",
+   "label": "Noise Gate Attack (ms)",
+   "default": 2,
+   "min": 0.1,
+   "max": 500
+  },
+  {
+   "id": "gateRelease",
+   "type": "float",
+   "label": "Noise Gate Release (ms)",
+   "default": 220,
+   "min": 10,
+   "max": 2000
+  },
+  {
+   "id": "gateKnee",
+   "type": "float",
+   "label": "Noise Gate Knee (dB)",
+   "default": 6,
+   "min": 0,
+   "max": 24
+  },
+  {
+   "id": "gateMakeup",
+   "type": "float",
+   "label": "Noise Gate Makeup Gain (dB)",
+   "default": 0,
+   "min": -12,
+   "max": 24
+  },
+  {
+   "id": "loudnessTrim",
+   "type": "float",
+   "label": "Loudness Trim (dB)",
+   "default": 2,
+   "min": -24,
+   "max": 24
+  },
+  {
+   "id": "ceilingDb",
+   "type": "float",
+   "label": "Ceiling (dB)",
+   "default": -1,
+   "min": -12,
+   "max": 0
+  },
+  {
+   "id": "widthAmt",
+   "type": "float",
+   "label": "Stereo Width (%)",
+   "default": 100,
+   "min": 0,
+   "max": 200
+  },
+  {
+   "id": "widthDelay",
+   "type": "float",
+   "label": "Width Delay (ms)",
+   "default": 0.6,
+   "min": 0.1,
+   "max": 40
+  },
+  {
+   "id": "roomAmt",
+   "type": "float",
+   "label": "Room Ambience (%)",
+   "default": 8,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "roomTime",
+   "type": "float",
+   "label": "Room Time (ms)",
+   "default": 210,
+   "min": 20,
+   "max": 1500
+  },
+  {
+   "id": "dryWet",
+   "type": "float",
+   "label": "Dry/Wet (%)",
+   "default": 100,
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "extShow",
+   "type": "bool",
+   "label": "Show Extensions",
+   "default": false
+  },
+  {
+   "id": "extLowFreq",
+   "type": "float",
+   "label": "Ext Low Frequency (Hz)",
+   "default": 140,
+   "min": 20,
+   "max": 20000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extLowQ",
+   "type": "float",
+   "label": "Ext Low Q",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 18,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extLowGain",
+   "type": "float",
+   "label": "Ext Low Gain (dB)",
+   "default": 0,
+   "min": -30,
+   "max": 30,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extMidFreq",
+   "type": "float",
+   "label": "Ext Mid Frequency (Hz)",
+   "default": 900,
+   "min": 20,
+   "max": 20000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extMidQ",
+   "type": "float",
+   "label": "Ext Mid Q",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 18,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extMidGain",
+   "type": "float",
+   "label": "Ext Mid Gain (dB)",
+   "default": 0,
+   "min": -30,
+   "max": 30,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extHighFreq",
+   "type": "float",
+   "label": "Ext High Frequency (Hz)",
+   "default": 7500,
+   "min": 20,
+   "max": 20000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extHighQ",
+   "type": "float",
+   "label": "Ext High Q",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 18,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extHighGain",
+   "type": "float",
+   "label": "Ext High Gain (dB)",
+   "default": 0,
+   "min": -30,
+   "max": 30,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extCompThreshold",
+   "type": "float",
+   "label": "Ext Comp Threshold (dB)",
+   "default": -14,
+   "min": -60,
+   "max": 0,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extCompRatio",
+   "type": "float",
+   "label": "Ext Comp Ratio",
+   "default": 2.0,
+   "min": 1,
+   "max": 20,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extCompAttack",
+   "type": "float",
+   "label": "Ext Comp Attack (ms)",
+   "default": 15,
+   "min": 0.1,
+   "max": 500,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extCompRelease",
+   "type": "float",
+   "label": "Ext Comp Release (ms)",
+   "default": 200,
+   "min": 10,
+   "max": 2000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extCompKnee",
+   "type": "float",
+   "label": "Ext Comp Knee (dB)",
+   "default": 10,
+   "min": 0,
+   "max": 24,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extCompMakeup",
+   "type": "float",
+   "label": "Ext Comp Makeup Gain (dB)",
+   "default": 1,
+   "min": -12,
+   "max": 24,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extSatLevel",
+   "type": "float",
+   "label": "Saturation Level (%)",
+   "default": 12,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extSatTime",
+   "type": "float",
+   "label": "Saturation Time (ms)",
+   "default": 1.8,
+   "min": 0.1,
+   "max": 30,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "extSatFeedback",
+   "type": "float",
+   "label": "Saturation Feedback (%)",
+   "default": 30,
+   "min": 0,
+   "max": 90,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "inputGain",
+   "type": "float",
+   "label": "Input Gain (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "inputHighPass",
+   "type": "float",
+   "label": "Input High-Pass (Hz)",
+   "default": 20,
+   "min": 10,
+   "max": 1000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "inputLowPass",
+   "type": "float",
+   "label": "Input Low-Pass (Hz)",
+   "default": 18000,
+   "min": 1000,
+   "max": 20000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailLowFreq",
+   "type": "float",
+   "label": "Finishing Low Frequency (Hz)",
+   "default": 120,
+   "min": 20,
+   "max": 20000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailLowQ",
+   "type": "float",
+   "label": "Finishing Low Q",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 18,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailLowGain",
+   "type": "float",
+   "label": "Finishing Low Gain (dB)",
+   "default": 0,
+   "min": -30,
+   "max": 30,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailMidFreq",
+   "type": "float",
+   "label": "Finishing Mid Frequency (Hz)",
+   "default": 800,
+   "min": 20,
+   "max": 20000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailMidQ",
+   "type": "float",
+   "label": "Finishing Mid Q",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 18,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailMidGain",
+   "type": "float",
+   "label": "Finishing Mid Gain (dB)",
+   "default": 0,
+   "min": -30,
+   "max": 30,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailPresenceFreq",
+   "type": "float",
+   "label": "Finishing Presence Frequency (Hz)",
+   "default": 3500,
+   "min": 20,
+   "max": 20000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailPresenceQ",
+   "type": "float",
+   "label": "Finishing Presence Q",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 18,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailPresenceGain",
+   "type": "float",
+   "label": "Finishing Presence Gain (dB)",
+   "default": 0,
+   "min": -30,
+   "max": 30,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailHighFreq",
+   "type": "float",
+   "label": "Finishing High Frequency (Hz)",
+   "default": 9000,
+   "min": 20,
+   "max": 20000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailHighQ",
+   "type": "float",
+   "label": "Finishing High Q",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 18,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailHighGain",
+   "type": "float",
+   "label": "Finishing High Gain (dB)",
+   "default": 0,
+   "min": -30,
+   "max": 30,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailCompThreshold",
+   "type": "float",
+   "label": "Finishing Comp Threshold (dB)",
+   "default": -6,
+   "min": -60,
+   "max": 0,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailCompRatio",
+   "type": "float",
+   "label": "Finishing Comp Ratio",
+   "default": 1.5,
+   "min": 1,
+   "max": 20,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailCompAttack",
+   "type": "float",
+   "label": "Finishing Comp Attack (ms)",
+   "default": 20,
+   "min": 0.1,
+   "max": 500,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailCompRelease",
+   "type": "float",
+   "label": "Finishing Comp Release (ms)",
+   "default": 200,
+   "min": 10,
+   "max": 2000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailCompKnee",
+   "type": "float",
+   "label": "Finishing Comp Knee (dB)",
+   "default": 12,
+   "min": 0,
+   "max": 24,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailCompMakeup",
+   "type": "float",
+   "label": "Finishing Comp Makeup Gain (dB)",
+   "default": 0,
+   "min": -12,
+   "max": 24,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailLimitThreshold",
+   "type": "float",
+   "label": "Safety Limiter Threshold (dB)",
+   "default": -1,
+   "min": -60,
+   "max": 0,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailLimitRatio",
+   "type": "float",
+   "label": "Safety Limiter Ratio",
+   "default": 20,
+   "min": 1,
+   "max": 20,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailLimitAttack",
+   "type": "float",
+   "label": "Safety Limiter Attack (ms)",
+   "default": 1,
+   "min": 0.1,
+   "max": 500,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailLimitRelease",
+   "type": "float",
+   "label": "Safety Limiter Release (ms)",
+   "default": 80,
+   "min": 10,
+   "max": 2000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailLimitKnee",
+   "type": "float",
+   "label": "Safety Limiter Knee (dB)",
+   "default": 0,
+   "min": 0,
+   "max": 24,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "tailLimitMakeup",
+   "type": "float",
+   "label": "Safety Limiter Makeup Gain (dB)",
+   "default": 0,
+   "min": -12,
+   "max": 24,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "ambTime",
+   "type": "float",
+   "label": "Ambience Delay Time (ms)",
+   "default": 180,
+   "min": 1,
+   "max": 2000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "ambFeedback",
+   "type": "float",
+   "label": "Ambience Feedback (%)",
+   "default": 25,
+   "min": 0,
+   "max": 95,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "ambDamping",
+   "type": "float",
+   "label": "Ambience Damping (Hz)",
+   "default": 4500,
+   "min": 20,
+   "max": 20000,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "ambLevel",
+   "type": "float",
+   "label": "Ambience Level (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "widthTime",
+   "type": "float",
+   "label": "Width Allpass Time (ms)",
+   "default": 7,
+   "min": 0.1,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "widthFeedback",
+   "type": "float",
+   "label": "Width Feedback (%)",
+   "default": 20,
+   "min": 0,
+   "max": 90,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "widthLevel",
+   "type": "float",
+   "label": "Width Level (%)",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "outputGain",
+   "type": "float",
+   "label": "Output Gain (%)",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "dryOut",
+   "type": "float",
+   "label": "Dry Out (%)",
+   "default": 0,
+   "min": 0,
+   "max": 200,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  },
+  {
+   "id": "wetOut",
+   "type": "float",
+   "label": "Wet Out (%)",
+   "default": 100,
+   "min": 0,
+   "max": 200,
+   "visible_if": {
+    "param": "extShow",
+    "equals": true
+   }
+  }
+ ],
+ "presets": [
+  {
+   "id": "default",
+   "name": "Default",
+   "set": {
+    "enhanceAmount": 80,
+    "voiceType": 0,
+    "noiseReduction": 55,
+    "noiseFloorFreq": 9000,
+    "clickReduction": 40,
+    "humReduction": 35,
+    "humFreq": 60,
+    "dereverbAmt": 30,
+    "dereverbTime": 160,
+    "deessAmount": 45,
+    "deessFreq": 6500,
+    "rumbleFreq": 75,
+    "bodyFreq": 220,
+    "bodyQ": 0.9,
+    "bodyGain": 1.5,
+    "warmthFreq": 450,
+    "warmthQ": 0.9,
+    "warmthGain": 1.0,
+    "clarityFreq": 2800,
+    "clarityQ": 0.9,
+    "clarityGain": 2.5,
+    "presenceFreq": 5200,
+    "presenceQ": 0.9,
+    "presenceGain": 2.0,
+    "airFreq": 11000,
+    "airQ": 0.9,
+    "airGain": 1.5,
+    "voiceCompThreshold": -18,
+    "voiceCompRatio": 3.0,
+    "voiceCompAttack": 8,
+    "voiceCompRelease": 160,
+    "voiceCompKnee": 8,
+    "voiceCompMakeup": 3,
+    "gateThreshold": -42,
+    "gateRatio": 4.0,
+    "gateAttack": 2,
+    "gateRelease": 220,
+    "gateKnee": 6,
+    "gateMakeup": 0,
+    "loudnessTrim": 2,
+    "ceilingDb": -1,
+    "widthAmt": 100,
+    "widthDelay": 0.6,
+    "roomAmt": 8,
+    "roomTime": 210,
+    "dryWet": 100,
+    "extShow": false,
+    "extLowFreq": 140,
+    "extLowQ": 1.0,
+    "extLowGain": 0,
+    "extMidFreq": 900,
+    "extMidQ": 1.0,
+    "extMidGain": 0,
+    "extHighFreq": 7500,
+    "extHighQ": 1.0,
+    "extHighGain": 0,
+    "extCompThreshold": -14,
+    "extCompRatio": 2.0,
+    "extCompAttack": 15,
+    "extCompRelease": 200,
+    "extCompKnee": 10,
+    "extCompMakeup": 1,
+    "extSatLevel": 12,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30,
+    "inputGain": 100,
+    "inputHighPass": 20,
+    "inputLowPass": 18000,
+    "tailLowFreq": 120,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0,
+    "tailMidFreq": 800,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0,
+    "tailPresenceFreq": 3500,
+    "tailPresenceQ": 1.0,
+    "tailPresenceGain": 0,
+    "tailHighFreq": 9000,
+    "tailHighQ": 1.0,
+    "tailHighGain": 0,
+    "tailCompThreshold": -6,
+    "tailCompRatio": 1.5,
+    "tailCompAttack": 20,
+    "tailCompRelease": 200,
+    "tailCompKnee": 12,
+    "tailCompMakeup": 0,
+    "tailLimitThreshold": -1,
+    "tailLimitRatio": 20,
+    "tailLimitAttack": 1,
+    "tailLimitRelease": 80,
+    "tailLimitKnee": 0,
+    "tailLimitMakeup": 0,
+    "ambTime": 180,
+    "ambFeedback": 25,
+    "ambDamping": 4500,
+    "ambLevel": 0,
+    "widthTime": 7,
+    "widthFeedback": 20,
+    "widthLevel": 0,
+    "outputGain": 100,
+    "dryOut": 0,
+    "wetOut": 100
+   }
+  },
+  {
+   "id": "preset-01",
+   "name": "Light Cleanup",
+   "set": {
+    "enhanceAmount": 48.497,
+    "noiseReduction": 17.188,
+    "voiceCompThreshold": 0.0,
+    "presenceGain": -0.98,
+    "humReduction": 17.299,
+    "deessFreq": 7138.774,
+    "bodyGain": -1.013,
+    "clarityFreq": 4931.395,
+    "voiceCompKnee": 6.971,
+    "gateAttack": 0.11,
+    "ceilingDb": -1.252,
+    "roomTime": 154.97,
+    "extLowGain": -2.025,
+    "extHighQ": 0.458,
+    "extCompAttack": 43.997,
+    "extSatLevel": 18.055,
+    "inputLowPass": 17137.807,
+    "tailMidFreq": 1871.436,
+    "tailPresenceQ": 0.458,
+    "tailHighGain": 3.414,
+    "tailCompKnee": 13.396,
+    "tailLimitAttack": 37.633,
+    "ambTime": 77.443,
+    "widthFeedback": 16.804,
+    "wetOut": 89.783,
+    "voiceType": 1,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 22.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 16.5,
+    "dereverbTime": 160.0,
+    "deessAmount": 13.613,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 0.55,
+    "clarityQ": 1.035,
+    "clarityGain": 1.581,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 0.825,
+    "voiceCompRatio": 2.895,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 1.65,
+    "gateThreshold": -22.364,
+    "gateRatio": 3.86,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 55.0,
+    "widthDelay": 0.471,
+    "roomAmt": 4.4,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -11.3,
+    "extCompRatio": 1.93,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 0.55,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 55.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -3.3,
+    "tailCompRatio": 1.448,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -0.5,
+    "tailLimitRatio": 19.3,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 55.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-02",
+   "name": "Interview Rescue",
+   "set": {
+    "enhanceAmount": 100.0,
+    "noiseReduction": 100.0,
+    "voiceCompThreshold": -26.381,
+    "presenceGain": 7.703,
+    "humReduction": 38.878,
+    "deessFreq": 5984.392,
+    "bodyGain": -2.646,
+    "clarityFreq": 5123.649,
+    "voiceCompKnee": 6.852,
+    "gateAttack": 51.134,
+    "ceilingDb": -0.24,
+    "roomTime": 96.213,
+    "extLowGain": 7.027,
+    "extHighQ": 3.363,
+    "extCompAttack": 75.966,
+    "extSatLevel": 6.09,
+    "inputLowPass": 19620.0,
+    "tailMidFreq": 140.66,
+    "tailPresenceQ": 2.958,
+    "tailHighGain": 5.381,
+    "tailCompKnee": 15.164,
+    "tailLimitAttack": 0.11,
+    "ambTime": 81.621,
+    "widthFeedback": 29.383,
+    "wetOut": 120.654,
+    "voiceType": 3,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 56.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 42.0,
+    "dereverbTime": 160.0,
+    "deessAmount": 88.2,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 1.4,
+    "clarityQ": 1.035,
+    "clarityGain": 4.025,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 2.1,
+    "voiceCompRatio": 3.66,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 4.2,
+    "gateThreshold": -48.857,
+    "gateRatio": 4.88,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 140.0,
+    "widthDelay": 0.692,
+    "roomAmt": 11.2,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -16.4,
+    "extCompRatio": 2.44,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 1.4,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 140.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -8.4,
+    "tailCompRatio": 1.83,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -3.0,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 140.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-03",
+   "name": "Fan Noise",
+   "set": {
+    "enhanceAmount": 100.0,
+    "noiseReduction": 99.75,
+    "voiceCompThreshold": -32.8,
+    "presenceGain": -3.064,
+    "humReduction": 53.778,
+    "deessFreq": 8518.115,
+    "bodyGain": -3.713,
+    "clarityFreq": 1349.413,
+    "voiceCompKnee": 5.968,
+    "gateAttack": 97.979,
+    "ceilingDb": -0.24,
+    "roomTime": 410.451,
+    "extLowGain": -6.329,
+    "extHighQ": 4.429,
+    "extCompAttack": 86.88,
+    "extSatLevel": 28.461,
+    "inputLowPass": 16749.092,
+    "tailMidFreq": 3693.214,
+    "tailPresenceQ": 0.458,
+    "tailHighGain": 9.871,
+    "tailCompKnee": 15.438,
+    "tailLimitAttack": 64.686,
+    "ambTime": 47.453,
+    "widthFeedback": 12.714,
+    "wetOut": 126.981,
+    "voiceType": 0,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 76.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 57.0,
+    "dereverbTime": 160.0,
+    "deessAmount": 100.0,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 1.9,
+    "clarityQ": 1.035,
+    "clarityGain": 5.462,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 2.85,
+    "voiceCompRatio": 4.11,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 5.7,
+    "gateThreshold": -53.368,
+    "gateRatio": 5.48,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 190.0,
+    "widthDelay": 0.789,
+    "roomAmt": 15.2,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -19.4,
+    "extCompRatio": 2.74,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 1.9,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 190.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -11.4,
+    "tailCompRatio": 2.055,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -3.0,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 190.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-04",
+   "name": "Room Tone Tame",
+   "set": {
+    "enhanceAmount": 100.0,
+    "noiseReduction": 11.5,
+    "voiceCompThreshold": -13.105,
+    "presenceGain": 14.575,
+    "humReduction": 66.381,
+    "deessFreq": 5426.84,
+    "bodyGain": 15.296,
+    "clarityFreq": 8352.925,
+    "voiceCompKnee": 11.899,
+    "gateAttack": 0.11,
+    "ceilingDb": -2.697,
+    "roomTime": 508.237,
+    "extLowGain": -8.02,
+    "extHighQ": 4.725,
+    "extCompAttack": 116.579,
+    "extSatLevel": 33.376,
+    "inputLowPass": 19620.0,
+    "tailMidFreq": 20.2,
+    "tailPresenceQ": 0.458,
+    "tailHighGain": 13.523,
+    "tailCompKnee": 16.105,
+    "tailLimitAttack": 117.614,
+    "ambTime": 40.98,
+    "widthFeedback": 35.833,
+    "wetOut": 137.969,
+    "voiceType": 2,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 46.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 34.5,
+    "dereverbTime": 160.0,
+    "deessAmount": 59.513,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 1.15,
+    "clarityQ": 1.035,
+    "clarityGain": 3.306,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 1.725,
+    "voiceCompRatio": 3.435,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 3.45,
+    "gateThreshold": -45.13,
+    "gateRatio": 4.58,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 115.0,
+    "widthDelay": 0.636,
+    "roomAmt": 9.2,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -14.9,
+    "extCompRatio": 2.29,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 1.15,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 115.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -6.9,
+    "tailCompRatio": 1.718,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -1.9,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 115.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-05",
+   "name": "Hiss Control",
+   "set": {
+    "enhanceAmount": 100.0,
+    "noiseReduction": 100.0,
+    "voiceCompThreshold": -28.601,
+    "presenceGain": 7.43,
+    "humReduction": 45.951,
+    "deessFreq": 5865.963,
+    "bodyGain": 7.196,
+    "clarityFreq": 1744.101,
+    "voiceCompKnee": 10.093,
+    "gateAttack": 52.711,
+    "ceilingDb": -0.24,
+    "roomTime": 140.72,
+    "extLowGain": 6.227,
+    "extHighQ": 2.787,
+    "extCompAttack": 1.503,
+    "extSatLevel": 6.625,
+    "inputLowPass": 17246.138,
+    "tailMidFreq": 260.54,
+    "tailPresenceQ": 2.449,
+    "tailHighGain": 4.275,
+    "tailCompKnee": 10.454,
+    "tailLimitAttack": 47.687,
+    "ambTime": 348.401,
+    "widthFeedback": 28.315,
+    "wetOut": 90.507,
+    "voiceType": 4,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 60.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 45.0,
+    "dereverbTime": 160.0,
+    "deessAmount": 100.0,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 1.5,
+    "clarityQ": 1.035,
+    "clarityGain": 4.312,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 2.25,
+    "voiceCompRatio": 3.75,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 4.5,
+    "gateThreshold": -50.0,
+    "gateRatio": 5.0,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 150.0,
+    "widthDelay": 0.712,
+    "roomAmt": 12.0,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -17.0,
+    "extCompRatio": 2.5,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 1.5,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 150.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -9.0,
+    "tailCompRatio": 1.875,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -3.0,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 150.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-06",
+   "name": "Broadcast Clean",
+   "set": {
+    "enhanceAmount": 80.154,
+    "noiseReduction": 34.375,
+    "voiceCompThreshold": -13.976,
+    "presenceGain": -2.593,
+    "humReduction": 55.064,
+    "deessFreq": 5843.688,
+    "bodyGain": 8.946,
+    "clarityFreq": 6727.07,
+    "voiceCompKnee": 11.19,
+    "gateAttack": 0.11,
+    "ceilingDb": -0.24,
+    "roomTime": 82.173,
+    "extLowGain": 8.989,
+    "extHighQ": 3.025,
+    "extCompAttack": 0.11,
+    "extSatLevel": 3.545,
+    "inputLowPass": 16843.452,
+    "tailMidFreq": 3907.544,
+    "tailPresenceQ": 3.507,
+    "tailHighGain": 7.268,
+    "tailCompKnee": 14.767,
+    "tailLimitAttack": 0.11,
+    "ambTime": 470.835,
+    "widthFeedback": 33.138,
+    "wetOut": 123.487,
+    "voiceType": 1,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 44.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 33.0,
+    "dereverbTime": 160.0,
+    "deessAmount": 54.45,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 1.1,
+    "clarityQ": 1.035,
+    "clarityGain": 3.162,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 1.65,
+    "voiceCompRatio": 3.39,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 3.3,
+    "gateThreshold": -44.182,
+    "gateRatio": 4.52,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 110.0,
+    "widthDelay": 0.624,
+    "roomAmt": 8.8,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -14.6,
+    "extCompRatio": 2.26,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 1.1,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 110.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -6.6,
+    "tailCompRatio": 1.695,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -1.6,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 110.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-07",
+   "name": "Podcast Clean",
+   "set": {
+    "enhanceAmount": 100.0,
+    "noiseReduction": 99.75,
+    "voiceCompThreshold": -11.511,
+    "presenceGain": 13.379,
+    "humReduction": 24.253,
+    "deessFreq": 8810.377,
+    "bodyGain": 10.487,
+    "clarityFreq": 767.373,
+    "voiceCompKnee": 11.264,
+    "gateAttack": 0.11,
+    "ceilingDb": -2.359,
+    "roomTime": 49.6,
+    "extLowGain": -5.152,
+    "extHighQ": 4.583,
+    "extCompAttack": 95.013,
+    "extSatLevel": 3.346,
+    "inputLowPass": 19620.0,
+    "tailMidFreq": 20.2,
+    "tailPresenceQ": 3.48,
+    "tailHighGain": -7.148,
+    "tailCompKnee": 16.508,
+    "tailLimitAttack": 93.162,
+    "ambTime": 561.564,
+    "widthFeedback": 37.298,
+    "wetOut": 126.858,
+    "voiceType": 3,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 42.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 31.5,
+    "dereverbTime": 160.0,
+    "deessAmount": 49.612,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 1.05,
+    "clarityQ": 1.035,
+    "clarityGain": 3.019,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 1.575,
+    "voiceCompRatio": 3.345,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 3.15,
+    "gateThreshold": -43.143,
+    "gateRatio": 4.46,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 105.0,
+    "widthDelay": 0.612,
+    "roomAmt": 8.4,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -14.3,
+    "extCompRatio": 2.23,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 1.05,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 105.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -6.3,
+    "tailCompRatio": 1.673,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -1.3,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 105.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-08",
+   "name": "Field Recording",
+   "set": {
+    "enhanceAmount": 100.0,
+    "noiseReduction": 55.125,
+    "voiceCompThreshold": -6.626,
+    "presenceGain": -4.492,
+    "humReduction": 57.259,
+    "deessFreq": 9529.215,
+    "bodyGain": -4.643,
+    "clarityFreq": 8237.78,
+    "voiceCompKnee": 13.259,
+    "gateAttack": 124.157,
+    "ceilingDb": -2.8,
+    "roomTime": 613.315,
+    "extLowGain": 14.058,
+    "extHighQ": 0.458,
+    "extCompAttack": 0.11,
+    "extSatLevel": 2.0,
+    "inputLowPass": 19620.0,
+    "tailMidFreq": 4766.968,
+    "tailPresenceQ": 5.846,
+    "tailHighGain": 15.479,
+    "tailCompKnee": 9.316,
+    "tailLimitAttack": 106.126,
+    "ambTime": 40.98,
+    "widthFeedback": 7.53,
+    "wetOut": 141.678,
+    "voiceType": 0,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 42.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 31.5,
+    "dereverbTime": 160.0,
+    "deessAmount": 49.612,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 1.05,
+    "clarityQ": 1.035,
+    "clarityGain": 3.019,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 1.575,
+    "voiceCompRatio": 3.345,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 3.15,
+    "gateThreshold": -43.143,
+    "gateRatio": 4.46,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 105.0,
+    "widthDelay": 0.612,
+    "roomAmt": 8.4,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -14.3,
+    "extCompRatio": 2.23,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 1.05,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 105.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -6.3,
+    "tailCompRatio": 1.673,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -1.3,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 105.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-09",
+   "name": "Heavy Restoration",
+   "set": {
+    "enhanceAmount": 70.15,
+    "noiseReduction": 8.0,
+    "voiceCompThreshold": -0.441,
+    "presenceGain": -1.455,
+    "humReduction": 24.575,
+    "deessFreq": 7586.538,
+    "bodyGain": 6.336,
+    "clarityFreq": 5593.913,
+    "voiceCompKnee": 10.138,
+    "gateAttack": 0.11,
+    "ceilingDb": -0.24,
+    "roomTime": 364.462,
+    "extLowGain": 6.932,
+    "extHighQ": 2.653,
+    "extCompAttack": 0.11,
+    "extSatLevel": 6.586,
+    "inputLowPass": 19620.0,
+    "tailMidFreq": 3137.003,
+    "tailPresenceQ": 3.056,
+    "tailHighGain": -2.926,
+    "tailCompKnee": 10.725,
+    "tailLimitAttack": 0.11,
+    "ambTime": 327.278,
+    "widthFeedback": 14.969,
+    "wetOut": 91.185,
+    "voiceType": 2,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 32.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 24.0,
+    "dereverbTime": 160.0,
+    "deessAmount": 28.8,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 0.8,
+    "clarityQ": 1.035,
+    "clarityGain": 2.3,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 1.2,
+    "voiceCompRatio": 3.12,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 2.4,
+    "gateThreshold": -36.0,
+    "gateRatio": 4.16,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 80.0,
+    "widthDelay": 0.547,
+    "roomAmt": 6.4,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -12.8,
+    "extCompRatio": 2.08,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 0.8,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 80.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -4.8,
+    "tailCompRatio": 1.56,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -0.5,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 80.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-10",
+   "name": "Dialogue Focus",
+   "set": {
+    "enhanceAmount": 100.0,
+    "noiseReduction": 100.0,
+    "voiceCompThreshold": -38.953,
+    "presenceGain": 8.966,
+    "humReduction": 86.324,
+    "deessFreq": 5675.721,
+    "bodyGain": 10.139,
+    "clarityFreq": 5900.898,
+    "voiceCompKnee": 6.127,
+    "gateAttack": 67.277,
+    "ceilingDb": -1.815,
+    "roomTime": 398.409,
+    "extLowGain": -6.223,
+    "extHighQ": 3.663,
+    "extCompAttack": 76.496,
+    "extSatLevel": 2.677,
+    "inputLowPass": 16160.268,
+    "tailMidFreq": 3770.046,
+    "tailPresenceQ": 3.89,
+    "tailHighGain": -5.927,
+    "tailCompKnee": 9.625,
+    "tailLimitAttack": 0.11,
+    "ambTime": 40.98,
+    "widthFeedback": 35.2,
+    "wetOut": 85.223,
+    "voiceType": 4,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 68.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 51.0,
+    "dereverbTime": 160.0,
+    "deessAmount": 100.0,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 1.7,
+    "clarityQ": 1.035,
+    "clarityGain": 4.887,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 2.55,
+    "voiceCompRatio": 3.93,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 5.1,
+    "gateThreshold": -51.882,
+    "gateRatio": 5.24,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 170.0,
+    "widthDelay": 0.752,
+    "roomAmt": 13.6,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -18.2,
+    "extCompRatio": 2.62,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 1.7,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 170.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -10.2,
+    "tailCompRatio": 1.965,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -3.0,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 170.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-11",
+   "name": "Gentle Polish",
+   "set": {
+    "enhanceAmount": 49.402,
+    "noiseReduction": 21.875,
+    "voiceCompThreshold": 0.0,
+    "presenceGain": 16.575,
+    "humReduction": 14.39,
+    "deessFreq": 9134.976,
+    "bodyGain": -5.346,
+    "clarityFreq": 8155.061,
+    "voiceCompKnee": 13.579,
+    "gateAttack": 0.11,
+    "ceilingDb": -0.24,
+    "roomTime": 465.437,
+    "extLowGain": 15.033,
+    "extHighQ": 0.458,
+    "extCompAttack": 116.518,
+    "extSatLevel": 34.247,
+    "inputLowPass": 15438.152,
+    "tailMidFreq": 20.2,
+    "tailPresenceQ": 4.291,
+    "tailHighGain": 12.609,
+    "tailCompKnee": 9.048,
+    "tailLimitAttack": 99.979,
+    "ambTime": 40.98,
+    "widthFeedback": 38.159,
+    "wetOut": 149.503,
+    "voiceType": 1,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 28.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 21.0,
+    "dereverbTime": 160.0,
+    "deessAmount": 22.05,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 0.7,
+    "clarityQ": 1.035,
+    "clarityGain": 2.012,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 1.05,
+    "voiceCompRatio": 3.03,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 2.1,
+    "gateThreshold": -31.714,
+    "gateRatio": 4.04,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 70.0,
+    "widthDelay": 0.518,
+    "roomAmt": 5.6,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -12.2,
+    "extCompRatio": 2.02,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 0.7,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 70.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -4.2,
+    "tailCompRatio": 1.515,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -0.5,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 70.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-12",
+   "name": "Echo Room Fix",
+   "set": {
+    "enhanceAmount": 88.2,
+    "noiseReduction": 85.5,
+    "voiceCompThreshold": 0.0,
+    "presenceGain": 14.899,
+    "humReduction": 21.777,
+    "deessFreq": 4741.124,
+    "bodyGain": 14.996,
+    "clarityFreq": 482.54,
+    "voiceCompKnee": 14.241,
+    "gateAttack": 0.11,
+    "ceilingDb": -0.24,
+    "roomTime": 49.6,
+    "extLowGain": 13.335,
+    "extHighQ": 4.333,
+    "extCompAttack": 0.11,
+    "extSatLevel": 33.222,
+    "inputLowPass": 19620.0,
+    "tailMidFreq": 6702.556,
+    "tailPresenceQ": 0.458,
+    "tailHighGain": -8.764,
+    "tailCompKnee": 9.393,
+    "tailLimitAttack": 0.11,
+    "ambTime": 40.98,
+    "widthFeedback": 7.56,
+    "wetOut": 67.504,
+    "voiceType": 3,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 36.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 27.0,
+    "dereverbTime": 160.0,
+    "deessAmount": 36.45,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 0.9,
+    "clarityQ": 1.035,
+    "clarityGain": 2.587,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 1.35,
+    "voiceCompRatio": 3.21,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 2.7,
+    "gateThreshold": -39.333,
+    "gateRatio": 4.28,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 90.0,
+    "widthDelay": 0.574,
+    "roomAmt": 7.2,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -13.4,
+    "extCompRatio": 2.14,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 0.9,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 90.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -5.4,
+    "tailCompRatio": 1.605,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -0.5,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 90.0,
+    "dryOut": 0.0
+   }
+  },
+  {
+   "id": "preset-13",
+   "name": "Maximum Cleanup",
+   "set": {
+    "enhanceAmount": 100.0,
+    "noiseReduction": 68.25,
+    "voiceCompThreshold": -22.306,
+    "presenceGain": -2.926,
+    "humReduction": 58.449,
+    "deessFreq": 7957.91,
+    "bodyGain": -3.644,
+    "clarityFreq": 6319.573,
+    "voiceCompKnee": 6.511,
+    "gateAttack": 0.11,
+    "ceilingDb": -0.24,
+    "roomTime": 400.53,
+    "extLowGain": -3.401,
+    "extHighQ": 2.802,
+    "extCompAttack": 85.327,
+    "extSatLevel": 7.118,
+    "inputLowPass": 19620.0,
+    "tailMidFreq": 2695.337,
+    "tailPresenceQ": 3.489,
+    "tailHighGain": 7.966,
+    "tailCompKnee": 10.289,
+    "tailLimitAttack": 58.874,
+    "ambTime": 369.447,
+    "widthFeedback": 32.027,
+    "wetOut": 124.903,
+    "voiceType": 0,
+    "noiseFloorFreq": 9000.0,
+    "clickReduction": 52.0,
+    "humFreq": 60.0,
+    "dereverbAmt": 39.0,
+    "dereverbTime": 160.0,
+    "deessAmount": 76.05,
+    "rumbleFreq": 75.0,
+    "bodyFreq": 220.0,
+    "bodyQ": 0.9,
+    "warmthFreq": 450.0,
+    "warmthQ": 0.9,
+    "warmthGain": 1.3,
+    "clarityQ": 1.035,
+    "clarityGain": 3.737,
+    "presenceFreq": 5200.0,
+    "presenceQ": 0.9,
+    "airFreq": 11000.0,
+    "airQ": 0.9,
+    "airGain": 1.95,
+    "voiceCompRatio": 3.57,
+    "voiceCompAttack": 8.0,
+    "voiceCompRelease": 160.0,
+    "voiceCompMakeup": 3.9,
+    "gateThreshold": -47.538,
+    "gateRatio": 4.76,
+    "gateRelease": 220.0,
+    "gateKnee": 6.0,
+    "gateMakeup": 0.0,
+    "loudnessTrim": 2.0,
+    "widthAmt": 130.0,
+    "widthDelay": 0.67,
+    "roomAmt": 10.4,
+    "dryWet": 100.0,
+    "extLowFreq": 140.0,
+    "extLowQ": 1.0,
+    "extMidFreq": 900.0,
+    "extMidQ": 1.0,
+    "extMidGain": 0.0,
+    "extHighFreq": 7500.0,
+    "extHighGain": 0.0,
+    "extCompThreshold": -15.8,
+    "extCompRatio": 2.38,
+    "extCompRelease": 200.0,
+    "extCompKnee": 10.0,
+    "extCompMakeup": 1.3,
+    "extSatTime": 1.8,
+    "extSatFeedback": 30.0,
+    "inputGain": 130.0,
+    "inputHighPass": 20.0,
+    "tailLowFreq": 120.0,
+    "tailLowQ": 1.0,
+    "tailLowGain": 0.0,
+    "tailMidQ": 1.0,
+    "tailMidGain": 0.0,
+    "tailPresenceFreq": 3500.0,
+    "tailPresenceGain": 0.0,
+    "tailHighFreq": 9000.0,
+    "tailHighQ": 1.0,
+    "tailCompThreshold": -7.8,
+    "tailCompRatio": 1.785,
+    "tailCompAttack": 20.0,
+    "tailCompRelease": 200.0,
+    "tailCompMakeup": 0.0,
+    "tailLimitThreshold": -2.8,
+    "tailLimitRatio": 20.0,
+    "tailLimitRelease": 80.0,
+    "tailLimitKnee": 0.0,
+    "tailLimitMakeup": 0.0,
+    "ambFeedback": 25.0,
+    "ambDamping": 4500.0,
+    "ambLevel": 0.0,
+    "widthTime": 7.0,
+    "widthLevel": 0.0,
+    "outputGain": 130.0,
+    "dryOut": 0.0
+   }
+  }
+ ],
+ "audio": {
+  "nodes": [
+   {
+    "id": "dry",
+    "type": "input"
+   },
+   {
+    "id": "n1_gain",
+    "type": "gain",
+    "input": "dry",
+    "gain": {
+     "param": "enhanceAmount",
+     "scale": 0.01
+    }
+   },
+   {
+    "id": "n2_gain",
+    "input": "n1_gain",
+    "type": "eq",
+    "frequency": 3000,
+    "q": 0.9,
+    "gainDb": {
+     "param": "voiceType",
+     "scale": 2.2,
+     "offset": -0.0
+    }
+   },
+   {
+    "id": "n3_highpass",
+    "type": "highpass",
+    "input": "n2_gain",
+    "frequency": {
+     "param": "rumbleFreq"
+    }
+   },
+   {
+    "id": "n4_lowpass",
+    "type": "lowpass",
+    "input": "n3_highpass",
+    "frequency": {
+     "param": "noiseFloorFreq"
+    }
+   },
+   {
+    "id": "n5_compressor",
+    "type": "compressor",
+    "input": "n4_lowpass",
+    "thresholdDb": {
+     "param": "gateThreshold"
+    },
+    "ratio": {
+     "param": "gateRatio"
+    },
+    "attackMs": {
+     "param": "gateAttack"
+    },
+    "releaseMs": {
+     "param": "gateRelease"
+    },
+    "kneeDb": {
+     "param": "gateKnee"
+    },
+    "makeupDb": {
+     "param": "gateMakeup"
+    }
+   },
+   {
+    "id": "n6_mix",
+    "type": "mix",
+    "inputs": [
+     "n3_highpass",
+     "n5_compressor"
+    ],
+    "gains": [
+     {
+      "param": "noiseReduction",
+      "scale": -0.006,
+      "offset": 1
+     },
+     {
+      "param": "noiseReduction",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n7_eq",
+    "type": "eq",
+    "input": "n6_mix",
+    "frequency": {
+     "param": "humFreq"
+    },
+    "q": 14,
+    "gainDb": {
+     "param": "humReduction",
+     "scale": -0.25
+    }
+   },
+   {
+    "id": "n8_eq",
+    "type": "eq",
+    "input": "n7_eq",
+    "frequency": {
+     "param": "humFreq",
+     "scale": 2
+    },
+    "q": 12,
+    "gainDb": {
+     "param": "humReduction",
+     "scale": -0.18
+    }
+   },
+   {
+    "id": "n9_eq",
+    "type": "eq",
+    "input": "n8_eq",
+    "frequency": {
+     "param": "humFreq",
+     "scale": 3
+    },
+    "q": 10,
+    "gainDb": {
+     "param": "humReduction",
+     "scale": -0.12
+    }
+   },
+   {
+    "id": "n10_lowpass",
+    "type": "lowpass",
+    "input": "n9_eq",
+    "frequency": 14000
+   },
+   {
+    "id": "n11_mix",
+    "type": "mix",
+    "inputs": [
+     "n9_eq",
+     "n10_lowpass"
+    ],
+    "gains": [
+     {
+      "param": "clickReduction",
+      "scale": -0.004,
+      "offset": 1
+     },
+     {
+      "param": "clickReduction",
+      "scale": 0.008
+     }
+    ]
+   },
+   {
+    "id": "n12_delay",
+    "type": "delay",
+    "input": "n11_mix",
+    "timeMs": {
+     "param": "dereverbTime"
+    },
+    "feedback": 0.25,
+    "dampingHz": 3500,
+    "maxDelayMs": 1000
+   },
+   {
+    "id": "n13_mix",
+    "type": "mix",
+    "inputs": [
+     "n11_mix",
+     "n12_delay"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "dereverbAmt",
+      "scale": -0.004
+     }
+    ]
+   },
+   {
+    "id": "n14_eq",
+    "type": "eq",
+    "input": "n13_mix",
+    "frequency": {
+     "param": "bodyFreq"
+    },
+    "q": {
+     "param": "bodyQ"
+    },
+    "gainDb": {
+     "param": "bodyGain"
+    }
+   },
+   {
+    "id": "n15_eq",
+    "type": "eq",
+    "input": "n14_eq",
+    "frequency": {
+     "param": "warmthFreq"
+    },
+    "q": {
+     "param": "warmthQ"
+    },
+    "gainDb": {
+     "param": "warmthGain"
+    }
+   },
+   {
+    "id": "n16_eq",
+    "type": "eq",
+    "input": "n15_eq",
+    "frequency": {
+     "param": "clarityFreq"
+    },
+    "q": {
+     "param": "clarityQ"
+    },
+    "gainDb": {
+     "param": "clarityGain"
+    }
+   },
+   {
+    "id": "n17_eq",
+    "type": "eq",
+    "input": "n16_eq",
+    "frequency": {
+     "param": "presenceFreq"
+    },
+    "q": {
+     "param": "presenceQ"
+    },
+    "gainDb": {
+     "param": "presenceGain"
+    }
+   },
+   {
+    "id": "n18_eq",
+    "type": "eq",
+    "input": "n17_eq",
+    "frequency": {
+     "param": "airFreq"
+    },
+    "q": {
+     "param": "airQ"
+    },
+    "gainDb": {
+     "param": "airGain"
+    }
+   },
+   {
+    "id": "n19_highpass",
+    "type": "highpass",
+    "input": "n18_eq",
+    "frequency": {
+     "param": "deessFreq"
+    }
+   },
+   {
+    "id": "n20_compressor",
+    "type": "compressor",
+    "input": "n19_highpass",
+    "thresholdDb": -26,
+    "ratio": 6,
+    "attackMs": 1,
+    "releaseMs": 60,
+    "kneeDb": 4,
+    "makeupDb": -6
+   },
+   {
+    "id": "n21_mix",
+    "type": "mix",
+    "inputs": [
+     "n18_eq",
+     "n20_compressor"
+    ],
+    "gains": [
+     {
+      "param": "deessAmount",
+      "scale": -0.005,
+      "offset": 1
+     },
+     {
+      "param": "deessAmount",
+      "scale": 0.009
+     }
+    ]
+   },
+   {
+    "id": "n22_compressor",
+    "type": "compressor",
+    "input": "n21_mix",
+    "thresholdDb": {
+     "param": "voiceCompThreshold"
+    },
+    "ratio": {
+     "param": "voiceCompRatio"
+    },
+    "attackMs": {
+     "param": "voiceCompAttack"
+    },
+    "releaseMs": {
+     "param": "voiceCompRelease"
+    },
+    "kneeDb": {
+     "param": "voiceCompKnee"
+    },
+    "makeupDb": {
+     "param": "voiceCompMakeup"
+    }
+   },
+   {
+    "id": "n23_eq",
+    "type": "eq",
+    "input": "n22_compressor",
+    "frequency": {
+     "param": "extLowFreq"
+    },
+    "q": {
+     "param": "extLowQ"
+    },
+    "gainDb": {
+     "param": "extLowGain"
+    }
+   },
+   {
+    "id": "n24_eq",
+    "type": "eq",
+    "input": "n23_eq",
+    "frequency": {
+     "param": "extMidFreq"
+    },
+    "q": {
+     "param": "extMidQ"
+    },
+    "gainDb": {
+     "param": "extMidGain"
+    }
+   },
+   {
+    "id": "n25_eq",
+    "type": "eq",
+    "input": "n24_eq",
+    "frequency": {
+     "param": "extHighFreq"
+    },
+    "q": {
+     "param": "extHighQ"
+    },
+    "gainDb": {
+     "param": "extHighGain"
+    }
+   },
+   {
+    "id": "n26_compressor",
+    "type": "compressor",
+    "input": "n25_eq",
+    "thresholdDb": {
+     "param": "extCompThreshold"
+    },
+    "ratio": {
+     "param": "extCompRatio"
+    },
+    "attackMs": {
+     "param": "extCompAttack"
+    },
+    "releaseMs": {
+     "param": "extCompRelease"
+    },
+    "kneeDb": {
+     "param": "extCompKnee"
+    },
+    "makeupDb": {
+     "param": "extCompMakeup"
+    }
+   },
+   {
+    "id": "n27_allpass",
+    "type": "allpass",
+    "input": "n26_compressor",
+    "timeMs": {
+     "param": "extSatTime"
+    },
+    "feedback": {
+     "param": "extSatFeedback",
+     "scale": 0.01
+    },
+    "maxDelayMs": 100
+   },
+   {
+    "id": "n28_mix",
+    "type": "mix",
+    "inputs": [
+     "n26_compressor",
+     "n27_allpass"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "extSatLevel",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n29_delay",
+    "type": "delay",
+    "input": "n28_mix",
+    "timeMs": {
+     "param": "roomTime"
+    },
+    "feedback": 0.3,
+    "dampingHz": 4200,
+    "maxDelayMs": 2000
+   },
+   {
+    "id": "n30_mix",
+    "type": "mix",
+    "inputs": [
+     "n28_mix",
+     "n29_delay"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "roomAmt",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n31_allpass",
+    "type": "allpass",
+    "input": "n30_mix",
+    "timeMs": {
+     "param": "widthDelay"
+    },
+    "feedback": 0.25,
+    "maxDelayMs": 100
+   },
+   {
+    "id": "n32_mix",
+    "type": "mix",
+    "inputs": [
+     "n30_mix",
+     "n31_allpass"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "widthAmt",
+      "scale": 0.005
+     }
+    ]
+   },
+   {
+    "id": "n33_gain",
+    "input": "n32_mix",
+    "type": "gain",
+    "gain": {
+     "param": "loudnessTrim",
+     "scale": 0.04,
+     "offset": 1.0
+    }
+   },
+   {
+    "id": "n34_limiter",
+    "type": "limiter",
+    "input": "n33_gain",
+    "thresholdDb": {
+     "param": "ceilingDb"
+    },
+    "ratio": 24,
+    "attackMs": 1,
+    "releaseMs": 90,
+    "kneeDb": 0,
+    "makeupDb": 0
+   },
+   {
+    "id": "n35_mix",
+    "type": "mix",
+    "inputs": [
+     "dry",
+     "n34_limiter"
+    ],
+    "gains": [
+     {
+      "param": "dryWet",
+      "scale": -0.01,
+      "offset": 1
+     },
+     {
+      "param": "dryWet",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n36_gain",
+    "type": "gain",
+    "input": "n35_mix",
+    "gain": {
+     "param": "inputGain",
+     "scale": 0.01
+    }
+   },
+   {
+    "id": "n37_highpass",
+    "type": "highpass",
+    "input": "n36_gain",
+    "frequency": {
+     "param": "inputHighPass"
+    }
+   },
+   {
+    "id": "n38_lowpass",
+    "type": "lowpass",
+    "input": "n37_highpass",
+    "frequency": {
+     "param": "inputLowPass"
+    }
+   },
+   {
+    "id": "n39_eq",
+    "type": "eq",
+    "input": "n38_lowpass",
+    "frequency": {
+     "param": "tailLowFreq"
+    },
+    "q": {
+     "param": "tailLowQ"
+    },
+    "gainDb": {
+     "param": "tailLowGain"
+    }
+   },
+   {
+    "id": "n40_eq",
+    "type": "eq",
+    "input": "n39_eq",
+    "frequency": {
+     "param": "tailMidFreq"
+    },
+    "q": {
+     "param": "tailMidQ"
+    },
+    "gainDb": {
+     "param": "tailMidGain"
+    }
+   },
+   {
+    "id": "n41_eq",
+    "type": "eq",
+    "input": "n40_eq",
+    "frequency": {
+     "param": "tailPresenceFreq"
+    },
+    "q": {
+     "param": "tailPresenceQ"
+    },
+    "gainDb": {
+     "param": "tailPresenceGain"
+    }
+   },
+   {
+    "id": "n42_eq",
+    "type": "eq",
+    "input": "n41_eq",
+    "frequency": {
+     "param": "tailHighFreq"
+    },
+    "q": {
+     "param": "tailHighQ"
+    },
+    "gainDb": {
+     "param": "tailHighGain"
+    }
+   },
+   {
+    "id": "n43_compressor",
+    "type": "compressor",
+    "input": "n42_eq",
+    "thresholdDb": {
+     "param": "tailCompThreshold"
+    },
+    "ratio": {
+     "param": "tailCompRatio"
+    },
+    "attackMs": {
+     "param": "tailCompAttack"
+    },
+    "releaseMs": {
+     "param": "tailCompRelease"
+    },
+    "kneeDb": {
+     "param": "tailCompKnee"
+    },
+    "makeupDb": {
+     "param": "tailCompMakeup"
+    }
+   },
+   {
+    "id": "n44_limiter",
+    "type": "limiter",
+    "input": "n43_compressor",
+    "thresholdDb": {
+     "param": "tailLimitThreshold"
+    },
+    "ratio": {
+     "param": "tailLimitRatio"
+    },
+    "attackMs": {
+     "param": "tailLimitAttack"
+    },
+    "releaseMs": {
+     "param": "tailLimitRelease"
+    },
+    "kneeDb": {
+     "param": "tailLimitKnee"
+    },
+    "makeupDb": {
+     "param": "tailLimitMakeup"
+    }
+   },
+   {
+    "id": "n45_delay",
+    "type": "delay",
+    "input": "n44_limiter",
+    "timeMs": {
+     "param": "ambTime"
+    },
+    "feedback": {
+     "param": "ambFeedback",
+     "scale": 0.01
+    },
+    "dampingHz": {
+     "param": "ambDamping"
+    },
+    "maxDelayMs": 4000
+   },
+   {
+    "id": "n46_mix",
+    "type": "mix",
+    "inputs": [
+     "n44_limiter",
+     "n45_delay"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "ambLevel",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n47_allpass",
+    "type": "allpass",
+    "input": "n46_mix",
+    "timeMs": {
+     "param": "widthTime"
+    },
+    "feedback": {
+     "param": "widthFeedback",
+     "scale": 0.01
+    },
+    "maxDelayMs": 500
+   },
+   {
+    "id": "n48_mix",
+    "type": "mix",
+    "inputs": [
+     "n46_mix",
+     "n47_allpass"
+    ],
+    "gains": [
+     1,
+     {
+      "param": "widthLevel",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "n49_gain",
+    "type": "gain",
+    "input": "n48_mix",
+    "gain": {
+     "param": "outputGain",
+     "scale": 0.01
+    }
+   },
+   {
+    "id": "n50_mix",
+    "type": "mix",
+    "inputs": [
+     "dry",
+     "n49_gain"
+    ],
+    "gains": [
+     {
+      "param": "dryOut",
+      "scale": 0.01
+     },
+     {
+      "param": "wetOut",
+      "scale": 0.01
+     }
+    ]
+   },
+   {
+    "id": "d2_safety",
+    "type": "limiter",
+    "input": "n50_mix",
+    "thresholdDb": -1.0,
+    "ratio": 20.0,
+    "attackMs": 1,
+    "releaseMs": 80,
+    "kneeDb": 1.5,
+    "makeupDb": 0
+   }
+  ],
+  "output": "d2_safety"
+ }
+}

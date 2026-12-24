@@ -1,0 +1,275 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.mercalli",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Mercalli",
+  "pt-BR": "Mercalli"
+ },
+ "description": {
+  "en": "Stabilization stand-in: pasted camera path is smoothed and applied as counter-motion keys with crop scale and rolling-shutter counter-skew. Motion analysis itself is not available in AUREA. Independent counterpart of the proDAD tool \"Mercalli\" for AUREA, written from scratch. Not affiliated with or endorsed by proDAD.",
+  "pt-BR": "Stabilization stand-in: pasted camera path is smoothed and applied as counter-motion keys with crop scale and rolling-shutter counter-skew. Motion analysis itself is not available in AUREA. Equivalente independente da ferramenta \"Mercalli\" da proDAD para o AUREA, escrito do zero. Sem vinculo com proDAD."
+ },
+ "category": "proDAD",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Mercalli",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Stabilize Selected",
+      "onClick": "mcStabilize",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Stabilization stand-in: pasted camera path is smoothed and applied as counter-motion keys with crop scale and rolling-shutter counter-skew. Motion analysis itself is not ava"
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Stabilize",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "mcData",
+          "type": "text",
+          "label": "Camera Path (time,x,y per line)",
+          "default": "0,0.50,0.50\n0.5,0.53,0.48\n1.0,0.49,0.52\n1.5,0.55,0.47\n2.0,0.51,0.51",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 4000
+         },
+         {
+          "id": "mcSmooth",
+          "type": "slider",
+          "label": "Smoothing (%)",
+          "min": 72,
+          "max": 73,
+          "default": 73,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "mcCrop",
+          "type": "slider",
+          "label": "Crop / Scale (%)",
+          "min": 112,
+          "max": 113,
+          "default": 113,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "mcStabilizeB49",
+          "type": "button",
+          "label": "Stabilize Selected",
+          "onClick": "mcStabilize"
+         },
+         {
+          "id": "mcNullB50",
+          "type": "button",
+          "label": "Smooth Path Only (null)",
+          "onClick": "mcNull"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Rolling Shutter",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "mcRs",
+          "type": "slider",
+          "label": "Rolling Shutter Fix (%)",
+          "min": 45,
+          "max": 46,
+          "default": 46,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "mcMode",
+          "type": "choice",
+          "label": "Mode",
+          "options": [
+           "Stabilize",
+           "Smooth Pan",
+           "Lock Down",
+           "RS Correction Only"
+          ],
+          "default": 0
+         },
+         {
+          "id": "mcRsApplyB51",
+          "type": "button",
+          "label": "Apply RS Skew Keys",
+          "onClick": "mcRsApply"
+         },
+         {
+          "id": "mcReportB52",
+          "type": "button",
+          "label": "Path Report",
+          "onClick": "mcReport"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Utility",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "mcExportB53",
+          "type": "button",
+          "label": "Export Smoothed Path (copy)",
+          "onClick": "mcExport"
+         },
+         {
+          "id": "mcDeleteB54",
+          "type": "button",
+          "label": "Delete Mercalli Layers",
+          "onClick": "mcDelete"
+         }
+        ]
+       },
+       {
+        "id": "tabWorkflow",
+        "type": "section",
+        "label": "Workflow",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "wfStagger",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 4,
+          "max": 5,
+          "default": 5,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "wfGap",
+          "type": "slider",
+          "label": "Sequence Gap (frames)",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "emStaggerSelectedB55",
+          "type": "button",
+          "label": "Stagger Selected",
+          "onClick": "emStaggerSelected"
+         },
+         {
+          "id": "emSequenceSelectedB56",
+          "type": "button",
+          "label": "Sequence Selected",
+          "onClick": "emSequenceSelected"
+         },
+         {
+          "id": "emSelectAllLayersB57",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "emSelectAllLayers"
+         },
+         {
+          "id": "emHideSelectedB58",
+          "type": "button",
+          "label": "Hide Selected",
+          "onClick": "emHideSelected"
+         },
+         {
+          "id": "emShowAllLayersB59",
+          "type": "button",
+          "label": "Show All Layers",
+          "onClick": "emShowAllLayers"
+         },
+         {
+          "id": "emCopyLayerNamesB60",
+          "type": "button",
+          "label": "Copy Layer Names",
+          "onClick": "emCopyLayerNames"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets (14)",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo Look",
+           "Subtle",
+           "Bold",
+           "Extreme",
+           "Soft / Dreamy",
+           "Neon Night",
+           "Warm Film",
+           "Cool / Clean",
+           "Mono Print",
+           "Vintage",
+           "Clean Minimal",
+           "Dramatic",
+           "Playful Pop"
+          ],
+          "default": 0
+         },
+         {
+          "id": "emApplyPresetB61",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "emApplyPreset"
+         },
+         {
+          "id": "emDescribePresetB62",
+          "type": "button",
+          "label": "Describe / Copy Preset",
+          "onClick": "emDescribePreset"
+         },
+         {
+          "id": "emInfoB63",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

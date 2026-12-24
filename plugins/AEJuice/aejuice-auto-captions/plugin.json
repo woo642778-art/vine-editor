@@ -1,0 +1,337 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.aejuice-auto-captions",
+ "version": "1.0.2",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "AEJuice Auto Captions",
+  "pt-BR": "AEJuice Auto Captions"
+ },
+ "description": {
+  "en": "Animated captions from pasted transcript/SRT with word chunking, pop/karaoke styles, markers and SRT export. Cloud AI transcription is not available in AUREA. Independent counterpart of the AEJuice tool \"AEJuice Auto Captions\" for AUREA, written from scratch. Not affiliated with or endorsed by AEJuice.",
+  "pt-BR": "Animated captions from pasted transcript/SRT with word chunking, pop/karaoke styles, markers and SRT export. Cloud AI transcription is not available in AUREA. Equivalente independente da ferramenta \"AEJuice Auto Captions\" da AEJuice para o AUREA, escrito do zero. Sem vinculo com AEJuice."
+ },
+ "category": "AEJuice",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "AEJuice Auto Captions",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Build Captions",
+      "onClick": "acBuild",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Animated captions from pasted transcript/SRT with word chunking, pop/karaoke styles, markers and SRT export. Cloud AI transcription is not available in AUREA."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Transcript",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "acText",
+          "type": "text",
+          "label": "Transcript / SRT (paste)",
+          "default": "1\n00:00:00,000 --> 00:00:01,800\nWelcome back to the channel\n\n2\n00:00:02,000 --> 00:00:03,600\nToday we build captions fast",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 4000
+         },
+         {
+          "id": "acLang",
+          "type": "choice",
+          "label": "Language (label)",
+          "options": [
+           "English",
+           "Korean",
+           "Japanese",
+           "Spanish",
+           "Auto (label only)"
+          ],
+          "default": 4
+         },
+         {
+          "id": "acWords",
+          "type": "slider",
+          "label": "Words Per Caption",
+          "min": 4,
+          "max": 5,
+          "default": 5,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "acCps",
+          "type": "slider",
+          "label": "Reading Speed (chars/s)",
+          "min": 16,
+          "max": 17,
+          "default": 17,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "acBuildB81",
+          "type": "button",
+          "label": "Build Captions",
+          "onClick": "acBuild"
+         },
+         {
+          "id": "acDeleteB82",
+          "type": "button",
+          "label": "Delete Captions",
+          "onClick": "acDelete"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Style",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "acStyle",
+          "type": "choice",
+          "label": "Caption Style",
+          "options": [
+           "Bold Pop",
+           "Karaoke Highlight",
+           "Minimal Lower",
+           "Boxed",
+           "Word-by-Word"
+          ],
+          "default": 0
+         },
+         {
+          "id": "acSize",
+          "type": "slider",
+          "label": "Font Size",
+          "min": 54,
+          "max": 55,
+          "default": 55,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "acColor",
+          "type": "color",
+          "label": "Text Colour",
+          "default": "#FFFFFF"
+         },
+         {
+          "id": "acHi",
+          "type": "color",
+          "label": "Highlight Colour",
+          "default": "#FFD23F"
+         },
+         {
+          "id": "acY",
+          "type": "slider",
+          "label": "Position Y (%)",
+          "min": 84,
+          "max": 85,
+          "default": 85,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "acBox",
+          "type": "toggle",
+          "label": "Background Box",
+          "default": true
+         },
+         {
+          "id": "acBuildB83",
+          "type": "button",
+          "label": "Rebuild With Style",
+          "onClick": "acBuild"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Timing / Export",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "acOffset",
+          "type": "slider",
+          "label": "Timing Offset (s)",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "step": 1,
+          "unit": "s"
+         },
+         {
+          "id": "acGap",
+          "type": "slider",
+          "label": "Min Gap (frames)",
+          "min": 0,
+          "max": 30,
+          "default": 3,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "acMarkersB84",
+          "type": "button",
+          "label": "Add Caption Markers",
+          "onClick": "acMarkers"
+         },
+         {
+          "id": "acExportB85",
+          "type": "button",
+          "label": "Export SRT (copy)",
+          "onClick": "acExport"
+         },
+         {
+          "id": "acReportB86",
+          "type": "button",
+          "label": "Caption Report",
+          "onClick": "acReport"
+         }
+        ]
+       },
+       {
+        "id": "tabWorkflow",
+        "type": "section",
+        "label": "Workflow",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "wfStagger",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 4,
+          "max": 5,
+          "default": 5,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "wfGap",
+          "type": "slider",
+          "label": "Sequence Gap (frames)",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "emStaggerSelectedB87",
+          "type": "button",
+          "label": "Stagger Selected",
+          "onClick": "emStaggerSelected"
+         },
+         {
+          "id": "emSequenceSelectedB88",
+          "type": "button",
+          "label": "Sequence Selected",
+          "onClick": "emSequenceSelected"
+         },
+         {
+          "id": "emSelectAllLayersB89",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "emSelectAllLayers"
+         },
+         {
+          "id": "emHideSelectedB90",
+          "type": "button",
+          "label": "Hide Selected",
+          "onClick": "emHideSelected"
+         },
+         {
+          "id": "emShowAllLayersB91",
+          "type": "button",
+          "label": "Show All Layers",
+          "onClick": "emShowAllLayers"
+         },
+         {
+          "id": "emCopyLayerNamesB92",
+          "type": "button",
+          "label": "Copy Layer Names",
+          "onClick": "emCopyLayerNames"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets (14)",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo Look",
+           "Subtle",
+           "Bold",
+           "Extreme",
+           "Soft / Dreamy",
+           "Neon Night",
+           "Warm Film",
+           "Cool / Clean",
+           "Mono Print",
+           "Vintage",
+           "Clean Minimal",
+           "Dramatic",
+           "Playful Pop"
+          ],
+          "default": 0
+         },
+         {
+          "id": "emApplyPresetB93",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "emApplyPreset"
+         },
+         {
+          "id": "emDescribePresetB94",
+          "type": "button",
+          "label": "Describe / Copy Preset",
+          "onClick": "emDescribePreset"
+         },
+         {
+          "id": "emInfoB95",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

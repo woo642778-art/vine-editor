@@ -1,0 +1,241 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.red-giant.pluraleyes",
+ "version": "1.0.2",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "PluralEyes",
+  "pt-BR": "PluralEyes"
+ },
+ "description": {
+  "en": "Automatic sync stand-in: align camera/audio layers by reference/target event times with frame nudging, in-point alignment, drift correction and sync reports. Waveform analysis is not available in AUREA. Independent counterpart of the Red Giant tool \"PluralEyes\" for AUREA, written from scratch. Not affiliated with or endorsed by Red Giant.",
+  "pt-BR": "Automatic sync stand-in: align camera/audio layers by reference/target event times with frame nudging, in-point alignment, drift correction and sync reports. Waveform analysis is not available in AUREA. Independent counterpart of the Red Giant tool \"PluralEyes\" for AUREA, written from scratch. Not affiliated with or endorsed by Red Giant."
+ },
+ "category": "Red Giant",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "PluralEyes",
+    "icon": "waveform",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Calculate Offset",
+      "onClick": "peCalc",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Automatic sync stand-in: align camera/audio layers by reference/target event times with frame nudging, in-point alignment, drift correction and sync reports. Waveform analysis is n"
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Sync",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "peNote",
+          "type": "label",
+          "text": "Audio/video sync stand-in: marker/offset alignment. Waveform analysis is not available in AUREA."
+         },
+         {
+          "id": "peRefTime",
+          "type": "slider",
+          "label": "Reference Event (s)",
+          "min": 0,
+          "max": 600,
+          "default": 2.5,
+          "step": 0.05,
+          "unit": "s"
+         },
+         {
+          "id": "peTargetTime",
+          "type": "slider",
+          "label": "Target Event (s)",
+          "min": 0,
+          "max": 600,
+          "default": 4.1,
+          "step": 0.05,
+          "unit": "s"
+         },
+         {
+          "id": "peApplyTo",
+          "type": "choice",
+          "label": "Apply To",
+          "options": [
+           "Selected Layers",
+           "All Layers Except First",
+           "Layers Named CAM",
+           "Layers Named AUD"
+          ],
+          "default": 0
+         },
+         {
+          "id": "peCalcB",
+          "type": "button",
+          "label": "Calculate Offset",
+          "onClick": "peCalc",
+          "style": "primary"
+         },
+         {
+          "id": "peSyncB",
+          "type": "button",
+          "label": "Sync Layers By Offset",
+          "onClick": "peSync"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Refine",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "peNudge",
+          "type": "slider",
+          "label": "Nudge (frames)",
+          "min": -120,
+          "max": 120,
+          "default": 1,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "peNudgeB",
+          "type": "button",
+          "label": "Nudge Selected",
+          "onClick": "peNudgeApply"
+         },
+         {
+          "id": "peAlignB",
+          "type": "button",
+          "label": "Align In-Points",
+          "onClick": "peAlign"
+         },
+         {
+          "id": "peDrift",
+          "type": "slider",
+          "label": "Drift Correction (%)",
+          "min": -5,
+          "max": 5,
+          "default": 0,
+          "step": 0.1,
+          "unit": "%"
+         },
+         {
+          "id": "peDriftB",
+          "type": "button",
+          "label": "Apply Drift To Keys",
+          "onClick": "peDriftApply"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Report",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "peMarkersB",
+          "type": "button",
+          "label": "Mark Sync Points",
+          "onClick": "peMarkers"
+         },
+         {
+          "id": "peReportB",
+          "type": "button",
+          "label": "Copy Sync Report",
+          "onClick": "peReport"
+         },
+         {
+          "id": "peAuditB",
+          "type": "button",
+          "label": "Audit Layer Timing",
+          "onClick": "peAudit"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "gmPresetSel",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Two Cameras",
+           "Audio To Video",
+           "CAM Layers",
+           "AUD Layers",
+           "Frame Nudge",
+           "Align Starts",
+           "Drift Fix",
+           "Markers Only",
+           "Report Export",
+           "Big Offset",
+           "Small Offset",
+           "Select Sync",
+           "Audit Timing"
+          ],
+          "default": 0
+         },
+         {
+          "id": "gmPresetBtn",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "gmApplyPreset"
+         },
+         {
+          "id": "gmPresetNote",
+          "type": "label",
+          "text": "Presets set this panel's controls; then run the main action. Settings also persist via Save/Load."
+         },
+         {
+          "id": "gmSaveBtn",
+          "type": "button",
+          "label": "Save Settings",
+          "onClick": "gmSaveSettings"
+         },
+         {
+          "id": "gmLoadBtn",
+          "type": "button",
+          "label": "Load Settings",
+          "onClick": "gmLoadSettings"
+         },
+         {
+          "id": "gmInfoBtn",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

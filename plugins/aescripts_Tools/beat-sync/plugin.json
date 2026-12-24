@@ -1,0 +1,278 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra-missing3.beat-sync",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Beat Sync",
+  "pt-BR": "Beat Sync"
+ },
+ "description": {
+  "en": "Beat synchronization: BPM grid markers, beat-synced layer animation, pulse keyframes and bar/beat reports. BPM is user-set (no audio analysis). Independent counterpart of the aescripts tool \"Beat Sync\" for AUREA, written from scratch. Not affiliated with or endorsed by aescripts.",
+  "pt-BR": "Beat synchronization: BPM grid markers, beat-synced layer animation, pulse keyframes and bar/beat reports. BPM is user-set (no audio analysis). Independent counterpart of the aescripts tool \"Beat Sync\" for AUREA, written from scratch. Not affiliated with or endorsed by aescripts."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Beat Sync",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Sync Layers to Beat Grid",
+      "onClick": "beatSyncApply",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Sync Layers to Beat Grid is the main action; options are in the tabs below."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Main",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "bpm",
+          "type": "slider",
+          "label": "BPM",
+          "min": 40,
+          "max": 240,
+          "default": 124,
+          "step": 1
+         },
+         {
+          "id": "offset",
+          "type": "slider",
+          "label": "First Beat Offset (sec)",
+          "min": 0,
+          "max": 10,
+          "default": 0,
+          "step": 0.05
+         },
+         {
+          "id": "bars",
+          "type": "slider",
+          "label": "Bars",
+          "min": 1,
+          "max": 64,
+          "default": 8,
+          "step": 1
+         },
+         {
+          "id": "beatsPerBar",
+          "type": "slider",
+          "label": "Beats Per Bar",
+          "min": 1,
+          "max": 12,
+          "default": 4,
+          "step": 1
+         },
+         {
+          "id": "action",
+          "type": "choice",
+          "label": "On Beat",
+          "options": [
+           "Pulse Scale",
+           "Flash Opacity",
+           "Pop In",
+           "Spin Kick",
+           "Marker Only"
+          ],
+          "default": 0
+         },
+         {
+          "id": "amount",
+          "type": "slider",
+          "label": "Pulse Amount (%)",
+          "min": 0,
+          "max": 200,
+          "default": 42,
+          "step": 1
+         },
+         {
+          "id": "decay",
+          "type": "slider",
+          "label": "Decay (beats)",
+          "min": 0.1,
+          "max": 4,
+          "default": 0.7,
+          "step": 0.1
+         },
+         {
+          "id": "markers",
+          "type": "toggle",
+          "label": "Add Beat Markers",
+          "default": true
+         },
+         {
+          "id": "markerColor",
+          "type": "color",
+          "label": "Marker Color",
+          "default": "#FF2E88"
+         },
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Apply To",
+          "options": [
+           "Selected Layers",
+           "All Layers"
+          ],
+          "default": 0
+         },
+         {
+          "id": "label",
+          "type": "text",
+          "label": "Marker Label",
+          "default": "Beat",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "btn0",
+          "type": "button",
+          "label": "Sync Layers to Beat Grid",
+          "onClick": "beatSyncApply",
+          "style": "primary"
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Add Beat Markers",
+          "onClick": "beatMarkers"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Pulse on Every Beat",
+          "onClick": "beatPulse"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Copy Beat Grid Report",
+          "onClick": "beatReport"
+         },
+         {
+          "id": "note",
+          "type": "label",
+          "text": "User-set BPM grid; it does not detect beats from audio."
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo",
+           "Subtle",
+           "Bold",
+           "Soft Glow",
+           "Neon Night",
+           "Vintage Print",
+           "Clean Studio",
+           "High Energy",
+           "Dreamy",
+           "Mono Drama",
+           "Warm Sunset",
+           "Cool Tech",
+           "Maximum"
+          ],
+          "default": 1
+         },
+         {
+          "id": "applyPresetBtn",
+          "type": "button",
+          "label": "Apply Preset (runs main action)",
+          "onClick": "applyPresetX"
+         },
+         {
+          "id": "saveBtn",
+          "type": "button",
+          "label": "Save Current Settings",
+          "onClick": "saveSettingsX"
+         },
+         {
+          "id": "loadBtn",
+          "type": "button",
+          "label": "Load & Apply Saved Settings",
+          "onClick": "loadSettingsX"
+         },
+         {
+          "id": "presetNote",
+          "type": "label",
+          "text": "14 presets: Default, Promo, Subtle, Bold, Soft Glow, Neon Night, Vintage Print, Clean Studio, High Energy, Dreamy, Mono Drama, Warm Sunset, Cool Tech, Maximum. Presets run the main action with preset values."
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Tools",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "infoBtn",
+          "type": "button",
+          "label": "Comp / Selection Info",
+          "onClick": "infoX"
+         },
+         {
+          "id": "reportBtn",
+          "type": "button",
+          "label": "Copy Settings Report",
+          "onClick": "reportX"
+         },
+         {
+          "id": "selectAllBtn",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "selectAllX"
+         },
+         {
+          "id": "deselectBtn",
+          "type": "button",
+          "label": "Deselect All",
+          "onClick": "deselectX"
+         },
+         {
+          "id": "toolNote",
+          "type": "label",
+          "text": "User-set BPM grid; it does not detect beats from audio."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

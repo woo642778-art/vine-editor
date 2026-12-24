@@ -1,0 +1,402 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.am-select-and-set",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "AM Select And Set",
+  "pt-BR": "AM Select And Set"
+ },
+ "description": {
+  "en": "Select layers by name/type/state and set names, tags, timing or organisation in batch. Selection filters are name/type/state based, not expression queries. Independent counterpart of \"AM Select And Set\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Select layers by name/type/state and set names, tags, timing or organisation in batch. Selection filters are name/type/state based, not expression queries. Independent counterpart of \"AM Select And Set\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "AM Select And Set",
+    "icon": "wrench",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Select Matching",
+      "onClick": "f18_selectMatch",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Select layers by name/type/state and set names, tags, timing or organisation in batch. Selection filters are name/type/state based, not expression queries."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Audit & Select",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Select Pattern",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Set Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Action",
+          "options": [
+           "Rename",
+           "Tag",
+           "Organise",
+           "Audit"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Invert Selection",
+          "default": true
+         },
+         {
+          "id": "pattern",
+          "type": "text",
+          "label": "Name Pattern",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "modeChoice",
+          "type": "choice",
+          "label": "Select",
+          "options": [
+           "Name Contains",
+           "Disabled",
+           "Guides",
+           "Text",
+           "Heavy (many FX)",
+           "Duplicates"
+          ],
+          "default": 0
+         },
+         {
+          "id": "threshold",
+          "type": "slider",
+          "label": "Heavy Threshold (effects)",
+          "min": 1,
+          "max": 30,
+          "default": 4,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Audit Project / Comp",
+          "onClick": "f1_audit"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Select Matching",
+          "onClick": "f2_selectMatch"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "System Report",
+          "onClick": "f3_systemReport"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Rename & Organise",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "nameTpl",
+          "type": "text",
+          "label": "Name Pattern ({name} {n} {comp})",
+          "default": "{name}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "prefix",
+          "type": "text",
+          "label": "Prefix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "suffix",
+          "type": "text",
+          "label": "Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "startNum",
+          "type": "slider",
+          "label": "Start Number",
+          "min": 0,
+          "max": 999,
+          "default": 1,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "pad",
+          "type": "slider",
+          "label": "Number Padding",
+          "min": 1,
+          "max": 6,
+          "default": 2,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "caseChoice",
+          "type": "choice",
+          "label": "Case",
+          "options": [
+           "Keep",
+           "UPPER",
+           "lower",
+           "Title Case",
+           "snake_case"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Rename Layers",
+          "onClick": "f4_rename"
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Organise Under Folder Tag",
+          "onClick": "f5_organize"
+         },
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Toggle Tag",
+          "onClick": "f6_tagToggle"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Clean & Protect",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Tag + Disable Junk",
+          "onClick": "f7_cleanup"
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Restore Tagged",
+          "onClick": "f8_restoreTagged"
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Save Snapshot",
+          "onClick": "f9_snapshot"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Compare Snapshot",
+          "onClick": "f10_compareSnapshot"
+         },
+         {
+          "id": "btn11",
+          "type": "button",
+          "label": "Stash Selection",
+          "onClick": "f11_stashSave"
+         },
+         {
+          "id": "btn12",
+          "type": "button",
+          "label": "Restore Stash",
+          "onClick": "f12_stashRestore"
+         },
+         {
+          "id": "btn13",
+          "type": "button",
+          "label": "Find & Replace",
+          "onClick": "f13_findReplace"
+         },
+         {
+          "id": "btn14",
+          "type": "button",
+          "label": "Copy Settings",
+          "onClick": "f14_report"
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "AM Select And Set Tidy Project",
+           "AM Select And Set Rename Batch",
+           "AM Select And Set Audit Deep",
+           "AM Select And Set Snapshot Safe",
+           "AM Select And Set Organise Folders",
+           "AM Select And Set Cleanup Guides",
+           "AM Select And Set Find Duplicates",
+           "AM Select And Set Tag Review",
+           "AM Select And Set Proxy Ready",
+           "AM Select And Set Autosave Point",
+           "AM Select And Set Launcher Faves",
+           "AM Select And Set Memo Pass",
+           "AM Select And Set Purge Junk",
+           "AM Select And Set Handoff Ready"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn15",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f15_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn16",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f16_report"
+         },
+         {
+          "id": "btn17",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f17_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

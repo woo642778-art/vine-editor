@@ -1,0 +1,304 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra-missing3.octanerender-ae",
+ "version": "1.0.2",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "OctaneRender AE",
+  "pt-BR": "OctaneRender AE"
+ },
+ "description": {
+  "en": "GPU render setup stand-in: scene lights, camera rig, render passes checklist, samples/denoise settings and render markers. No path tracing in AUREA. Independent counterpart of the OTOY tool \"OctaneRender AE\" for AUREA, written from scratch. Not affiliated with or endorsed by OTOY.",
+  "pt-BR": "GPU render setup stand-in: scene lights, camera rig, render passes checklist, samples/denoise settings and render markers. No path tracing in AUREA. Independent counterpart of the OTOY tool \"OctaneRender AE\" for AUREA, written from scratch. Not affiliated with or endorsed by OTOY."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "OctaneRender AE",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Build Render Scene Rig",
+      "onClick": "buildOctane",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Build Render Scene Rig is the main action; options are in the tabs below."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Main",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "kernel",
+          "type": "choice",
+          "label": "Kernel",
+          "options": [
+           "Path Tracing",
+           "Direct Lighting",
+           "PMC",
+           "Info Channels"
+          ],
+          "default": 0
+         },
+         {
+          "id": "samples",
+          "type": "slider",
+          "label": "Max Samples",
+          "min": 16,
+          "max": 16000,
+          "default": 1024,
+          "step": 1
+         },
+         {
+          "id": "denoise",
+          "type": "slider",
+          "label": "Denoiser (%)",
+          "min": 0,
+          "max": 100,
+          "default": 65,
+          "step": 1
+         },
+         {
+          "id": "exposure",
+          "type": "slider",
+          "label": "Exposure",
+          "min": 0.1,
+          "max": 8,
+          "default": 1,
+          "step": 0.1
+         },
+         {
+          "id": "gamma",
+          "type": "slider",
+          "label": "Gamma",
+          "min": 0.5,
+          "max": 3,
+          "default": 2.2,
+          "step": 0.1
+         },
+         {
+          "id": "lights",
+          "type": "choice",
+          "label": "Light Rig",
+          "options": [
+           "Studio 3-Point",
+           "HDRI Dome",
+           "Sun + Sky",
+           "Neon Practicals",
+           "Product Softbox"
+          ],
+          "default": 0
+         },
+         {
+          "id": "lightPower",
+          "type": "slider",
+          "label": "Light Power (%)",
+          "min": 1,
+          "max": 500,
+          "default": 140,
+          "step": 1
+         },
+         {
+          "id": "keyColor",
+          "type": "color",
+          "label": "Key Light Color",
+          "default": "#FFE7BD"
+         },
+         {
+          "id": "fillColor",
+          "type": "color",
+          "label": "Fill Light Color",
+          "default": "#9BC4FF"
+         },
+         {
+          "id": "camFov",
+          "type": "slider",
+          "label": "Camera FOV (deg)",
+          "min": 15,
+          "max": 140,
+          "default": 55,
+          "step": 1
+         },
+         {
+          "id": "dof",
+          "type": "slider",
+          "label": "Depth of Field (%)",
+          "min": 0,
+          "max": 100,
+          "default": 35,
+          "step": 1
+         },
+         {
+          "id": "passes",
+          "type": "toggle",
+          "label": "Create Render Pass Layers",
+          "default": true
+         },
+         {
+          "id": "sceneName",
+          "type": "text",
+          "label": "Scene Name",
+          "default": "Octane Scene",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "frameStep",
+          "type": "slider",
+          "label": "Render Marker Every (frames)",
+          "min": 1,
+          "max": 240,
+          "default": 24,
+          "step": 1
+         },
+         {
+          "id": "btn0",
+          "type": "button",
+          "label": "Build Render Scene Rig",
+          "onClick": "buildOctane",
+          "style": "primary"
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Add Render Pass Layers",
+          "onClick": "passesOctane"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Add Render Markers",
+          "onClick": "markersOctane"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Copy Render Settings Report",
+          "onClick": "reportOctane"
+         },
+         {
+          "id": "note",
+          "type": "label",
+          "text": "Honest approximation: builds the scene rig and records render settings; it does not path-trace."
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo",
+           "Subtle",
+           "Bold",
+           "Soft Glow",
+           "Neon Night",
+           "Vintage Print",
+           "Clean Studio",
+           "High Energy",
+           "Dreamy",
+           "Mono Drama",
+           "Warm Sunset",
+           "Cool Tech",
+           "Maximum"
+          ],
+          "default": 1
+         },
+         {
+          "id": "applyPresetBtn",
+          "type": "button",
+          "label": "Apply Preset (runs main action)",
+          "onClick": "applyPresetX"
+         },
+         {
+          "id": "saveBtn",
+          "type": "button",
+          "label": "Save Current Settings",
+          "onClick": "saveSettingsX"
+         },
+         {
+          "id": "loadBtn",
+          "type": "button",
+          "label": "Load & Apply Saved Settings",
+          "onClick": "loadSettingsX"
+         },
+         {
+          "id": "presetNote",
+          "type": "label",
+          "text": "14 presets: Default, Promo, Subtle, Bold, Soft Glow, Neon Night, Vintage Print, Clean Studio, High Energy, Dreamy, Mono Drama, Warm Sunset, Cool Tech, Maximum. Presets run the main action with preset values."
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Tools",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "infoBtn",
+          "type": "button",
+          "label": "Comp / Selection Info",
+          "onClick": "infoX"
+         },
+         {
+          "id": "reportBtn",
+          "type": "button",
+          "label": "Copy Settings Report",
+          "onClick": "reportX"
+         },
+         {
+          "id": "selectAllBtn",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "selectAllX"
+         },
+         {
+          "id": "deselectBtn",
+          "type": "button",
+          "label": "Deselect All",
+          "onClick": "deselectX"
+         },
+         {
+          "id": "toolNote",
+          "type": "label",
+          "text": "Honest approximation: builds the scene rig and records render settings; it does not path-trace."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

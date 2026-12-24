@@ -1,0 +1,274 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra-missing3.mattetoroto",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "MatteToRoto",
+  "pt-BR": "MatteToRoto"
+ },
+ "description": {
+  "en": "Convert matte/alpha layers into roto-style shape guides: outline shapes, spline nulls and animated mask guides from layer bounds. Independent counterpart of the aescripts tool \"MatteToRoto\" for AUREA, written from scratch. Not affiliated with or endorsed by aescripts.",
+  "pt-BR": "Convert matte/alpha layers into roto-style shape guides: outline shapes, spline nulls and animated mask guides from layer bounds. Independent counterpart of the aescripts tool \"MatteToRoto\" for AUREA, written from scratch. Not affiliated with or endorsed by aescripts."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "MatteToRoto",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Create Roto Guides From Matte",
+      "onClick": "rotoGuides",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Create Roto Guides From Matte is the main action; options are in the tabs below."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Main",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "points",
+          "type": "slider",
+          "label": "Spline Points",
+          "min": 4,
+          "max": 64,
+          "default": 16,
+          "step": 1
+         },
+         {
+          "id": "inset",
+          "type": "slider",
+          "label": "Inset (%)",
+          "min": 0,
+          "max": 60,
+          "default": 8,
+          "step": 1
+         },
+         {
+          "id": "feather",
+          "type": "slider",
+          "label": "Feather Guide (px)",
+          "min": 0,
+          "max": 200,
+          "default": 24,
+          "step": 1
+         },
+         {
+          "id": "shape",
+          "type": "choice",
+          "label": "Roto Shape",
+          "options": [
+           "Ellipse",
+           "Rounded Rect",
+           "Polygon",
+           "Freeform Guide"
+          ],
+          "default": 2
+         },
+         {
+          "id": "dur",
+          "type": "slider",
+          "label": "Animate (sec)",
+          "min": 0.5,
+          "max": 30,
+          "default": 6,
+          "step": 0.5
+         },
+         {
+          "id": "wobble",
+          "type": "slider",
+          "label": "Spline Wobble (px)",
+          "min": 0,
+          "max": 200,
+          "default": 18,
+          "step": 1
+         },
+         {
+          "id": "guideColor",
+          "type": "color",
+          "label": "Guide Color",
+          "default": "#7CFFB2"
+         },
+         {
+          "id": "nulls",
+          "type": "toggle",
+          "label": "Add Spline Point Nulls",
+          "default": true
+         },
+         {
+          "id": "markers",
+          "type": "toggle",
+          "label": "Add Roto Markers",
+          "default": true
+         },
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Source",
+          "options": [
+           "Selected Layers",
+           "All Layers"
+          ],
+          "default": 0
+         },
+         {
+          "id": "prefix",
+          "type": "text",
+          "label": "Layer Prefix",
+          "default": "Roto",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "btn0",
+          "type": "button",
+          "label": "Create Roto Guides From Matte",
+          "onClick": "rotoGuides",
+          "style": "primary"
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Add Spline Point Nulls",
+          "onClick": "rotoNulls"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Animate Roto Guides",
+          "onClick": "rotoAnim"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Copy Roto Report",
+          "onClick": "rotoReport"
+         },
+         {
+          "id": "note",
+          "type": "label",
+          "text": "Guide-generation stand-in: it does not trace alpha pixels; refine the spline manually."
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo",
+           "Subtle",
+           "Bold",
+           "Soft Glow",
+           "Neon Night",
+           "Vintage Print",
+           "Clean Studio",
+           "High Energy",
+           "Dreamy",
+           "Mono Drama",
+           "Warm Sunset",
+           "Cool Tech",
+           "Maximum"
+          ],
+          "default": 1
+         },
+         {
+          "id": "applyPresetBtn",
+          "type": "button",
+          "label": "Apply Preset (runs main action)",
+          "onClick": "applyPresetX"
+         },
+         {
+          "id": "saveBtn",
+          "type": "button",
+          "label": "Save Current Settings",
+          "onClick": "saveSettingsX"
+         },
+         {
+          "id": "loadBtn",
+          "type": "button",
+          "label": "Load & Apply Saved Settings",
+          "onClick": "loadSettingsX"
+         },
+         {
+          "id": "presetNote",
+          "type": "label",
+          "text": "14 presets: Default, Promo, Subtle, Bold, Soft Glow, Neon Night, Vintage Print, Clean Studio, High Energy, Dreamy, Mono Drama, Warm Sunset, Cool Tech, Maximum. Presets run the main action with preset values."
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Tools",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "infoBtn",
+          "type": "button",
+          "label": "Comp / Selection Info",
+          "onClick": "infoX"
+         },
+         {
+          "id": "reportBtn",
+          "type": "button",
+          "label": "Copy Settings Report",
+          "onClick": "reportX"
+         },
+         {
+          "id": "selectAllBtn",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "selectAllX"
+         },
+         {
+          "id": "deselectBtn",
+          "type": "button",
+          "label": "Deselect All",
+          "onClick": "deselectX"
+         },
+         {
+          "id": "toolNote",
+          "type": "label",
+          "text": "Guide-generation stand-in: it does not trace alpha pixels; refine the spline manually."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

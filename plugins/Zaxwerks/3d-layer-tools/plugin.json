@@ -1,0 +1,306 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra-missing3.3d-layer-tools",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "3D Layer Tools",
+  "pt-BR": "3D Layer Tools"
+ },
+ "description": {
+  "en": "3D layer toolkit: arrange selected layers in 3D-style grids, rings and stacks, add camera/null rigs and depth staging. Independent counterpart of the Zaxwerks tool \"3D Layer Tools\" for AUREA, written from scratch. Not affiliated with or endorsed by Zaxwerks.",
+  "pt-BR": "3D layer toolkit: arrange selected layers in 3D-style grids, rings and stacks, add camera/null rigs and depth staging. Independent counterpart of the Zaxwerks tool \"3D Layer Tools\" for AUREA, written from scratch. Not affiliated with or endorsed by Zaxwerks."
+ },
+ "category": "Zaxwerks",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "3D Layer Tools",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Arrange Layers in 3D Layout",
+      "onClick": "arrange3d",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Arrange Layers in 3D Layout is the main action; options are in the tabs below."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Main",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "layout",
+          "type": "choice",
+          "label": "Layout",
+          "options": [
+           "Grid",
+           "Ring",
+           "Spiral",
+           "Row",
+           "Diagonal",
+           "Depth Stack"
+          ],
+          "default": 0
+         },
+         {
+          "id": "count",
+          "type": "slider",
+          "label": "Use First N Layers (0=all)",
+          "min": 0,
+          "max": 100,
+          "default": 0,
+          "step": 1
+         },
+         {
+          "id": "spacingX",
+          "type": "slider",
+          "label": "Spacing X (px)",
+          "min": 20,
+          "max": 800,
+          "default": 260,
+          "step": 1
+         },
+         {
+          "id": "spacingY",
+          "type": "slider",
+          "label": "Spacing Y (px)",
+          "min": 20,
+          "max": 800,
+          "default": 220,
+          "step": 1
+         },
+         {
+          "id": "radius",
+          "type": "slider",
+          "label": "Ring Radius (px)",
+          "min": 40,
+          "max": 1200,
+          "default": 420,
+          "step": 1
+         },
+         {
+          "id": "rotEach",
+          "type": "slider",
+          "label": "Rotation Each (deg)",
+          "min": -180,
+          "max": 180,
+          "default": 12,
+          "step": 1
+         },
+         {
+          "id": "depthStep",
+          "type": "slider",
+          "label": "Depth Step (%)",
+          "min": -50,
+          "max": 50,
+          "default": 8,
+          "step": 1
+         },
+         {
+          "id": "scaleStep",
+          "type": "slider",
+          "label": "Scale Step (%)",
+          "min": -50,
+          "max": 50,
+          "default": -4,
+          "step": 1
+         },
+         {
+          "id": "addRig",
+          "type": "toggle",
+          "label": "Add Camera Null Rig",
+          "default": true
+         },
+         {
+          "id": "rigName",
+          "type": "text",
+          "label": "Rig Name",
+          "default": "3D Rig",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "rigColor",
+          "type": "color",
+          "label": "Rig Color",
+          "default": "#FFCC00"
+         },
+         {
+          "id": "stagger",
+          "type": "slider",
+          "label": "Stagger In (frames)",
+          "min": 0,
+          "max": 120,
+          "default": 4,
+          "step": 1
+         },
+         {
+          "id": "dur",
+          "type": "slider",
+          "label": "Animate In (sec)",
+          "min": 0.1,
+          "max": 5,
+          "default": 0.9,
+          "step": 0.1
+         },
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Apply To",
+          "options": [
+           "All Layers",
+           "Selected Layers"
+          ],
+          "default": 1
+         },
+         {
+          "id": "btn0",
+          "type": "button",
+          "label": "Arrange Layers in 3D Layout",
+          "onClick": "arrange3d",
+          "style": "primary"
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Add Camera / Null Rig",
+          "onClick": "rig3d"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Animate Layers In",
+          "onClick": "anim3d"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Reset Transforms",
+          "onClick": "reset3d"
+         },
+         {
+          "id": "note",
+          "type": "label",
+          "text": "Classical staging stand-in: true 3D camera rendering is approximated with layout, scale and opacity depth cues."
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Presets",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo",
+           "Subtle",
+           "Bold",
+           "Soft Glow",
+           "Neon Night",
+           "Vintage Print",
+           "Clean Studio",
+           "High Energy",
+           "Dreamy",
+           "Mono Drama",
+           "Warm Sunset",
+           "Cool Tech",
+           "Maximum"
+          ],
+          "default": 1
+         },
+         {
+          "id": "applyPresetBtn",
+          "type": "button",
+          "label": "Apply Preset (runs main action)",
+          "onClick": "applyPresetX"
+         },
+         {
+          "id": "saveBtn",
+          "type": "button",
+          "label": "Save Current Settings",
+          "onClick": "saveSettingsX"
+         },
+         {
+          "id": "loadBtn",
+          "type": "button",
+          "label": "Load & Apply Saved Settings",
+          "onClick": "loadSettingsX"
+         },
+         {
+          "id": "presetNote",
+          "type": "label",
+          "text": "14 presets: Default, Promo, Subtle, Bold, Soft Glow, Neon Night, Vintage Print, Clean Studio, High Energy, Dreamy, Mono Drama, Warm Sunset, Cool Tech, Maximum. Presets run the main action with preset values."
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Tools",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "infoBtn",
+          "type": "button",
+          "label": "Comp / Selection Info",
+          "onClick": "infoX"
+         },
+         {
+          "id": "reportBtn",
+          "type": "button",
+          "label": "Copy Settings Report",
+          "onClick": "reportX"
+         },
+         {
+          "id": "selectAllBtn",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "selectAllX"
+         },
+         {
+          "id": "deselectBtn",
+          "type": "button",
+          "label": "Deselect All",
+          "onClick": "deselectX"
+         },
+         {
+          "id": "toolNote",
+          "type": "label",
+          "text": "Classical staging stand-in: true 3D camera rendering is approximated with layout, scale and opacity depth cues."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

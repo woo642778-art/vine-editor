@@ -1,0 +1,411 @@
+{
+ "aureaPlugin": 3,
+ "id": "community.premiere-resolve-plugins.syncaila-panel",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve Syncaila Panel",
+  "pt-BR": "Resolve Syncaila Panel"
+ },
+ "description": {
+  "en": "Syncaila-style sync panel: waveform and timecode sync, confidence thresholds, grouping and multicam creation planning. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the Syncaila tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by Syncaila or Blackmagic Design.",
+  "pt-BR": "Syncaila-style sync panel: waveform and timecode sync, confidence thresholds, grouping and multicam creation planning. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the Syncaila tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by Syncaila or Blackmagic Design."
+ },
+ "category": "DaVinci Resolve",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": {
+     "en": "Resolve Syncaila Panel",
+     "pt-BR": "Resolve Syncaila Panel"
+    },
+    "icon": "sliders",
+    "placement": [
+     "editor.panel",
+     "home.tab"
+    ],
+    "onOpen": "onOpen",
+    "controls": [
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Resolve Syncaila Panel"
+     },
+     {
+      "id": "targetScope",
+      "type": "choice",
+      "label": "Target Layers",
+      "options": [
+       "Selected Layers",
+       "All Layers",
+       "Audio Layers"
+      ],
+      "default": 1
+     },
+     {
+      "id": "companionFx",
+      "type": "choice",
+      "label": "Companion AUREA Effect",
+      "options": [
+       "Resolve Insydium MeshTools",
+       "Resolve Community Cryptomatte Fusion",
+       "Resolve KartaVR 360 Viewer",
+       "Resolve Krokodove Shape",
+       "Resolve Krokodove Text",
+       "Resolve Krokodove Gradient"
+      ],
+      "default": 0
+     },
+     {
+      "id": "applyAmount",
+      "type": "slider",
+      "label": "Companion Amount (%)",
+      "min": 0,
+      "max": 200,
+      "step": 0,
+      "default": 85
+     },
+     {
+      "id": "applyMix",
+      "type": "slider",
+      "label": "Companion Mix (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 100
+     },
+     {
+      "id": "namingPrefix",
+      "type": "text",
+      "label": "Naming Prefix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "namingSuffix",
+      "type": "text",
+      "label": "Naming Suffix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "renameMode",
+      "type": "choice",
+      "label": "Rename Mode",
+      "options": [
+       "Do Not Rename",
+       "Prefix And Suffix",
+       "Prefix Numbered"
+      ],
+      "default": 0
+     },
+     {
+      "id": "startFrame",
+      "type": "slider",
+      "label": "Start Frame",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "durationFrames",
+      "type": "slider",
+      "label": "Duration (frames, 0 keeps)",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "fpsChoice",
+      "type": "choice",
+      "label": "Frame Rate",
+      "options": [
+       "23.976",
+       "24",
+       "25",
+       "29.97",
+       "30",
+       "50",
+       "59.94",
+       "60"
+      ],
+      "default": 3
+     },
+     {
+      "id": "resolutionChoice",
+      "type": "choice",
+      "label": "Resolution",
+      "options": [
+       "Timeline",
+       "1920x1080",
+       "3840x2160",
+       "1080x1920",
+       "1080x1080",
+       "4096x2160"
+      ],
+      "default": 0
+     },
+     {
+      "id": "overwriteExisting",
+      "type": "toggle",
+      "label": "Overwrite Existing",
+      "default": false
+     },
+     {
+      "id": "backupFirst",
+      "type": "toggle",
+      "label": "Backup First (report)",
+      "default": true
+     },
+     {
+      "id": "logLevel",
+      "type": "choice",
+      "label": "Log Level",
+      "options": [
+       "Quiet",
+       "Normal",
+       "Verbose"
+      ],
+      "default": 1
+     },
+     {
+      "id": "syncMethod",
+      "type": "choice",
+      "label": "Sync Method",
+      "options": [
+       "Waveform",
+       "Timecode",
+       "Metadata",
+       "Manual Offset"
+      ],
+      "default": 0
+     },
+     {
+      "id": "referenceTrack",
+      "type": "slider",
+      "label": "Reference Track",
+      "min": 1,
+      "max": 32,
+      "step": 0,
+      "default": 1
+     },
+     {
+      "id": "maxOffsetSec",
+      "type": "slider",
+      "label": "Max Offset Search (s)",
+      "min": 1,
+      "max": 600,
+      "step": 0,
+      "default": 30
+     },
+     {
+      "id": "confidenceMin",
+      "type": "slider",
+      "label": "Min Confidence (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 72
+     },
+     {
+      "id": "driftCorrection",
+      "type": "toggle",
+      "label": "Drift Correction",
+      "default": true
+     },
+     {
+      "id": "sampleRateMode",
+      "type": "choice",
+      "label": "Sample Rate Mode",
+      "options": [
+       "Native",
+       "48 kHz",
+       "96 kHz"
+      ],
+      "default": 1
+     },
+     {
+      "id": "groupClips",
+      "type": "toggle",
+      "label": "Group Synced Clips",
+      "default": true
+     },
+     {
+      "id": "colourCodeGroups",
+      "type": "toggle",
+      "label": "Colour Code Groups",
+      "default": false
+     },
+     {
+      "id": "keepOriginalAudio",
+      "type": "toggle",
+      "label": "Keep Camera Audio",
+      "default": false
+     },
+     {
+      "id": "multicamCreate",
+      "type": "toggle",
+      "label": "Create Multicam Clip",
+      "default": true
+     },
+     {
+      "id": "angleNaming",
+      "type": "choice",
+      "label": "Angle Naming",
+      "options": [
+       "Camera Name",
+       "File Name",
+       "Sequential"
+      ],
+      "default": 0
+     },
+     {
+      "id": "reportOffsets",
+      "type": "toggle",
+      "label": "Report Offsets",
+      "default": true
+     },
+     {
+      "id": "subframeAlign",
+      "type": "toggle",
+      "label": "Subframe Alignment",
+      "default": false
+     },
+     {
+      "id": "batchFolders",
+      "type": "toggle",
+      "label": "Batch By Folder",
+      "default": false
+     },
+     {
+      "id": "cameraCount",
+      "type": "slider",
+      "label": "Camera Count",
+      "min": 1,
+      "max": 32,
+      "step": 0,
+      "default": 3
+     },
+     {
+      "id": "audioRecorderCount",
+      "type": "slider",
+      "label": "Audio Recorders",
+      "min": 0,
+      "max": 16,
+      "step": 0,
+      "default": 1
+     },
+     {
+      "id": "syncQuality",
+      "type": "choice",
+      "label": "Sync Quality",
+      "options": [
+       "Fast",
+       "Balanced",
+       "Accurate"
+      ],
+      "default": 1
+     },
+     {
+      "id": "replaceAudio",
+      "type": "toggle",
+      "label": "Replace Camera Audio",
+      "default": true
+     },
+     {
+      "id": "keepGaps",
+      "type": "toggle",
+      "label": "Keep Timeline Gaps",
+      "default": false
+     },
+     {
+      "id": "trimToOverlap",
+      "type": "toggle",
+      "label": "Trim To Overlap",
+      "default": false
+     },
+     {
+      "id": "colourByCamera",
+      "type": "toggle",
+      "label": "Colour By Camera",
+      "default": true
+     },
+     {
+      "id": "exportSyncReport",
+      "type": "toggle",
+      "label": "Export Sync Report",
+      "default": true
+     },
+     {
+      "id": "presetA",
+      "type": "button",
+      "label": "Preset: Balanced",
+      "onClick": "presetA"
+     },
+     {
+      "id": "presetB",
+      "type": "button",
+      "label": "Preset: Strong",
+      "onClick": "presetB"
+     },
+     {
+      "id": "presetC",
+      "type": "button",
+      "label": "Preset: Subtle",
+      "onClick": "presetC"
+     },
+     {
+      "id": "applySelectedBtn",
+      "type": "button",
+      "label": "Apply To Selected",
+      "onClick": "applySelected"
+     },
+     {
+      "id": "applyAllBtn",
+      "type": "button",
+      "label": "Apply To All Layers",
+      "onClick": "applyAll"
+     },
+     {
+      "id": "previewBtn",
+      "type": "button",
+      "label": "Preview Plan",
+      "onClick": "previewPanel"
+     },
+     {
+      "id": "reportBtn",
+      "type": "button",
+      "label": "Show Report",
+      "onClick": "showReport"
+     },
+     {
+      "id": "resetBtn",
+      "type": "button",
+      "label": "Reset Panel",
+      "onClick": "resetPanel"
+     },
+     {
+      "id": "report",
+      "type": "list",
+      "label": "Report",
+      "items": []
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Resolve Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ],
+  "actions": []
+ }
+}

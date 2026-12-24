@@ -1,0 +1,398 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.render-brain",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Render Brain",
+  "pt-BR": "Render Brain"
+ },
+ "description": {
+  "en": "Smart render planner: audit comp cost, plan queue/variants and copy a render strategy report. Advice is structural (layers/effects), not measured render timing. Independent counterpart of \"Render Brain\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Smart render planner: audit comp cost, plan queue/variants and copy a render strategy report. Advice is structural (layers/effects), not measured render timing. Independent counterpart of \"Render Brain\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Render Brain",
+    "icon": "film",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Copy Render Queue",
+      "onClick": "f14_queueList",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Smart render planner: audit comp cost, plan queue/variants and copy a render strategy report. Advice is structural (layers/effects), not measured render timing."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Queue",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Strategy",
+          "default": "Fastest Safe Render",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Brain Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Goal",
+          "options": [
+           "Speed",
+           "Quality",
+           "Alpha",
+           "Social"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Audit First",
+          "default": true
+         },
+         {
+          "id": "formatChoice",
+          "type": "choice",
+          "label": "Format",
+          "options": [
+           "MP4 H.264",
+           "ProRes 422",
+           "ProRes 4444 + Alpha",
+           "PNG Sequence",
+           "WebM VP9 + Alpha",
+           "GIF"
+          ],
+          "default": 0
+         },
+         {
+          "id": "widthPx",
+          "type": "slider",
+          "label": "Width (px)",
+          "min": 16,
+          "max": 7680,
+          "default": 1920,
+          "step": 2,
+          "unit": "px"
+         },
+         {
+          "id": "heightPx",
+          "type": "slider",
+          "label": "Height (px)",
+          "min": 16,
+          "max": 4320,
+          "default": 1080,
+          "step": 2,
+          "unit": "px"
+         },
+         {
+          "id": "fps",
+          "type": "slider",
+          "label": "Frame Rate",
+          "min": 1,
+          "max": 120,
+          "default": 30,
+          "step": 1,
+          "unit": "fps"
+         },
+         {
+          "id": "nameTpl",
+          "type": "text",
+          "label": "Output Name ({comp} {n} {name})",
+          "default": "{comp}_{n}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Copy Render Queue",
+          "onClick": "f1_queueList"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Social Export Plan",
+          "onClick": "f2_socialPlan"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Variants",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "count",
+          "type": "slider",
+          "label": "Variants / Columns",
+          "min": 1,
+          "max": 64,
+          "default": 8,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "every",
+          "type": "slider",
+          "label": "Rows",
+          "min": 1,
+          "max": 64,
+          "default": 4,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "duration",
+          "type": "slider",
+          "label": "Seconds Per Variant",
+          "min": 0.5,
+          "max": 120,
+          "default": 5,
+          "step": 0.5,
+          "unit": "s"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Duplicate Versions",
+          "onClick": "f3_duplicateVersions"
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Alpha Export Plan",
+          "onClick": "f4_alphaPlan"
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Sprite Sheet Plan",
+          "onClick": "f5_spritePlan"
+         },
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Build Sheet Grid",
+          "onClick": "f6_sheetGrid"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Handoff",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "dataText",
+          "type": "text",
+          "label": "Handoff Notes / Message",
+          "default": "Render ready for review",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "styleText",
+          "type": "text",
+          "label": "Notes",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "modeChoice",
+          "type": "choice",
+          "label": "Tone",
+          "options": [
+           "Standard",
+           "Detailed",
+           "Minimal",
+           "Experimental"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Copy Handoff Message",
+          "onClick": "f7_slackMsg"
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Generate GSAP Starter",
+          "onClick": "f8_gsapGen"
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Proxy Plan",
+          "onClick": "f9_proxyPlan"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f10_audit"
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "Render Brain YouTube 1080p",
+           "Render Brain Shorts Vertical",
+           "Render Brain ProRes Master",
+           "Render Brain Alpha Overlay",
+           "Render Brain PNG Sequence",
+           "Render Brain GIF Social",
+           "Render Brain Sprite Sheet",
+           "Render Brain Layer Exports",
+           "Render Brain Queue Batch",
+           "Render Brain Slack Update",
+           "Render Brain GSAP Handoff",
+           "Render Brain Proxy Render",
+           "Render Brain Archive Master",
+           "Render Brain Client Preview"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn11",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f11_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn12",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f12_report"
+         },
+         {
+          "id": "btn13",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f13_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

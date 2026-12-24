@@ -1,0 +1,437 @@
+{
+ "aureaPlugin": 3,
+ "id": "community.premiere-resolve-plugins.fspy-panel",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve fSpy Panel",
+  "pt-BR": "Resolve fSpy Panel"
+ },
+ "description": {
+  "en": "fSpy-style camera calibration panel: vanishing points, focal length and sensor size for matching a still camera. Solving is approximated with guide overlays and reports. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the fSpy tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by fSpy or Blackmagic Design.",
+  "pt-BR": "fSpy-style camera calibration panel: vanishing points, focal length and sensor size for matching a still camera. Solving is approximated with guide overlays and reports. Original service or algorithm does not run in AUREA. Independent AUREA counterpart of the fSpy tool for DaVinci Resolve and Fusion, written from scratch as an honest approximation. Not affiliated with or endorsed by fSpy or Blackmagic Design."
+ },
+ "category": "DaVinci Resolve",
+ "kind": "panel",
+ "script": "main.js",
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": {
+     "en": "Resolve fSpy Panel",
+     "pt-BR": "Resolve fSpy Panel"
+    },
+    "icon": "sliders",
+    "placement": [
+     "editor.panel",
+     "home.tab"
+    ],
+    "onOpen": "onOpen",
+    "controls": [
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Resolve fSpy Panel"
+     },
+     {
+      "id": "targetScope",
+      "type": "choice",
+      "label": "Target Layers",
+      "options": [
+       "Selected Layers",
+       "All Layers",
+       "Audio Layers"
+      ],
+      "default": 1
+     },
+     {
+      "id": "companionFx",
+      "type": "choice",
+      "label": "Companion AUREA Effect",
+      "options": [
+       "Resolve Insydium MeshTools",
+       "Resolve Community Cryptomatte Fusion",
+       "Resolve KartaVR 360 Viewer",
+       "Resolve Krokodove Shape",
+       "Resolve Krokodove Text",
+       "Resolve Krokodove Gradient"
+      ],
+      "default": 0
+     },
+     {
+      "id": "applyAmount",
+      "type": "slider",
+      "label": "Companion Amount (%)",
+      "min": 0,
+      "max": 200,
+      "step": 0,
+      "default": 85
+     },
+     {
+      "id": "applyMix",
+      "type": "slider",
+      "label": "Companion Mix (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 100
+     },
+     {
+      "id": "namingPrefix",
+      "type": "text",
+      "label": "Naming Prefix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "namingSuffix",
+      "type": "text",
+      "label": "Naming Suffix",
+      "default": "",
+      "multiline": false,
+      "maxLength": 200
+     },
+     {
+      "id": "renameMode",
+      "type": "choice",
+      "label": "Rename Mode",
+      "options": [
+       "Do Not Rename",
+       "Prefix And Suffix",
+       "Prefix Numbered"
+      ],
+      "default": 0
+     },
+     {
+      "id": "startFrame",
+      "type": "slider",
+      "label": "Start Frame",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "durationFrames",
+      "type": "slider",
+      "label": "Duration (frames, 0 keeps)",
+      "min": 0,
+      "max": 100000,
+      "step": 0,
+      "default": 0
+     },
+     {
+      "id": "fpsChoice",
+      "type": "choice",
+      "label": "Frame Rate",
+      "options": [
+       "23.976",
+       "24",
+       "25",
+       "29.97",
+       "30",
+       "50",
+       "59.94",
+       "60"
+      ],
+      "default": 3
+     },
+     {
+      "id": "resolutionChoice",
+      "type": "choice",
+      "label": "Resolution",
+      "options": [
+       "Timeline",
+       "1920x1080",
+       "3840x2160",
+       "1080x1920",
+       "1080x1080",
+       "4096x2160"
+      ],
+      "default": 0
+     },
+     {
+      "id": "overwriteExisting",
+      "type": "toggle",
+      "label": "Overwrite Existing",
+      "default": false
+     },
+     {
+      "id": "backupFirst",
+      "type": "toggle",
+      "label": "Backup First (report)",
+      "default": true
+     },
+     {
+      "id": "logLevel",
+      "type": "choice",
+      "label": "Log Level",
+      "options": [
+       "Quiet",
+       "Normal",
+       "Verbose"
+      ],
+      "default": 1
+     },
+     {
+      "id": "trackMode",
+      "type": "choice",
+      "label": "Track Mode",
+      "options": [
+       "Camera",
+       "Object",
+       "Planar",
+       "Point",
+       "Face Approx"
+      ],
+      "default": 0
+     },
+     {
+      "id": "featureCount",
+      "type": "slider",
+      "label": "Feature Points",
+      "min": 20,
+      "max": 2000,
+      "step": 0,
+      "default": 240
+     },
+     {
+      "id": "searchRadius",
+      "type": "slider",
+      "label": "Search Radius (px)",
+      "min": 4,
+      "max": 512,
+      "step": 0,
+      "default": 64
+     },
+     {
+      "id": "minTrackLength",
+      "type": "slider",
+      "label": "Min Track Length (frames)",
+      "min": 2,
+      "max": 240,
+      "step": 0,
+      "default": 24
+     },
+     {
+      "id": "errorThreshold",
+      "type": "slider",
+      "label": "Error Threshold (px)",
+      "min": 0.1,
+      "max": 10,
+      "step": 0,
+      "default": 1.2
+     },
+     {
+      "id": "focalLength",
+      "type": "slider",
+      "label": "Focal Length (mm)",
+      "min": 8,
+      "max": 200,
+      "step": 0,
+      "default": 35
+     },
+     {
+      "id": "sensorWidth",
+      "type": "slider",
+      "label": "Sensor Width (mm)",
+      "min": 4,
+      "max": 70,
+      "step": 0,
+      "default": 36
+     },
+     {
+      "id": "lensDistortion",
+      "type": "slider",
+      "label": "Lens Distortion (%)",
+      "min": -60,
+      "max": 60,
+      "step": 0,
+      "default": 12
+     },
+     {
+      "id": "rollingShutter",
+      "type": "slider",
+      "label": "Rolling Shutter Fix (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 20
+     },
+     {
+      "id": "solveQuality",
+      "type": "choice",
+      "label": "Solve Quality",
+      "options": [
+       "Fast",
+       "Balanced",
+       "Accurate"
+      ],
+      "default": 1
+     },
+     {
+      "id": "groundPlane",
+      "type": "toggle",
+      "label": "Set Ground Plane",
+      "default": true
+     },
+     {
+      "id": "exportFormat",
+      "type": "choice",
+      "label": "Export Format",
+      "options": [
+       "Fusion Comp",
+       "FBX",
+       "Alembic",
+       "Text Report"
+      ],
+      "default": 0
+     },
+     {
+      "id": "smoothPath",
+      "type": "slider",
+      "label": "Smooth Camera Path (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 18
+     },
+     {
+      "id": "showGuides",
+      "type": "toggle",
+      "label": "Show Track Guides",
+      "default": true
+     },
+     {
+      "id": "vanishingPointMode",
+      "type": "choice",
+      "label": "Vanishing Points",
+      "options": [
+       "Two Point",
+       "One Point",
+       "Three Point Approx"
+      ],
+      "default": 0
+     },
+     {
+      "id": "principalPointX",
+      "type": "slider",
+      "label": "Principal Point X (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 50
+     },
+     {
+      "id": "principalPointY",
+      "type": "slider",
+      "label": "Principal Point Y (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 50
+     },
+     {
+      "id": "horizonGuide",
+      "type": "toggle",
+      "label": "Horizon Guide",
+      "default": true
+     },
+     {
+      "id": "gridOverlay",
+      "type": "slider",
+      "label": "Perspective Grid (%)",
+      "min": 0,
+      "max": 100,
+      "step": 0,
+      "default": 30
+     },
+     {
+      "id": "refineIterations",
+      "type": "slider",
+      "label": "Refine Iterations",
+      "min": 0,
+      "max": 20,
+      "step": 0,
+      "default": 3
+     },
+     {
+      "id": "maskMovingObjects",
+      "type": "toggle",
+      "label": "Mask Moving Objects",
+      "default": true
+     },
+     {
+      "id": "exportCamera",
+      "type": "toggle",
+      "label": "Export Camera Plan",
+      "default": true
+     },
+     {
+      "id": "presetA",
+      "type": "button",
+      "label": "Preset: Balanced",
+      "onClick": "presetA"
+     },
+     {
+      "id": "presetB",
+      "type": "button",
+      "label": "Preset: Strong",
+      "onClick": "presetB"
+     },
+     {
+      "id": "presetC",
+      "type": "button",
+      "label": "Preset: Subtle",
+      "onClick": "presetC"
+     },
+     {
+      "id": "applySelectedBtn",
+      "type": "button",
+      "label": "Apply To Selected",
+      "onClick": "applySelected"
+     },
+     {
+      "id": "applyAllBtn",
+      "type": "button",
+      "label": "Apply To All Layers",
+      "onClick": "applyAll"
+     },
+     {
+      "id": "previewBtn",
+      "type": "button",
+      "label": "Preview Plan",
+      "onClick": "previewPanel"
+     },
+     {
+      "id": "reportBtn",
+      "type": "button",
+      "label": "Show Report",
+      "onClick": "showReport"
+     },
+     {
+      "id": "resetBtn",
+      "type": "button",
+      "label": "Reset Panel",
+      "onClick": "resetPanel"
+     },
+     {
+      "id": "report",
+      "type": "list",
+      "label": "Report",
+      "items": []
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Resolve Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ],
+  "actions": []
+ }
+}

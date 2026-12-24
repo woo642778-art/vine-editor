@@ -1,0 +1,367 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.claude-scripter",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Claude Scripter",
+  "pt-BR": "Claude Scripter"
+ },
+ "description": {
+  "en": "Script-writing assistant: turns a goal into a copied ExtendScript/AureaScript starter plus local rename/audit/expression actions. No model runs in-panel; generated starters need review before use in AE. Independent counterpart of \"Claude Scripter\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Script-writing assistant: turns a goal into a copied ExtendScript/AureaScript starter plus local rename/audit/expression actions. No model runs in-panel; generated starters need review before use in AE. Independent counterpart of \"Claude Scripter\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Claude Scripter",
+    "icon": "sparkles",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Generate Script Starter",
+      "onClick": "f13_scriptGen",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Script-writing assistant: turns a goal into a copied ExtendScript/AureaScript starter plus local rename/audit/expression actions. No model runs in-panel; generated starters need review before use in AE."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Ask",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Script Goal",
+          "default": "Rename selected layers with numbers",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Detail (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Output",
+          "options": [
+           "Standard",
+           "Detailed",
+           "Minimal",
+           "Experimental"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Safe Mode",
+          "default": true
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Generate Script Starter",
+          "onClick": "f1_scriptGen"
+         },
+         {
+          "id": "dataText",
+          "type": "text",
+          "label": "Prompt / Brief",
+          "default": "Animate the title in with a confident ease, then settle",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "styleText",
+          "type": "text",
+          "label": "Style / Constraints",
+          "default": "clean, brand-safe, 2 seconds",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "modeChoice",
+          "type": "choice",
+          "label": "Mode",
+          "options": [
+           "Standard",
+           "Detailed",
+           "Minimal",
+           "Experimental"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Build Prompt (Copy)",
+          "onClick": "f2_promptBuild"
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Place Placeholder + Prompt",
+          "onClick": "f3_promptPlaceholder"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Script & Captions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Generate Script Starter",
+          "onClick": "f4_scriptGen"
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Create Captions From Text",
+          "onClick": "f5_captions"
+         },
+         {
+          "id": "textSize",
+          "type": "slider",
+          "label": "Caption Size (px)",
+          "min": 14,
+          "max": 120,
+          "default": 40,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "colorPick",
+          "type": "color",
+          "label": "Caption Colour",
+          "default": "#FFFFFF"
+         },
+         {
+          "id": "duration",
+          "type": "slider",
+          "label": "Seconds Per Line",
+          "min": 0.5,
+          "max": 20,
+          "default": 3,
+          "step": 0.1,
+          "unit": "s"
+         },
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Copy Library",
+          "onClick": "f6_libraryList"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Apply",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "propChoice",
+          "type": "choice",
+          "label": "Property",
+          "options": [
+           "Position",
+           "Scale",
+           "Rotation",
+           "Opacity"
+          ],
+          "default": 0
+         },
+         {
+          "id": "speed",
+          "type": "slider",
+          "label": "Motion Speed",
+          "min": 0.1,
+          "max": 10,
+          "default": 2,
+          "step": 0.1,
+          "unit": ""
+         },
+         {
+          "id": "threshold",
+          "type": "slider",
+          "label": "Decay / Ease",
+          "min": 0,
+          "max": 10,
+          "default": 3,
+          "step": 0.1,
+          "unit": ""
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Apply Motion Expression",
+          "onClick": "f7_applyExpr"
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Ease Selected Keyframes",
+          "onClick": "f8_easeKeys"
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f9_audit"
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "Claude Scripter Prompt Pro",
+           "Claude Scripter Script Starter",
+           "Claude Scripter Caption Draft",
+           "Claude Scripter Image Brief",
+           "Claude Scripter Video Brief",
+           "Claude Scripter Style Explore",
+           "Claude Scripter Brand Safe",
+           "Claude Scripter Fast Draft",
+           "Claude Scripter Detailed Spec",
+           "Claude Scripter Minimal Ask",
+           "Claude Scripter Experimental",
+           "Claude Scripter Storyboard",
+           "Claude Scripter Voiceover Script",
+           "Claude Scripter Social Cut"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f10_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn11",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f11_report"
+         },
+         {
+          "id": "btn12",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f12_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

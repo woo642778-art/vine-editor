@@ -1,0 +1,296 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.premiere-resolve.resolve-frequency-analyser",
+ "version": "1.0.4",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Resolve Frequency Analyser",
+  "pt-BR": "Resolve Frequency Analyser"
+ },
+ "description": {
+  "en": "Resolve Frequency Analyser: frequency analyser panel: band target readouts and EQ correction suggestions from measured-by-ear band levels. Independent counterpart of the Blackmagic Design DaVinci Resolve tool \"Frequency Analyser\" for AUREA, written from scratch. Not affiliated with or endorsed by Blackmagic Design.",
+  "pt-BR": "Resolve Frequency Analyser: frequency analyser panel: band target readouts and EQ correction suggestions from measured-by-ear band levels. Independent counterpart of the Blackmagic Design DaVinci Resolve tool \"Frequency Analyser\" for AUREA, written from scratch. Not affiliated with or endorsed by Blackmagic Design."
+ },
+ "kind": "panel",
+ "script": "main.js",
+ "category": "DaVinci Resolve",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "rvMain",
+    "title": "Resolve Frequency Analyser",
+    "icon": "sparkles",
+    "placement": [
+     "editor.panel"
+    ],
+    "onOpen": "rvInit",
+    "controls": [
+     {
+      "id": "rvTabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "rvTabMain",
+        "type": "section",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "rvSearch",
+          "type": "text",
+          "label": "Search presets",
+          "default": "",
+          "placeholder": "type to filter"
+         },
+         {
+          "id": "rvList",
+          "type": "list",
+          "label": "Presets",
+          "items": [],
+          "onSelect": "rvPick"
+         },
+         {
+          "id": "rvCurrent",
+          "type": "label",
+          "text": "Preset"
+         },
+         {
+          "id": "rvInfo",
+          "type": "label",
+          "text": "Preset info"
+         },
+         {
+          "id": "rvReadout",
+          "type": "label",
+          "text": "Readout"
+         },
+         {
+          "id": "rvRow0",
+          "type": "row",
+          "children": [
+           {
+            "id": "faSub",
+            "type": "slider",
+            "label": "Sub 40Hz (dB)",
+            "min": -40,
+            "max": 12,
+            "default": -14,
+            "step": 0.5,
+            "unit": "dB",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "faBass",
+            "type": "slider",
+            "label": "Bass 120Hz (dB)",
+            "min": -40,
+            "max": 12,
+            "default": -8,
+            "step": 0.5,
+            "unit": "dB",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "faLowMid",
+            "type": "slider",
+            "label": "Low Mid 400Hz (dB)",
+            "min": -40,
+            "max": 12,
+            "default": -6,
+            "step": 0.5,
+            "unit": "dB",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "faMid",
+            "type": "slider",
+            "label": "Mid 1kHz (dB)",
+            "min": -40,
+            "max": 12,
+            "default": -5,
+            "step": 0.5,
+            "unit": "dB",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow2",
+          "type": "row",
+          "children": [
+           {
+            "id": "faPresence",
+            "type": "slider",
+            "label": "Presence 3.5kHz (dB)",
+            "min": -40,
+            "max": 12,
+            "default": -7,
+            "step": 0.5,
+            "unit": "dB",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "faAir",
+            "type": "slider",
+            "label": "Air 10kHz (dB)",
+            "min": -40,
+            "max": 12,
+            "default": -11,
+            "step": 0.5,
+            "unit": "dB",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow3",
+          "type": "row",
+          "children": [
+           {
+            "id": "faTarget",
+            "type": "slider",
+            "label": "Target Tilt (dB/oct)",
+            "min": -6,
+            "max": 6,
+            "default": -1.5,
+            "step": 0.1,
+            "unit": "dB",
+            "onChange": "rvReadout"
+           },
+           {
+            "id": "faDur",
+            "type": "slider",
+            "label": "Guide Duration (s)",
+            "min": 0.5,
+            "max": 60,
+            "default": 8,
+            "step": 0.1,
+            "unit": "s",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvRow4",
+          "type": "row",
+          "children": [
+           {
+            "id": "faSeed",
+            "type": "slider",
+            "label": "Seed",
+            "min": 0,
+            "max": 999,
+            "default": 4,
+            "step": 1,
+            "unit": "",
+            "onChange": "rvReadout"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow1",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvApplyB",
+            "type": "button",
+            "label": "Apply",
+            "onClick": "rvApply",
+            "style": "primary"
+           },
+           {
+            "id": "rvReadB",
+            "type": "button",
+            "label": "Readout",
+            "onClick": "rvReadout",
+            "style": "secondary"
+           },
+           {
+            "id": "rvRandB",
+            "type": "button",
+            "label": "Random Preset",
+            "onClick": "rvRandom",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow2",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvCopyB",
+            "type": "button",
+            "label": "Copy Settings",
+            "onClick": "rvCopy",
+            "style": "secondary"
+           },
+           {
+            "id": "rvDetailsB",
+            "type": "button",
+            "label": "Details / Limits",
+            "onClick": "rvDetails",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvBtnRow3",
+          "type": "row",
+          "children": [
+           {
+            "id": "rvSaveB",
+            "type": "button",
+            "label": "Save Settings",
+            "onClick": "rvSave",
+            "style": "secondary"
+           },
+           {
+            "id": "rvLoadB",
+            "type": "button",
+            "label": "Load Settings",
+            "onClick": "rvLoad",
+            "style": "secondary"
+           },
+           {
+            "id": "rvResetB",
+            "type": "button",
+            "label": "Reset",
+            "onClick": "rvReset",
+            "style": "secondary"
+           }
+          ]
+         },
+         {
+          "id": "rvLimit",
+          "type": "label",
+          "text": "No audio analysis in panels: enter band levels by ear/meter and read correction targets."
+         },
+         {
+          "id": "status",
+          "type": "label",
+          "text": "Ready"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "d2HostCheck",
+      "type": "button",
+      "label": "Resolve Host Check",
+      "onClick": "d2HostCheck"
+     }
+    ]
+   }
+  ]
+ }
+}

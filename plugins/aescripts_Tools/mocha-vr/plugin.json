@@ -1,0 +1,284 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.mocha-vr",
+ "version": "1.0.1",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Mocha VR",
+  "pt-BR": "Mocha VR"
+ },
+ "description": {
+  "en": "360 planar tracking/masking stand-in: lon/lat track points drive an equirect insert and horizon grid. Planar tracking itself is not available in AUREA. Independent counterpart of the Boris FX tool \"Mocha VR\" for AUREA, written from scratch. Not affiliated with or endorsed by Boris FX.",
+  "pt-BR": "360 planar tracking/masking stand-in: lon/lat track points drive an equirect insert and horizon grid. Planar tracking itself is not available in AUREA. Equivalente independente da ferramenta \"Mocha VR\" da Boris FX para o AUREA, escrito do zero. Sem vinculo com Boris FX."
+ },
+ "category": "Boris FX",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Mocha VR",
+    "icon": "wand",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Build VR Insert",
+      "onClick": "mvInsert",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. 360 planar tracking/masking stand-in: lon/lat track points drive an equirect insert and horizon grid. Planar tracking itself is not available in AUREA."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "360 Track",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "mvData",
+          "type": "text",
+          "label": "Track (time,lon,lat per line)",
+          "default": "0,0,0\n1,18,4\n2,42,7\n3,70,5\n4,96,2",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 4000
+         },
+         {
+          "id": "mvSmooth",
+          "type": "slider",
+          "label": "Smoothing (%)",
+          "min": 40,
+          "max": 41,
+          "default": 41,
+          "step": 1,
+          "unit": "%"
+         },
+         {
+          "id": "mvNullB64",
+          "type": "button",
+          "label": "Create 360 Track Null",
+          "onClick": "mvNull"
+         },
+         {
+          "id": "mvBakeB65",
+          "type": "button",
+          "label": "Bake Equirect Keys",
+          "onClick": "mvBake"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Mask / Insert",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "mvW",
+          "type": "slider",
+          "label": "Insert Width (deg)",
+          "min": 36,
+          "max": 37,
+          "default": 37,
+          "step": 1,
+          "unit": "deg"
+         },
+         {
+          "id": "mvH",
+          "type": "slider",
+          "label": "Insert Height (deg)",
+          "min": 22,
+          "max": 23,
+          "default": 23,
+          "step": 1,
+          "unit": "deg"
+         },
+         {
+          "id": "mvColor",
+          "type": "color",
+          "label": "Insert Colour",
+          "default": "#4A90E2"
+         },
+         {
+          "id": "mvText",
+          "type": "text",
+          "label": "Insert Text",
+          "default": "VR TITLE",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 4000
+         },
+         {
+          "id": "mvInsertB66",
+          "type": "button",
+          "label": "Build VR Insert",
+          "onClick": "mvInsert"
+         },
+         {
+          "id": "mvGridB67",
+          "type": "button",
+          "label": "Build Horizon Grid",
+          "onClick": "mvGrid"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Utility",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "mvExportB68",
+          "type": "button",
+          "label": "Export Track JSON (copy)",
+          "onClick": "mvExport"
+         },
+         {
+          "id": "mvReportB69",
+          "type": "button",
+          "label": "VR Report",
+          "onClick": "mvReport"
+         },
+         {
+          "id": "mvDeleteB70",
+          "type": "button",
+          "label": "Delete Mocha VR Layers",
+          "onClick": "mvDelete"
+         }
+        ]
+       },
+       {
+        "id": "tabWorkflow",
+        "type": "section",
+        "label": "Workflow",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "wfStagger",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 4,
+          "max": 5,
+          "default": 5,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "wfGap",
+          "type": "slider",
+          "label": "Sequence Gap (frames)",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "step": 1,
+          "unit": "f"
+         },
+         {
+          "id": "emStaggerSelectedB71",
+          "type": "button",
+          "label": "Stagger Selected",
+          "onClick": "emStaggerSelected"
+         },
+         {
+          "id": "emSequenceSelectedB72",
+          "type": "button",
+          "label": "Sequence Selected",
+          "onClick": "emSequenceSelected"
+         },
+         {
+          "id": "emSelectAllLayersB73",
+          "type": "button",
+          "label": "Select All Layers",
+          "onClick": "emSelectAllLayers"
+         },
+         {
+          "id": "emHideSelectedB74",
+          "type": "button",
+          "label": "Hide Selected",
+          "onClick": "emHideSelected"
+         },
+         {
+          "id": "emShowAllLayersB75",
+          "type": "button",
+          "label": "Show All Layers",
+          "onClick": "emShowAllLayers"
+         },
+         {
+          "id": "emCopyLayerNamesB76",
+          "type": "button",
+          "label": "Copy Layer Names",
+          "onClick": "emCopyLayerNames"
+         }
+        ]
+       },
+       {
+        "id": "tabPresets",
+        "type": "section",
+        "label": "Presets (14)",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset",
+          "options": [
+           "Default",
+           "Promo Look",
+           "Subtle",
+           "Bold",
+           "Extreme",
+           "Soft / Dreamy",
+           "Neon Night",
+           "Warm Film",
+           "Cool / Clean",
+           "Mono Print",
+           "Vintage",
+           "Clean Minimal",
+           "Dramatic",
+           "Playful Pop"
+          ],
+          "default": 0
+         },
+         {
+          "id": "emApplyPresetB77",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "emApplyPreset"
+         },
+         {
+          "id": "emDescribePresetB78",
+          "type": "button",
+          "label": "Describe / Copy Preset",
+          "onClick": "emDescribePreset"
+         },
+         {
+          "id": "emInfoB79",
+          "type": "button",
+          "label": "Comp Info",
+          "onClick": "emInfo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

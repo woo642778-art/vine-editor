@@ -1,0 +1,385 @@
+{
+ "aureaPlugin": 3.1,
+ "id": "community.extra3.beat-assistant",
+ "version": "1.0.3",
+ "author": "aurea-plugins (independent implementation)",
+ "name": {
+  "en": "Beat Assistant",
+  "pt-BR": "Beat Assistant"
+ },
+ "description": {
+  "en": "Beat-grid assistant: BPM markers, bar accents, stagger/sequence layers onto the grid and audit timing. Tempo is entered/pasted, not detected from audio inside the panel. Independent counterpart of \"Beat Assistant\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker.",
+  "pt-BR": "Beat-grid assistant: BPM markers, bar accents, stagger/sequence layers onto the grid and audit timing. Tempo is entered/pasted, not detected from audio inside the panel. Independent counterpart of \"Beat Assistant\" for AUREA, written from scratch. Not affiliated with or endorsed by its original maker."
+ },
+ "category": "Scripts & Extensions",
+ "kind": "panel",
+ "script": "main.js",
+ "permissions": {
+  "clipboard": true
+ },
+ "ui": {
+  "panels": [
+   {
+    "id": "main",
+    "title": "Beat Assistant",
+    "icon": "music",
+    "placement": [
+     "editor.panel"
+    ],
+    "controls": [
+     {
+      "id": "mainBtn",
+      "type": "button",
+      "label": "Place Beat Markers",
+      "onClick": "f11_markersBpm",
+      "style": "primary"
+     },
+     {
+      "id": "status",
+      "type": "label",
+      "text": "Ready. Beat-grid assistant: BPM markers, bar accents, stagger/sequence layers onto the grid and audit timing. Tempo is entered/pasted, not detected from audio inside the panel."
+     },
+     {
+      "id": "tabs",
+      "type": "tabs",
+      "children": [
+       {
+        "id": "tab0",
+        "type": "section",
+        "label": "Beat Grid",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "focusText",
+          "type": "text",
+          "label": "Song / Section",
+          "default": "Chorus Beat {n}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "focusSlider",
+          "type": "slider",
+          "label": "Assist Strength (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "focusChoice",
+          "type": "choice",
+          "label": "Tempo Mode",
+          "options": [
+           "Every Beat",
+           "Double Time",
+           "Half Time"
+          ],
+          "default": 0
+         },
+         {
+          "id": "focusToggle",
+          "type": "toggle",
+          "label": "Accent Downbeats",
+          "default": true
+         },
+         {
+          "id": "bpm",
+          "type": "slider",
+          "label": "Tempo (BPM)",
+          "min": 40,
+          "max": 240,
+          "default": 124,
+          "step": 1,
+          "unit": "BPM"
+         },
+         {
+          "id": "offsetMs",
+          "type": "slider",
+          "label": "First Beat Offset (ms)",
+          "min": -2000,
+          "max": 4000,
+          "default": 0,
+          "step": 10,
+          "unit": "ms"
+         },
+         {
+          "id": "startAt",
+          "type": "slider",
+          "label": "Start At (s)",
+          "min": 0,
+          "max": 120,
+          "default": 0,
+          "step": 0.1,
+          "unit": "s"
+         },
+         {
+          "id": "duration",
+          "type": "slider",
+          "label": "Duration (s, 0=comp)",
+          "min": 0,
+          "max": 600,
+          "default": 0,
+          "step": 1,
+          "unit": "s"
+         },
+         {
+          "id": "every",
+          "type": "slider",
+          "label": "Marker Every (beats)",
+          "min": 1,
+          "max": 16,
+          "default": 1,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "beatsPerBar",
+          "type": "slider",
+          "label": "Beats Per Bar",
+          "min": 1,
+          "max": 12,
+          "default": 4,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "colorPick",
+          "type": "color",
+          "label": "Beat Colour",
+          "default": "#FFCC00"
+         },
+         {
+          "id": "labelTpl",
+          "type": "text",
+          "label": "Marker Label ({n})",
+          "default": "Beat {n}",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "btn1",
+          "type": "button",
+          "label": "Place Beat Markers",
+          "onClick": "f1_markersBpm"
+         },
+         {
+          "id": "btn2",
+          "type": "button",
+          "label": "Audit Comp",
+          "onClick": "f2_audit"
+         }
+        ]
+       },
+       {
+        "id": "tab1",
+        "type": "section",
+        "label": "Detected Times",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "dataText",
+          "type": "text",
+          "label": "Paste Beat Times / Instrument Hits",
+          "default": "0.50 kick\n1.00 snare\n1.50 kick\n2.00 snare",
+          "placeholder": "",
+          "multiline": true,
+          "maxLength": 8000
+         },
+         {
+          "id": "btn3",
+          "type": "button",
+          "label": "Place Markers From Times",
+          "onClick": "f3_markersList"
+         },
+         {
+          "id": "btn4",
+          "type": "button",
+          "label": "Copy Settings",
+          "onClick": "f4_report"
+         }
+        ]
+       },
+       {
+        "id": "tab2",
+        "type": "section",
+        "label": "Snap & Drive",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "scope",
+          "type": "choice",
+          "label": "Scope",
+          "options": [
+           "Selected",
+           "All Layers",
+           "Text Layers",
+           "Non-Text"
+          ],
+          "default": 0
+         },
+         {
+          "id": "gapFrames",
+          "type": "slider",
+          "label": "Stagger (frames)",
+          "min": 0,
+          "max": 60,
+          "default": 6,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "reverseToggle",
+          "type": "toggle",
+          "label": "Reverse Order",
+          "default": false
+         },
+         {
+          "id": "seedNum",
+          "type": "slider",
+          "label": "Shuffle Seed (0=off)",
+          "min": 0,
+          "max": 999,
+          "default": 0,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "btn5",
+          "type": "button",
+          "label": "Stagger Layers To Grid",
+          "onClick": "f5_stagger"
+         },
+         {
+          "id": "btn6",
+          "type": "button",
+          "label": "Sequence Layers",
+          "onClick": "f6_sequence"
+         },
+         {
+          "id": "btn7",
+          "type": "button",
+          "label": "Select Matching",
+          "onClick": "f7_selectMatch"
+         },
+         {
+          "id": "pattern",
+          "type": "text",
+          "label": "Name Pattern",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         }
+        ]
+       },
+       {
+        "id": "tab3",
+        "type": "section",
+        "label": "Presets & Extensions",
+        "collapsed": false,
+        "children": [
+         {
+          "id": "presetChoice",
+          "type": "choice",
+          "label": "Preset (14)",
+          "options": [
+           "Beat Assistant Club 128",
+           "Beat Assistant Hip-Hop 90",
+           "Beat Assistant House Grid",
+           "Beat Assistant Half-Time Groove",
+           "Beat Assistant Double-Time",
+           "Beat Assistant Bar Markers Only",
+           "Beat Assistant Downbeat Accents",
+           "Beat Assistant Lo-Fi Swing",
+           "Beat Assistant EDM Drop",
+           "Beat Assistant Ballad 72",
+           "Beat Assistant Trap Hats",
+           "Beat Assistant Rock 140",
+           "Beat Assistant Minimal Pulse",
+           "Beat Assistant Festival Grid"
+          ],
+          "default": 0
+         },
+         {
+          "id": "btn8",
+          "type": "button",
+          "label": "Apply Preset",
+          "onClick": "f8_presetApply"
+         },
+         {
+          "id": "extShow",
+          "type": "toggle",
+          "label": "Show Extensions",
+          "default": false
+         },
+         {
+          "id": "extAmount",
+          "type": "slider",
+          "label": "Extension Amount (%)",
+          "min": 10,
+          "max": 200,
+          "default": 100,
+          "step": 5,
+          "unit": "%"
+         },
+         {
+          "id": "extCount",
+          "type": "slider",
+          "label": "Extension Max Items",
+          "min": 1,
+          "max": 500,
+          "default": 200,
+          "step": 1,
+          "unit": ""
+         },
+         {
+          "id": "extPattern",
+          "type": "text",
+          "label": "Extension Label Suffix",
+          "default": "",
+          "placeholder": "",
+          "multiline": false,
+          "maxLength": 500
+         },
+         {
+          "id": "extMode",
+          "type": "choice",
+          "label": "Report Format",
+          "options": [
+           "Plain",
+           "TSV",
+           "JSON-ish"
+          ],
+          "default": 0
+         },
+         {
+          "id": "extColor",
+          "type": "color",
+          "label": "Extension Colour",
+          "default": "#22304A"
+         },
+         {
+          "id": "btn9",
+          "type": "button",
+          "label": "Copy All Settings",
+          "onClick": "f9_report"
+         },
+         {
+          "id": "btn10",
+          "type": "button",
+          "label": "Comp Info / Audit",
+          "onClick": "f10_audit"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
